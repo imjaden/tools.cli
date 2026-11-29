@@ -1,5 +1,5 @@
 <!--
-版本说明：v3.1.0@2026/09/17
+版本说明：v3.5.1@2026/11/29
 基线 v3.0.0（套用 html-gen table runtime，从案例 countries-table.html 抽取；COLUMNS/OPTIONS 配置真正被消费）。
 v3.1.0 修正（按 html-gen table 规范核查结论，探针 scripts/git-cloner-table-spec-audit.py）：
 1. columnsSplit 键名非法 `["name","actions"]` → `["label","actions"]`（清单键是 label，不是 name）
@@ -52,6 +52,8 @@ v3.4.0 新增（SCRIPT-MINER-CL036, 设计 §15.5 契约）：「🏷 标签」p
 4. 其余 runtime 能力与列配置不变（range/分栏/复制按钮/stats 行零回退）；数据 js 契约字段缺失 → 列空、计数 0，不报错
 遗留（需 html-gen 侧配合，本文件不解决）：页头「拷贝 subl 命令」按钮错位（label 承诺命令、
    copyKey 实拷裸路径）—— 用户判定暂不动（ai-context-export-design-v1.0-20260918.md §6 D6=C）。
+v3.5.1 标题（SCRIPT-MINER-CL394）：<title>「Git Cloner 列表」→「仓库克隆」（与清单 title 一致）；页面逻辑与数据加载零变更
+
 v3.5.0 修正（SCRIPT-MINER-CL387）：静态通道默认 range 回退 all —— 修「线上页打开是空表」
 1. 现象：tools.cli.jaden.tech 上打开本页恒显「暂无数据 / 0 条」，而 git-cloner-data.js 实到 49 条；
    加 `?range=all` 立刻正常。根因 = 默认 range=today，无服务回退静态后按今天过滤，历史克隆全被滤掉。
@@ -70,7 +72,7 @@ v3.5.0 修正（SCRIPT-MINER-CL387）：静态通道默认 range 回退 all —�
     <meta name="theme-color" content="#24292e">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Git Cloner 列表</title>
+    <title>仓库克隆</title>
     <meta name="description" content="本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。">
     <meta property="og:title" content="Git 仓库克隆器">
     <meta property="og:description" content="本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。">
@@ -3030,6 +3032,6 @@ window.selectRange = function(range) {
   }
 };
 </script>
-<!-- build: git-cloner @ script-miner 97377b82 2026-11-29 09:06 -->
+<!-- build: git-cloner @ script-miner 0ff38651 2026-11-29 14:53 -->
 </body>
 </html>
