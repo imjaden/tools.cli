@@ -1,5 +1,5 @@
 // git-cloner 数据文件 —— 生成物，勿手改（页面 git-cloner.html 为源码框架）
-// 生成: git-cloner browser --cache (v1.27)
+// 生成: git-cloner browser --cache (v1.29)
 // 口径: 等价 `git-cloner list --json --range=all`（页面口径 --limit=1000）
 window.GIT_CLONER_DATA = {
   "items": [
@@ -9,8 +9,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/pranshuparmar/witr",
       "size": "1164KB",
       "time": "2026-11-28T18:24",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 23512,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "anomalyco-opencode",
@@ -18,8 +23,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/anomalyco/opencode",
       "size": "5552KB",
       "time": "2026-11-21T11:00",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 230081,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "humanlayer-skills",
@@ -27,8 +37,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/humanlayer/skills",
       "size": "107KB",
       "time": "2026-11-20T21:49",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 6003,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "julienXX-terminal-notifier",
@@ -36,8 +51,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/julienXX/terminal-notifier",
       "size": "43KB",
       "time": "2026-11-04T09:46",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 7389,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "bojieli-ai-agent-book",
@@ -45,8 +65,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/bojieli/ai-agent-book",
       "size": "11238KB",
       "time": "2026-09-26T12:00",
-      "tags": [],
-      "articles_count": 1
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 1,
+      "stars": 60336,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "rlaope-oh-my-hermes",
@@ -54,8 +79,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/rlaope/oh-my-hermes",
       "size": "2648KB",
       "time": "2026-09-23T16:09",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 6215,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "f-prompts.chat",
@@ -63,8 +93,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/f/prompts.chat",
       "size": "1529KB",
       "time": "2026-09-14T10:50",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 178903,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "nidhinjs-prompt-master",
@@ -72,8 +107,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/nidhinjs/prompt-master",
       "size": "8KB",
       "time": "2026-09-13T21:23",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 16459,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "chinese-poetry-chinese-poetry",
@@ -81,8 +121,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/chinese-poetry/chinese-poetry",
       "size": "2284KB",
       "time": "2026-09-08T14:31",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 54615,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "mattpocock-skills",
@@ -90,8 +135,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/mattpocock/skills",
       "size": "161KB",
       "time": "2026-08-20T16:36",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 335828,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "PrefectHQ-fastmcp",
@@ -99,8 +149,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/PrefectHQ/fastmcp",
       "size": "1521KB",
       "time": "2026-08-20T10:02",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 28814,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "Joooook-12306-mcp",
@@ -108,8 +163,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/Joooook/12306-mcp",
       "size": "19KB",
       "time": "2026-08-19T09:53",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 2482,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "Joooook-12306-skill",
@@ -117,8 +177,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/Joooook/12306-skill",
       "size": "7KB",
       "time": "2026-08-19T09:52",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 63,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "zhaoxuya520-reverse-skill",
@@ -126,8 +191,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/zhaoxuya520/reverse-skill",
       "size": "550KB",
       "time": "2026-08-11T19:03",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 45471,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "webtorrent-webtorrent-cli",
@@ -135,8 +205,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/webtorrent/webtorrent-cli",
       "size": "17KB",
       "time": "2026-08-09T15:54",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 1393,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "steipete-summarize",
@@ -144,8 +219,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/steipete/summarize",
       "size": "1345KB",
       "time": "2026-07-11T10:43",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 6888,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "DanMcInerney-architect-loop",
@@ -153,8 +233,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/DanMcInerney/architect-loop",
       "size": "41KB",
       "time": "2026-07-03T19:44",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 630,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "zarazhangrui-beautiful-html-templates",
@@ -162,8 +247,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/zarazhangrui/beautiful-html-templates",
       "size": "225KB",
       "time": "2026-07-03T19:09",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "data-viz"
+      ],
+      "articles_count": 0,
+      "stars": 5090,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "SeleniumHQ-selenium",
@@ -171,8 +261,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/SeleniumHQ/selenium",
       "size": "5107KB",
       "time": "2026-07-03T17:58",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 34622,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "CharlesPikachu-videodl",
@@ -180,8 +275,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/CharlesPikachu/videodl",
       "size": "192KB",
       "time": "2026-07-03T13:37",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 3327,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "nexu-io-html-anything",
@@ -189,8 +289,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/nexu-io/html-anything",
       "size": "365KB",
       "time": "2026-07-01T21:31",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 17685,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "RICHQAQ-PasteMD",
@@ -198,8 +303,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/RICHQAQ/PasteMD",
       "size": "174KB",
       "time": "2026-07-01T21:15",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 5464,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "alchaincyf-huashu-md-html",
@@ -207,8 +317,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/alchaincyf/huashu-md-html",
       "size": "37KB",
       "time": "2026-07-01T21:15",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 953,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "santifer-career-ops",
@@ -216,8 +331,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/santifer/career-ops",
       "size": "353KB",
       "time": "2026-07-01T21:14",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 85594,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "nexu-io-open-design",
@@ -225,8 +345,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/nexu-io/open-design",
       "size": "10516KB",
       "time": "2026-07-01T21:13",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 110276,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "vercel-labs-portless",
@@ -234,8 +359,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/vercel-labs/portless",
       "size": "180KB",
       "time": "2026-06-20T02:09",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "infra"
+      ],
+      "articles_count": 0,
+      "stars": 12981,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "DietrichGebert-ponytail",
@@ -243,8 +373,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/DietrichGebert/ponytail",
       "size": "102KB",
       "time": "2026-06-17T14:23",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 201699,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "chaitin-SafeLine",
@@ -252,8 +387,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/chaitin/SafeLine",
       "size": "252KB",
       "time": "2026-06-15T15:07",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "infra"
+      ],
+      "articles_count": 0,
+      "stars": 23490,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "territoryLiu-skill-usage",
@@ -261,8 +401,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/territoryLiu/skill-usage",
       "size": "32KB",
       "time": "2026-06-11T17:31",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 12,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "harry0703-MoneyPrinterTurbo",
@@ -270,8 +415,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/harry0703/MoneyPrinterTurbo",
       "size": "131KB",
       "time": "2026-06-11T17:31",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 146694,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "mvanhorn-last30days-skill",
@@ -279,8 +429,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/mvanhorn/last30days-skill",
       "size": "229KB",
       "time": "2026-06-11T17:11",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 77737,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "kunchenguid-gnhf",
@@ -288,8 +443,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/kunchenguid/gnhf",
       "size": "108KB",
       "time": "2026-06-11T16:31",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 4332,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "http-party-http-server",
@@ -297,8 +457,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/http-party/http-server",
       "size": "128KB",
       "time": "2026-06-11T13:44",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 14244,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "Leonxlnx-taste-skill",
@@ -306,8 +471,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/Leonxlnx/taste-skill",
       "size": "37KB",
       "time": "2026-06-10T18:21",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 123242,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "NousResearch-hermes-agent",
@@ -315,8 +485,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/NousResearch/hermes-agent",
       "size": "4620KB",
       "time": "2026-06-03T17:06",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 267098,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "steipete-steipete",
@@ -324,8 +499,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/steipete/steipete",
       "size": "2KB",
       "time": "2026-06-03T14:43",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 146,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "vincentkoc-vincentkoc",
@@ -333,8 +513,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/vincentkoc/vincentkoc",
       "size": "5KB",
       "time": "2026-06-03T14:42",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 13,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "openclaw-docs",
@@ -342,8 +527,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/openclaw/docs",
       "size": "12110KB",
       "time": "2026-06-02T19:31",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 76,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "openclaw-openclaw",
@@ -351,8 +541,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/openclaw/openclaw",
       "size": "19562KB",
       "time": "2026-06-02T19:29",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 395448,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "MoonshotAI-kimi-cli",
@@ -360,8 +555,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/MoonshotAI/kimi-cli",
       "size": "959KB",
       "time": "2026-06-01T18:16",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 11393,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "JoshKale-jobs",
@@ -369,8 +569,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/JoshKale/jobs",
       "size": "361KB",
       "time": "2026-06-01T11:27",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 361,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "MistySun19-ai-jobs-cn",
@@ -378,8 +583,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/MistySun19/ai-jobs-cn",
       "size": "16KB",
       "time": "2026-06-01T11:14",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "data-viz"
+      ],
+      "articles_count": 0,
+      "stars": 37,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "xdevplatform-xurl",
@@ -387,8 +597,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/xdevplatform/xurl",
       "size": "45KB",
       "time": "2026-05-31T20:14",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "dev-tool"
+      ],
+      "articles_count": 0,
+      "stars": 1387,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "byoungd-English-level-up-tips",
@@ -396,8 +611,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/byoungd/English-level-up-tips",
       "size": "106KB",
       "time": "2026-05-31T11:17",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 71110,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "Lum1104-Understand-Anything",
@@ -405,8 +625,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/Lum1104/Understand-Anything",
       "size": "400KB",
       "time": "2026-05-31T11:15",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "data-viz"
+      ],
+      "articles_count": 0,
+      "stars": 94942,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "steipete-birdclaw",
@@ -414,8 +639,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/steipete/birdclaw",
       "size": "278KB",
       "time": "2026-05-31T10:37",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "agent-runtime"
+      ],
+      "articles_count": 0,
+      "stars": 1681,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "steipete-agent-scripts",
@@ -423,8 +653,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/steipete/agent-scripts",
       "size": "138KB",
       "time": "2026-05-31T10:19",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 7574,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "hexiecs-talk-normal",
@@ -432,8 +667,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/hexiecs/talk-normal",
       "size": "21KB",
       "time": "2026-05-31T10:16",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ai-skills"
+      ],
+      "articles_count": 0,
+      "stars": 1891,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "cheahjs-free-llm-api-resources",
@@ -441,8 +681,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/cheahjs/free-llm-api-resources",
       "size": "7KB",
       "time": "2026-05-31T10:16",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 22567,
+      "hot": "",
+      "hot_per_day": 0
     },
     {
       "label": "anomalyco-models.dev",
@@ -450,12 +695,17 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/anomalyco/models.dev",
       "size": "5320KB",
       "time": "2026-05-31T10:16",
-      "tags": [],
-      "articles_count": 0
+      "tags": [
+        "ref-learning"
+      ],
+      "articles_count": 0,
+      "stars": 7808,
+      "hot": "",
+      "hot_per_day": 0
     }
   ],
   "stats": {
     "total": 50,
-    "updated_at": "2026-11-28 18:56:52"
+    "updated_at": "2026-11-30 17:13:02"
   }
 };

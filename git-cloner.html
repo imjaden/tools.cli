@@ -1,5 +1,5 @@
 <!--
-版本说明：v3.5.1@2026/11/29
+版本说明：v3.6.1@2026-11-30
 基线 v3.0.0（套用 html-gen table runtime，从案例 countries-table.html 抽取；COLUMNS/OPTIONS 配置真正被消费）。
 v3.1.0 修正（按 html-gen table 规范核查结论，探针 scripts/git-cloner-table-spec-audit.py）：
 1. columnsSplit 键名非法 `["name","actions"]` → `["label","actions"]`（清单键是 label，不是 name）
@@ -791,9 +791,9 @@ pre code { background: none; padding: 0; }
   </div>
 </div>
 
-<!-- v3.3.0 数据层（生成物；CL038 起移出 git，见 .gitignore；无服务时的静态回退数据源，SCRIPT-MINER-CL023） -->
-<script src="/git-cloner-data.js"></script>
-<!-- CL038：数据 js 为生成物、已移出 git ⇒ 缺文件时页面自动检测并提示生成命令 -->
+<!-- v3.6.0 数据层：git-cloner-data.js 改为**懒加载**（CL-XXX）
+     —— 有 API 服务时不请求该文件（消除无谓 404 与 console SEVERE），file:// / 无服务时才注入；
+     缺失时仍由 gcStaticFallback 的 onerror 走「请执行 git-cloner browser --cache」错误态。 -->
 <script>
 (function () {
   var CMD = 'git-cloner browser --cache';
@@ -862,9 +862,9 @@ pre code { background: none; padding: 0; }
      "initialHidden": true},
     {"key": "github", "label": "GitHub", "sortable": true, "width": "280px", "splitFull": true},
     {"key": "tags", "label": "🏷 标签", "type": "tags", "tagClick": true,
-     "width": "190px", "splitFull": true},
+     "width": "190px", "initialHidden": true, "splitFull": true},
     {"key": "articles", "label": "📄 关联文章", "type": "list", "countKey": "articles_count",
-     "width": "110px", "onCellClick": "split", "listLabel": "title", "listSub": "platform"},
+     "width": "110px", "initialHidden": true, "onCellClick": "split", "listLabel": "title", "listSub": "platform"},
     {"key": "description", "label": "描述", "width": "300px",
      "initialHidden": true, "splitFull": true},
     {"key": "path", "label": "本地路径", "width": "240px",
@@ -886,6 +886,9 @@ pre code { background: none; padding: 0; }
      "width": "170px", "initialHidden": true},
     {"key": "files", "label": "文件数", "type": "number", "sortable": true,
      "width": "80px", "initialHidden": true, "format": "thousands"},
+    {"key": "hot", "label": "🔥 热度", "sortable": true, "width": "96px", "initialHidden": true},
+    {"key": "hot_per_day", "label": "日均新增★", "type": "number", "sortable": true,
+     "width": "110px", "initialHidden": true, "format": "thousands"},
     {"key": "stars", "label": "⭐ Stars", "type": "number", "sortable": true,
      "width": "100px", "initialHidden": true, "format": "thousands"},
     {"key": "forks", "label": "🔱 Forks", "type": "number", "sortable": true,
@@ -2840,7 +2843,17 @@ pre code { background: none; padding: 0; }
   }
   // window.gcRenderStats = gcRenderStats;
 
+  var gcStaticTried = false;             // 懒加载只试一次，避免无服务时无限注入
   function gcStaticFallback(range, why) {
+    if (!window.GIT_CLONER_DATA && !gcStaticTried) {
+      gcStaticTried = true;
+      var el = document.createElement('script');
+      el.src = '/git-cloner-data.js';
+      el.onload = function() { gcStaticFallback(range, why); };
+      el.onerror = function() { gcStaticFallback(range, why); };
+      document.body.appendChild(el);
+      return false;
+    }
     var items = gcStaticItems(range);
     gcRenderItems(items === null ? [] : items);
     if (items === null) {
@@ -3032,6 +3045,6 @@ window.selectRange = function(range) {
   }
 };
 </script>
-<!-- build: git-cloner @ script-miner 3ab5d3d3 2026-11-30 09:53 -->
+<!-- build: git-cloner @ script-miner 3977825f 2026-11-30 21:47 -->
 </body>
 </html>
