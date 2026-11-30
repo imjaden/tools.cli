@@ -2,13 +2,13 @@
   "schema_version": "1.3",
   "service": "tools-cli",
   "sample_health": {
-    "day": "2026-11-29",
-    "total": 3,
-    "valid": 3,
+    "day": "2026-11-30",
+    "total": 1,
+    "valid": 1,
     "excluded": 0
   },
   "status": "degraded",
-  "updated_at": "2026-11-29T21:47:34+08:00",
+  "updated_at": "2026-11-30T09:53:05+08:00",
   "components": [
     {
       "id": "gh-pages",
@@ -17,9 +17,9 @@
       "status": "operational",
       "desc": "8 个站点的共同宿主；该层故障时所有站点同时不可用",
       "url": "https://www.githubstatus.com/",
-      "uptime_30d": 0.9778,
-      "uptime_90d": 0.9778,
-      "samples": 45,
+      "uptime_30d": 0.9783,
+      "uptime_90d": 0.9783,
+      "samples": 46,
       "extensions": {
         "reach": {
           "state": "operational",
@@ -36,30 +36,29 @@
       "id": "page:train-map",
       "name": "高铁线路图",
       "group": "工具页面",
-      "status": "degraded",
+      "status": "operational",
       "desc": "高铁车次全程线路图：途经站点、购票区间高亮、时刻表与座位信息，数据来自 Supabase 只读表。",
       "url": "https://tools.cli.jaden.tech/train-map.html",
-      "uptime_30d": 0.8889,
-      "uptime_90d": 0.8889,
-      "samples": 45,
+      "uptime_30d": 0.8913,
+      "uptime_90d": 0.8913,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 9549,
+          "ttfb_ms": 1726,
           "bytes": 136550,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "8ac8cbbbe2816351",
+          "sha256_16": "4f57d3f2a1955141",
           "tls_days": 75,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 9549ms"
+          "attempt": 2,
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.0,
           "budget_d": 30,
           "state": "operational"
         }
@@ -72,27 +71,26 @@
       "status": "operational",
       "desc": "PMP 十大知识领域 × 五大过程组 × 49 子过程的 ITTO 关系图谱，备考速查。",
       "url": "https://tools.cli.jaden.tech/pmp-itto.html",
-      "uptime_30d": 0.8889,
-      "uptime_90d": 0.8889,
-      "samples": 45,
+      "uptime_30d": 0.8913,
+      "uptime_90d": 0.8913,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3703,
+          "ttfb_ms": 1600,
           "bytes": 59641,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "a7ee4369c9284e30",
+          "sha256_16": "c0b013c935856228",
           "tls_days": 75,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3703ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.0,
           "budget_d": 120,
           "state": "operational"
         }
@@ -105,27 +103,26 @@
       "status": "operational",
       "desc": "英语句型与时态转换对照工具，覆盖常见语法的正误示例。",
       "url": "https://tools.cli.jaden.tech/english-translator.html",
-      "uptime_30d": 0.9556,
-      "uptime_90d": 0.9556,
-      "samples": 45,
+      "uptime_30d": 0.9565,
+      "uptime_90d": 0.9565,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3730,
+          "ttfb_ms": 1319,
           "bytes": 19153,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "38aa8295c280a78f",
-          "tls_days": 75,
+          "sha256_16": "8f4c392291791580",
+          "tls_days": null,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3730ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.0,
           "budget_d": 180,
           "state": "operational"
         }
@@ -138,18 +135,18 @@
       "status": "operational",
       "desc": "品牌色板与配色组合速查，含色值、对比度与使用场景建议。",
       "url": "https://tools.cli.jaden.tech/brand-colors.html",
-      "uptime_30d": 0.9556,
-      "uptime_90d": 0.9556,
-      "samples": 45,
+      "uptime_30d": 0.9565,
+      "uptime_90d": 0.9565,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2425,
+          "ttfb_ms": 1549,
           "bytes": 43552,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "3bfe42a6a0701ecf",
+          "sha256_16": "22f19d2ef33e3915",
           "tls_days": 75,
           "attempt": 1,
           "state": "operational"
@@ -157,7 +154,7 @@
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.0,
           "budget_d": 180,
           "state": "operational"
         }
@@ -170,27 +167,26 @@
       "status": "operational",
       "desc": "生成微信朋友圈封面图（1080×1800），可导出为 PNG 直接使用。",
       "url": "https://tools.cli.jaden.tech/moments-cover.html",
-      "uptime_30d": 0.9778,
-      "uptime_90d": 0.9778,
-      "samples": 45,
+      "uptime_30d": 0.9783,
+      "uptime_90d": 0.9783,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3780,
+          "ttfb_ms": 1689,
           "bytes": 25730,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "207c08ca1c509a2c",
+          "sha256_16": "09ea07c13d2bbc4e",
           "tls_days": 75,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3780ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.0,
           "budget_d": 30,
           "state": "operational"
         }
@@ -205,25 +201,24 @@
       "url": "https://tools.cli.jaden.tech/bouquet.html",
       "uptime_30d": 1.0,
       "uptime_90d": 1.0,
-      "samples": 4,
+      "samples": 5,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3080,
+          "ttfb_ms": 2372,
           "bytes": 31436,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "39516b745be7f295",
-          "tls_days": 75,
-          "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3080ms（未超阈值）"
+          "sha256_16": "b564ff1ab64d2898",
+          "tls_days": 74,
+          "attempt": 2,
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.2,
           "budget_d": 30,
           "state": "operational"
         }
@@ -233,29 +228,30 @@
       "id": "page:training-plan",
       "name": "居家训练方案",
       "group": "工具页面",
-      "status": "operational",
+      "status": "degraded",
       "desc": "居家七日训练方案：周视图 / 主题跟练双视图、四套配色、拖拽改序、编辑与出图、分享码；附 agent 可复用的数据契约与直链 JSON。",
       "url": "https://tools.cli.jaden.tech/training-plan.html",
-      "uptime_30d": 1.0,
-      "uptime_90d": 1.0,
-      "samples": 4,
+      "uptime_30d": 0.8,
+      "uptime_90d": 0.8,
+      "samples": 5,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2526,
+          "ttfb_ms": 11713,
           "bytes": 130221,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "e4ec5cf805253a5a",
-          "tls_days": 75,
+          "sha256_16": "8baac2434c6d3b73",
+          "tls_days": 74,
           "attempt": 1,
-          "state": "operational"
+          "state": "degraded",
+          "note": "响应偏慢 11713ms"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T20:33:24+08:00",
-          "age_h": 1.2,
+          "age_h": 13.3,
           "budget_d": 30,
           "state": "operational"
         }
@@ -270,25 +266,24 @@
       "url": "https://tools.cli.jaden.tech/exercise-library.html",
       "uptime_30d": 1.0,
       "uptime_90d": 1.0,
-      "samples": 4,
+      "samples": 5,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 4192,
+          "ttfb_ms": 2185,
           "bytes": 136693,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "3b030b14ca9a232e",
-          "tls_days": 75,
+          "sha256_16": "b583fec69d35f912",
+          "tls_days": 74,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 4192ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.3,
           "budget_d": 30,
           "state": "operational"
         }
@@ -303,24 +298,24 @@
       "url": "https://tools.cli.jaden.tech/training-archive.html",
       "uptime_30d": 1.0,
       "uptime_90d": 1.0,
-      "samples": 4,
+      "samples": 5,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2357,
+          "ttfb_ms": 2369,
           "bytes": 30537,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "58d2cc6b3a26b2cc",
-          "tls_days": 75,
+          "sha256_16": "05e70999cc7848ba",
+          "tls_days": 74,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.3,
           "budget_d": 30,
           "state": "operational"
         }
@@ -333,27 +328,26 @@
       "status": "operational",
       "desc": "每日一首诗：原文、注释与赏析，随构建快照发布。",
       "url": "https://tools.cli.jaden.tech/daily-poetry.html",
-      "uptime_30d": 0.9778,
-      "uptime_90d": 0.9778,
-      "samples": 45,
+      "uptime_30d": 0.9783,
+      "uptime_90d": 0.9783,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3644,
+          "ttfb_ms": 2748,
           "bytes": 27884,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "bd93b960330802b1",
-          "tls_days": 75,
+          "sha256_16": "d2cea4af91472d33",
+          "tls_days": 74,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3644ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.3,
           "budget_d": 30,
           "state": "operational"
         }
@@ -363,30 +357,29 @@
       "id": "page:git-cloner",
       "name": "仓库克隆",
       "group": "工具页面",
-      "status": "degraded",
+      "status": "operational",
       "desc": "本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。",
       "url": "https://tools.cli.jaden.tech/git-cloner.html",
-      "uptime_30d": 0.9111,
-      "uptime_90d": 0.9111,
-      "samples": 45,
+      "uptime_30d": 0.913,
+      "uptime_90d": 0.913,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 11228,
+          "ttfb_ms": 2043,
           "bytes": 155799,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "1baa4b8089a727a0",
-          "tls_days": 75,
+          "sha256_16": "f82fcd9bca263cc4",
+          "tls_days": 74,
           "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 11228ms"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.3,
           "budget_d": 30,
           "state": "operational"
         }
@@ -399,26 +392,26 @@
       "status": "operational",
       "desc": "微信文章转 Markdown 的本地台账：已处理清单、标签与关联计数、分栏原文预览。",
       "url": "https://tools.cli.jaden.tech/web2md.html",
-      "uptime_30d": 0.9111,
-      "uptime_90d": 0.9111,
-      "samples": 45,
+      "uptime_30d": 0.913,
+      "uptime_90d": 0.913,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2344,
+          "ttfb_ms": 1957,
           "bytes": 146012,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "58decba26efdf5f9",
-          "tls_days": 75,
+          "sha256_16": "8d3f839d2bc1042f",
+          "tls_days": 74,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.3,
           "budget_d": 30,
           "state": "operational"
         }
@@ -431,26 +424,26 @@
       "status": "operational",
       "desc": "iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。",
       "url": "https://tools.cli.jaden.tech/lock-screen.html",
-      "uptime_30d": 0.9778,
-      "uptime_90d": 0.9778,
-      "samples": 45,
+      "uptime_30d": 0.9783,
+      "uptime_90d": 0.9783,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2459,
+          "ttfb_ms": 1532,
           "bytes": 16237,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "acd4eacb8410c958",
-          "tls_days": 75,
+          "sha256_16": "aecc734e4aecec0b",
+          "tls_days": 74,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 8.2,
+          "age_h": 20.3,
           "budget_d": 120,
           "state": "operational"
         }
@@ -463,27 +456,26 @@
       "status": "operational",
       "desc": "本站定位、页面清单、URL 规范、发布流程与公开面纪律，随构建快照发布。",
       "url": "https://tools.cli.jaden.tech/site-docs.html",
-      "uptime_30d": 0.9556,
-      "uptime_90d": 0.9556,
-      "samples": 45,
+      "uptime_30d": 0.9565,
+      "uptime_90d": 0.9565,
+      "samples": 46,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3964,
+          "ttfb_ms": 1843,
           "bytes": 55022,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "bce567b9ef82af7a",
-          "tls_days": 75,
+          "sha256_16": "fbc23c1dfdc683bf",
+          "tls_days": 74,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3964ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T15:03:23+08:00",
-          "age_h": 6.7,
+          "age_h": 18.8,
           "budget_d": 30,
           "state": "operational"
         }
@@ -496,15 +488,15 @@
       "status": "operational",
       "desc": "dist 水印必须包含页面源最近提交",
       "url": "",
-      "uptime_30d": 0.9556,
-      "uptime_90d": 0.9556,
-      "samples": 45,
+      "uptime_30d": 0.9565,
+      "uptime_90d": 0.9565,
+      "samples": 46,
       "extensions": {
         "reach": null,
         "freshness": {
           "state": "operational",
-          "note": "水印 8b0fe43a",
-          "age_h": 0.7
+          "note": "水印 1c1c6062",
+          "age_h": 12.1
         }
       }
     },
@@ -515,9 +507,9 @@
       "status": "operational",
       "desc": "门户断言 + 公开面纪律",
       "url": "",
-      "uptime_30d": 0.8667,
-      "uptime_90d": 0.8667,
-      "samples": 45,
+      "uptime_30d": 0.8696,
+      "uptime_90d": 0.8696,
+      "samples": 46,
       "extensions": {
         "reach": null,
         "freshness": {
@@ -535,13 +527,13 @@
       "url": "",
       "uptime_30d": 1.0,
       "uptime_90d": 1.0,
-      "samples": 45,
+      "samples": 46,
       "extensions": {
         "reach": null,
         "freshness": {
           "state": "operational",
-          "note": "产物仓最近发布 0.0 天前",
-          "age_h": 0.7,
+          "note": "产物仓最近发布 0.5 天前",
+          "age_h": 12.1,
           "budget_d": 7
         }
       }
@@ -628,12 +620,20 @@
       "state_label": "降级",
       "summary": "探测异常：高铁线路图、仓库克隆",
       "source": "auto"
+    },
+    {
+      "id": "auto-2026-11-30",
+      "started_at": "2026-11-30",
+      "severity": "warn",
+      "state_label": "降级",
+      "summary": "探测异常：居家训练方案",
+      "source": "auto"
     }
   ],
   "maintenance": [],
   "uptime": {
-    "30d": 0.9556,
-    "90d": 0.9556
+    "30d": 0.9454,
+    "90d": 0.9454
   },
   "meta": {
     "schedule": "09:05 / 21:45",
@@ -641,7 +641,7 @@
       "09:05",
       "21:45"
     ],
-    "next_run": "2026-11-30T09:05:00+08:00",
+    "next_run": "2026-11-30T21:45:00+08:00",
     "timezone": "CST",
     "degrade_after": 2,
     "scope": "工具页面 + 构建链 3 项 + 宿主层",
