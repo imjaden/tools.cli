@@ -4,6 +4,18 @@
 window.GIT_CLONER_DATA = {
   "items": [
     {
+      "label": "NeoJubao-dsh-fde",
+      "path": "~/CodeSpace/git-cloner/NeoJubao-dsh-fde",
+      "github": "https://github.com/NeoJubao/dsh-fde",
+      "size": "135KB",
+      "time": "2026-12-02T18:41",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 0,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
       "label": "pranshuparmar-witr",
       "path": "~/CodeSpace/git-cloner/pranshuparmar-witr",
       "github": "https://github.com/pranshuparmar/witr",
@@ -705,7 +717,7 @@ window.GIT_CLONER_DATA = {
     }
   ],
   "stats": {
-    "total": 50,
-    "updated_at": "2026-11-30 17:13:02"
+    "total": 51,
+    "updated_at": "2026-12-02 18:41:10"
   }
 };
