@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<title>知识卡片 · Knowledge Card</title>
+<link rel="alternate" type="application/json" href="/knowledge-card.json" title="知识卡片数据契约（agent 用）">
+<script>
+/* 首屏防闪：CSS 生效前先把记忆里的配色写到 <html>（CL428：默认深色） */
+(function(){try{var o=JSON.parse(localStorage.getItem('knowledge-card:ui:v1')||'{}')||{};
+if(o.theme)document.documentElement.setAttribute('data-theme',o.theme);}catch(e){}})();
+</script>
+<style>/* 共享 UI 基座（SCRIPT-MINER-CL428）
+ *
+ * 训练方案（training-plan）与知识卡片（knowledge-card）共用：
+ *   ① 6 套主题令牌（浅 / 深 / 赤金 / 墨绿 / 靛蓝 / 暖橙）
+ *   ② 页头 .page-bar（PC 两行：标题行 / 色点+对话AI 行；版本只在页脚；≤760 单行只剩色点）
+ *   ③ 卡片容器 .cards-host（PC 4 列 / 761–1100 整 2 卡 / ≤760 满宽单卡）
+ *   ④ 卡片行与滑动诱导的骨架（箭头 / 页码点 / 首用提示）
+ *   ⑤ 纵向四行占满（CL433）：body 纵列 + .sheet/.row-shell 弹性 + 卡组居中 + 底栏沉底
+ *
+ * 两页构建时各自内联到 <style> 头部（页面仍离线自包含、禁外链）。
+ * 只放「两页必须一致」的东西；页面专属样式留在各自 CSS 里。
+ * 令牌口径：键名固定，新增主题必须给齐全套，否则缺省值会串味。
+ */
+
+/* ═══════ 1. 主题令牌 ═══════ */
+:root, [data-theme="dark"]{
+  --bg:#0e0e10; --bg-2:#08080a; --glow:rgba(255,255,255,.04);
+  --card:#1b1b1f; --card-2:#141417;
+  --edge:#33333a; --edge-soft:#26262b;
+  --ink:#f3f3f5; --muted:#a8a8b2; --faint:#7c7c86;
+  --acc:#3a3a42; --acc-2:#4a4a54; --acc-deep:#24242a; --on-acc:#f3f3f5;
+  --gold:#c9c9d2; --gold-soft:#3a3a42;
+  --chip-bg:rgba(0,0,0,.34); --chip-fg:#f3f3f5;
+  --shadow:0 10px 30px rgba(0,0,0,.50);
+}
+[data-theme="light"]{
+  --bg:#f6f3ee; --bg-2:#efeae2; --glow:rgba(200,52,31,.08);
+  --card:#ffffff; --card-2:#fbf8f3;
+  --edge:#d8cfc2; --edge-soft:#e7e0d6;
+  --ink:#241f1b; --muted:#655a50; --faint:#93877c;
+  --acc:#c8341f; --acc-2:#e8542a; --acc-deep:#8f2113; --on-acc:#ffffff;
+  --gold:#9a6b1f; --gold-soft:#e4d6b6;
+  --chip-bg:rgba(255,255,255,.86); --chip-fg:#241f1b;
+  --shadow:0 8px 24px rgba(60,40,20,.10);
+}
+[data-theme="ember"]{
+  --bg:#12100e; --bg-2:#0b0a09; --glow:rgba(200,52,31,.10);
+  --card:#262019; --card-2:#1b1714;
+  --edge:#3d3128; --edge-soft:#2e2620;
+  --ink:#f5ece4; --muted:#b9a89c; --faint:#8a7a6e;
+  --acc:#c8341f; --acc-2:#e8542a; --acc-deep:#8f2113; --on-acc:#ffffff;
+  --gold:#e8b86a; --gold-soft:#5a4636;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#f5ece4;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+[data-theme="forest"]{
+  --bg:#0b1512; --bg-2:#070f0c; --glow:rgba(31,122,77,.12);
+  --card:#17251f; --card-2:#101a16;
+  --edge:#2c4038; --edge-soft:#22332c;
+  --ink:#eaf4ee; --muted:#a9bdb2; --faint:#7d9186;
+  --acc:#1f7a4d; --acc-2:#2f9e63; --acc-deep:#0f4a2e; --on-acc:#ffffff;
+  --gold:#d8c07a; --gold-soft:#4a5236;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#eaf4ee;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+[data-theme="indigo"]{
+  --bg:#0d1120; --bg-2:#080b17; --glow:rgba(74,111,212,.14);
+  --card:#1a2033; --card-2:#12172a;
+  --edge:#2f3a55; --edge-soft:#232c42;
+  --ink:#e9edf8; --muted:#a7b1c9; --faint:#7d87a0;
+  --acc:#2f4fa8; --acc-2:#4a6fd4; --acc-deep:#1b2f6b; --on-acc:#ffffff;
+  --gold:#cbb06a; --gold-soft:#44405f;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#e9edf8;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+[data-theme="amber"]{
+  --bg:#1a1008; --bg-2:#120b05; --glow:rgba(196,106,18,.16);
+  --card:#2b1c10; --card-2:#20140b;
+  --edge:#4a3420; --edge-soft:#3a2818;
+  --ink:#fbf0e2; --muted:#c8b39a; --faint:#9a8570;
+  --acc:#c46a12; --acc-2:#e08a25; --acc-deep:#8a4708; --on-acc:#ffffff;
+  --gold:#f0c169; --gold-soft:#5c4526;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#fbf0e2;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+:root{ --radius:14px; --ease:cubic-bezier(.22,.61,.36,1); --card-gap:14px; }
+
+/* ═══════ 1b. 纵向四行占满（CL433-D50/D51）：贴顶—居中—沉底 ═══════
+   行1 标题 / 行2 控件 / 行3 卡组（弹性区，垂直居中）/ 行4 底栏（沉底）。
+   两页结构不同：训练方案有 .sheet 包裹，知识卡片直接把 .row-shell 放 body 下，
+   故弹性落在 .sheet 与 body 两处，规则各写一条、语义一致。 */
+body{display:flex; flex-direction:column; min-height:100svh;}
+@supports (height:100dvh){ body{min-height:100dvh;} }   /* 移动端地址栏收起后不吃高度 */
+.page-bar{flex:0 0 auto; width:100%;}
+.sheet{flex:1 1 auto; display:flex; flex-direction:column; min-height:0; min-width:0; width:100%;}
+.row-shell{flex:1 1 auto; display:flex; align-items:center; min-width:0; width:100%;}
+.row-shell > .cards-host{flex:1 1 auto; min-width:0;}
+.foot{flex:0 0 auto; width:100%;}
+
+/* ═══════ 2. 页头（CL431：PC 两行；CL433：右上版��并入页脚，标题居中） ═══════ */
+.page-bar{max-width:1408px; margin:0 auto; padding:12px 16px 0;}
+.pb-row1{display:flex; justify-content:center; align-items:center;}
+.pb-row2{display:flex; justify-content:center; align-items:center; gap:10px; padding:6px 0 10px;}
+.pb-title{
+  margin:0; font-size:18px; font-weight:800; letter-spacing:.08em; line-height:1.25;
+  font-family:"Songti SC","Noto Serif SC",SimSun,serif; text-align:center;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(560px,44vw);
+}
+/* .pb-right/.pb-ver 已废（CL433）：页版本只在页脚出现一次 */
+
+.icon-btn{
+  display:inline-flex; align-items:center; gap:6px; border:1px solid var(--edge);
+  background:var(--chip-bg); color:var(--ink); border-radius:10px; padding:5px 10px;
+  font:inherit; font-size:12px; line-height:1.2; cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s; white-space:nowrap;
+}
+.icon-btn:hover{border-color:var(--gold); color:var(--gold);}
+
+.dots{display:flex; align-items:center; gap:6px;}
+.theme-dot{
+  width:20px; height:20px; border-radius:50%; border:2px solid transparent; padding:0;
+  background:var(--dot,#999); cursor:pointer; transition:transform .2s,border-color .2s;
+  box-shadow:inset 0 0 0 1px rgba(127,127,127,.45);
+}
+.theme-dot.on{border-color:var(--gold); transform:scale(1.15);}
+
+/* ═══════ 2b. 卡片右上按钮组（CL431-D39/D41：回到卡内 top:0，贴卡圆角） ═══════ */
+.card-actions{
+  position:absolute; top:0; right:8px; display:flex; gap:6px; z-index:6; padding:3px;
+  border-radius:0 var(--radius) 0 12px;
+  background:var(--chip-bg); border:1px solid var(--edge-soft); border-top:0;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+.card-ic{
+  width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--edge); background:transparent; color:var(--chip-fg);
+  border-radius:9px; font-size:13px; cursor:pointer; padding:0; line-height:1;
+  transition:border-color .2s, color .2s, background .2s;
+}
+.card-ic:hover{border-color:var(--gold); color:var(--gold);}
+
+/* ═══════ 3. 卡片容器：PC 4 列 / 平板整 2 卡 / 手机满宽单卡 ═══════ */
+.row-shell{position:relative; max-width:1408px; margin:0 auto; padding:0 16px;}
+.cards-host{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--card-gap); align-items:start;}
+.nav-arrow{display:none;}
+.row-dots{display:none;}
+.swipe-hint{display:none;}
+
+@media (max-width:1100px){
+  .row-shell{align-items:stretch;}          /* 横滑行撑满，卡靠自身 9:16 定价 */
+  .cards-host{
+    display:flex; align-items:center; overflow-x:auto; scroll-snap-type:x mandatory; gap:var(--card-gap);
+    padding:2px 0 12px; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  .cards-host::-webkit-scrollbar{display:none;}
+  .cards-host > *{flex:0 0 calc((100% - var(--card-gap)) / 2); scroll-snap-align:center;}
+  .row-shell.is-scrollable .nav-arrow{
+    display:grid; place-items:center; position:absolute; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--edge);
+    background:var(--chip-bg); color:var(--ink); font-size:18px; line-height:1;
+    cursor:pointer; z-index:6; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .row-shell.is-scrollable .nav-arrow[disabled]{opacity:0; pointer-events:none;}
+  .nav-arrow.prev{left:2px;}
+  .nav-arrow.next{right:2px;}
+  .row-dots{display:flex; justify-content:center; gap:6px; margin:10px 0 2px;}
+  .row-dots .dot{width:6px; height:6px; border-radius:50%; background:var(--edge); transition:background .2s,transform .2s;}
+  .row-dots .dot.on{background:var(--gold); transform:scale(1.25);}
+  .swipe-hint{display:block; text-align:center; font-size:11.5px; color:var(--faint); padding:2px 0 6px;}
+}
+
+@media (max-width:760px){
+  /* 单行：只剩色点（标题与页面级对话AI 隐藏；版本并入页脚，此行不再有右端文本） */
+  .page-bar{display:flex; align-items:center; justify-content:center; padding:10px 14px 8px;}
+  .pb-row1{display:none;}
+  .pb-row2{padding:0;}
+  .pb-ai{display:none !important;}
+  .card-ic.ai{display:none;}          /* 卡片级对话AI 在手机上照旧隐藏，只留存图 */
+  .row-shell{padding:0 14px;}
+  .cards-host > *{flex:0 0 100%;}
+  .cards-host{gap:0; scroll-snap-align:center;}
+}
+
+/* 知识卡片 · v1.1（SCRIPT-MINER-CL428）
+   主题令牌 / 页头 / 卡片容器在 projects/_shared/css/ui-base.css（与训练方案同一份）；
+   本文件只写「知识卡片」自己的形态：9:16 卡、卡右上悬浮按钮、表格、底部短语栏。 */
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh; overflow-x:hidden;
+  background:radial-gradient(1100px 500px at 50% -10%, var(--glow), transparent 60%), var(--bg);
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:14px; line-height:1.6; -webkit-text-size-adjust:100%;
+  transition:background-color .35s var(--ease);
+}
+a{color:var(--gold);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ═══ 卡片：9:16 硬约束，内容区内部滚动 ═══ */
+.k-card{
+  position:relative; aspect-ratio:9/16; min-width:0;
+  display:flex; flex-direction:column;
+  background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
+  border:1px solid var(--edge-soft); border-radius:var(--radius);
+  box-shadow:var(--shadow); overflow:visible;
+  transition:transform .3s var(--ease),border-color .2s;
+}
+.k-card:hover{transform:translateY(-2px); border-color:var(--gold-soft);}
+/* 卡面裁切放在内容层，让按钮组能浮到卡外 */
+.k-inner{
+  display:flex; flex-direction:column; min-height:0; flex:1;
+  padding:18px 16px 12px; gap:8px; overflow:hidden;
+  background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
+  border-radius:var(--radius);
+}
+
+.k-title{
+  margin:0; font-size:18px; line-height:1.3; font-weight:800; letter-spacing:.02em;
+  font-family:"Songti SC","Noto Serif SC",SimSun,serif;
+  width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  padding-right:72px;            /* CL431-D39：按钮回卡内后为它让位，长标题在按钮前截断 */
+}
+.k-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.k-tag{
+  font-size:11px;padding:2px 9px;border-radius:99px;
+  background:rgba(232,184,106,.10);border:1px solid var(--gold-soft);color:var(--gold);
+}
+.k-desc{
+  margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.k-fig{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--edge-soft);flex:0 0 auto;}
+.k-fig img{display:block;width:100%;height:132px;object-fit:cover;}
+.k-body{flex:1;min-height:0;overflow:auto;margin:2px 0;scrollbar-width:thin;
+  scrollbar-color:var(--edge) transparent;overscroll-behavior:contain;}
+.k-body::-webkit-scrollbar{width:6px;}
+.k-body::-webkit-scrollbar-thumb{background:var(--edge);border-radius:3px;}
+.k-body::-webkit-scrollbar-track{background:transparent;}
+.k-table{width:100%;border-collapse:collapse;font-size:12px;}
+.k-table th,.k-table td{
+  padding:6px 6px;text-align:left;border-bottom:1px solid var(--edge-soft);
+  line-height:1.45;vertical-align:top;
+}
+.k-table th{color:var(--gold);font-weight:700;font-size:11.5px;white-space:nowrap;}
+.k-table tr:last-child td{border-bottom:none;}
+.k-table td.nowrap,.k-table th.nowrap{white-space:nowrap;}
+.k-star{color:var(--gold);margin-right:2px;}
+.k-badge{display:inline-block;margin-left:4px;font-size:9.5px;color:var(--gold);
+  border:1px solid var(--gold-soft);border-radius:5px;padding:0 4px;}
+.k-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-top:1px dashed var(--edge);padding-top:8px;font-size:11px;color:var(--faint);
+  flex:0 0 auto;
+}
+.k-brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.k-link{color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;}
+
+.foot{
+  max-width:1408px;margin:0 auto 16px;padding:0 16px;
+  display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--faint);
+}
+
+/* ═══ 横滑端头渐隐（配套共享 .cards-host） ═══ */
+@media (max-width:1100px){
+  .row-shell.at-start::before,.row-shell.at-end::after{opacity:0;}
+  .row-shell::before,.row-shell::after{
+    content:"";position:absolute;top:0;bottom:12px;width:24px;pointer-events:none;z-index:5;
+    transition:opacity .25s;
+  }
+  .row-shell::before{left:16px;background:linear-gradient(90deg,var(--bg),transparent);}
+  .row-shell::after{right:16px;background:linear-gradient(270deg,var(--bg),transparent);}
+  .swipe-hint.off{display:none;}
+}
+
+/* ═══ ≤760px：页头隐藏标题/对话AI 由共享层处理；卡片对话AI 也在共享层隐藏 ═══ */
+@media (max-width:760px){
+  .k-inner{padding:16px 13px 10px;}
+  .k-title{font-size:17px;padding-right:44px;}
+  .k-fig img{height:118px;}
+  .foot{padding:0 14px;}
+  .swipe-hint{padding:0 14px 6px;}
+}
+
+@media print{
+  .page-bar,.nav-arrow,.row-dots,.swipe-hint,.foot,.card-actions{display:none!important;}
+  :root, [data-theme]{
+    --bg:#fff; --bg-2:#fff; --card:#fff; --card-2:#fff;
+    --edge:#bbb; --edge-soft:#ddd; --ink:#111; --muted:#555; --faint:#777;
+    --on-acc:#ffffff; --chip-bg:#ffffff; --chip-fg:#111; --shadow:none;
+  }
+  body{background:#fff;color:#000;}
+  .cards-host{display:grid!important;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .k-card{aspect-ratio:9/16;break-inside:avoid;}
+}
+</style>
+
+    <link rel="canonical" href="https://tools.cli.jaden.tech/knowledge-card.html">
+    <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png">
+    <meta name="description" content="知识点卡片库：每条知识一张 9:16 竖卡（标题/标签/简介/可选图片/结构化表格），六套配色、页头与训练方案一致，可对话 AI（5W2H + 新卡契约 prompt）、可存 PNG、可从模型产出的 JSON 一键导入卡片；花束识花为投影实例。">
+    <meta property="og:title" content="知识卡片">
+    <meta property="og:description" content="知识点卡片库：每条知识一张 9:16 竖卡（标题/标签/简介/可选图片/结构化表格），六套配色、页头与训练方案一致，可对话 AI（5W2H + 新卡契约 prompt）、可存 PNG、可从模型产出的 JSON 一键导入卡片；花束识花为投影实例。">
+</head>
+<body>
+
+<header class="page-bar">
+  <div class="pb-row1">
+    <h1 class="pb-title">知识卡片 · Knowledge Card</h1>
+  </div>
+  <div class="pb-row2">
+    <div class="dots" id="themeDots" role="group" aria-label="配色切换"></div>
+    <button class="icon-btn pb-ai" id="btnAiModule" type="button"
+            title="模块说明（5W2H）· 弹窗 + 默认全选 + 拷贝到系统剪切板">🤖 对话AI</button>
+  </div>
+</header>
+
+<div class="swipe-hint" id="swipeHint" aria-hidden="true">← 左右滑动切换 →</div>
+
+<div class="row-shell" id="shellCards">
+  <button class="nav-arrow prev" type="button" aria-label="上一张">‹</button>
+  <div class="card-list cards-host" id="cardList" aria-label="知识卡片列表"></div>
+  <button class="nav-arrow next" type="button" aria-label="下一张">›</button>
+</div>
+<div class="row-dots" id="rowDots" aria-hidden="true"></div>
+
+<footer class="foot">
+  <span>知识卡片 · 1.4 · 2026-12-04</span>
+  <span><a href="https://tools.cli.jaden.tech/">tools.cli</a> · <a href="?format=json">数据契约</a></span>
+</footer>
+
+<script type="application/json" id="kc-data">{"schema_version":"1.0","version":"1.4","updated":"2026-12-04","module":{"title":"知识卡片 · Knowledge Card","subtitle":"一页知识库：卡片式陈列，每张卡可对话 AI、可存图","link":{"label":"knowledge-card","href":"https://tools.cli.jaden.tech/knowledge-card.html"},"w5h2":{"what":"一页知识点卡片库：每条知识压成一张 9:16 竖卡，含标题、标签、简介、可选图片与结构化表格，卡片可单独存成图片。","why":"零散知识散在收藏夹/聊天记录里，看完就忘；压成固定版式的卡片能一眼扫完、能截图分享、能整段喂给 AI 继续加工。","who":"面向自己长期积累（买牛奶、训练计划、传统历法这类「会反复用到的小知识」），也适合分享给家人朋友。","when":"需要查一条具体知识时打开；要把某条知识交给 AI 深挖时点卡片右上角「对话 AI」。","where":"手机通勤时横向滑卡浏览；桌面端一屏看全四张卡；需要留档时存成 PNG 发到相册/群聊。","how":"每条知识在 data/knowledge.json 里是一张卡：title/tags/desc/tableRows(+可选 image、link、w5h2)。改数据 → 重建 → 上站；花束识花这类已有结构的实例由构建时投影生成，不复制数据。","howMuch":"维护成本≈一条知识 10 行 JSON；构建零依赖（标准库），构建 < 1 秒；页面离线自包含、无外链脚本。"},"phrases":["烟火向星辰","向阳而生","拾阶而上","心有山海","步履不停","风物长宜","沉心蓄力","追风赶月","循光而行","自在生长","厚积薄发","笃行不怠","素心向暖","行而不辍","云程发轫","静水流深","日拱一卒","清欢自洽","向光而行","稳步前行","守心自暖","沐光而行","安然自持","知止不殆"]},"cards":[{"id":"milk","source":"builtin","title":"选购牛奶 · 火眼金睛","tags":["食品选购","减脂推荐"],"desc":"面向减脂人群按推荐优先级排序，标星为优选；配料表第一位应为生牛乳。","tableHeader":["类型","执行标准","说明"],"nowrapCols":[0,1],"tableRows":[["鲜牛奶","GB 19645","巴氏杀菌，活性营养好，减脂首选",{"star":true}],["纯牛奶","GB 25190","仅生牛乳，选低脂 / 脱脂更佳",{"star":true}],["调制乳","GB 25191","可含糖及强化成分，看配料表",{}],["含乳饮料","GB 21732","乳含量低、糖高，不建议",{}]],"detail":["GB 19645（巴氏杀菌乳 / 鲜牛奶）：生牛乳经低温巴氏杀菌，需冷藏、保质期短，风味与活性物质保留更好，是减脂期的优先选择。","GB 25190（灭菌乳 / 纯牛奶）：原料只能是生牛乳，常温可长期保存；减脂人群可优先选择低脂或脱脂版本，控制饱和脂肪摄入。","GB 25191（调制乳）：以不低于 80% 的生牛乳为主料，可加入坚果、谷物、维生素或糖等成分，选购时务必查看配料表与营养成分表。","GB 21732（含乳饮料）：本质是饮料，牛奶含量往往仅 30% 左右，配料表中水常排第一，糖分较高，不宜当作牛奶饮用。","减脂选购要点：配料表第一位应为生牛乳；关注蛋白质含量与碳水（糖）含量；配料越短越纯粹；尽量避开含乳饮料与风味调制乳。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"hiit","source":"builtin","title":"暴力减脂 · 居家 HIIT","tags":["居家健身","HIIT"],"desc":"无需器械，16 个动作居家循环；每个动作 30–40 秒，间歇 10–20 秒，建议完成 3 轮。","tableHeader":["序号","动作","数量","肌肉群"],"nowrapCols":[0,2],"tableRows":[["1","开合跳","30 次","全身有氧"],["2","高抬腿跳","30 次","核心·股四"],["3","波比跳","15 次","全身"],["4","深蹲跳","20 次","股四·臀"],["5","俯身登山者","30 次","核心·肩"],["6","箭步蹲","每侧 15 次","股四·臀"],["7","平板支撑","40 秒","核心"],["8","胯下击掌","30 次","核心·腹斜"],["9","内侧毽子踢","每侧 20 次","内收·臀"],["10","外侧毽子踢","每侧 20 次","臀·髋外展"],["11","提膝下压","30 次","核心·股四"],["12","后踢腿跳","30 次","臀·腘绳"],["13","肘膝触碰","每侧 20 次","腹斜·核心"],["14","相扑深蹲","20 次","臀·内收"],["15","马步左右触地","30 次","股四·臀"],["16","对侧提膝","30 次","腹斜·核心"]],"detail":["HIIT（高强度间歇训练）通过短时间全力输出与短暂休息交替，提升后燃效应（EPOC），训练结束后仍持续消耗热量，适合时间紧张的居家场景。","训练结构：热身 5 分钟后进入主体循环，16 个动作依次完成；每完成一轮休息 60 秒，补水调整呼吸，再进入下一轮；结束后拉伸放松 8 分钟。","强度把控：动作过程中保持呼吸节奏，无法完成标准动作时可降低幅度，不要憋气；膝盖、腰部不适时立即停止。","饮食配合：建议遵循 16:8 轻断食，训练前后补充优质蛋白与复合碳水，避免空腹高强度训练引发低血糖。","注意事项：穿防滑运动鞋，地面铺瑜伽垫；动作质量优先于速度；生理期、术后或关节损伤人群请遵医嘱调整强度。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"shichen","source":"builtin","title":"十二时辰 · 人定二更","tags":["传统文化","时辰历法"],"desc":"十二时辰对应十二地支与现代二十四小时，附传统别称，便于作息与养生对照。","tableHeader":["时辰","地支","时间段","别称"],"nowrapCols":[0,1,2],"tableRows":[["子时","子","23:00–01:00","夜半（三更）"],["丑时","丑","01:00–03:00","鸡鸣（四更）"],["寅时","寅","03:00–05:00","平旦（五更）"],["卯时","卯","05:00–07:00","日出"],["辰时","辰","07:00–09:00","食时"],["巳时","巳","09:00–11:00","隅中"],["午时","午","11:00–13:00","日中"],["未时","未","13:00–15:00","日昳"],["申时","申","15:00–17:00","晡时"],["酉时","酉","17:00–19:00","日入"],["戌时","戌","19:00–21:00","黄昏（一更）"],["亥时","亥","21:00–23:00","人定（二更）"]],"detail":["古代把一昼夜划分为十二段，每段为一个时辰，合今 2 小时；十二时辰与十二地支一一对应，以子时为夜半起点。","更鼓制度：夜五更，一更对应戌时（19:00–21:00），二更亥时（21:00–23:00），三更子时（23:00–01:00），四更丑时（01:00–03:00），五更寅时（03:00–05:00）。","养生对照：子时宜熟睡养阴，午时宜小憩养心，辰时胃经当令宜进食早餐，酉后宜减少进食、安静休养。","别称含义：日出、日中、日入描述太阳位置；食时为用餐时段；隅中、日昳、晡时为时段天色；夜半、鸡鸣、平旦、黄昏、人定为晨昏与作息意象。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"bouquet","source":"projects/single-pages/bouquet-data.json","title":"花束识花 · 香槟花束","tags":["专一温柔","大花头","耐养","热情活力"],"desc":"香槟玫瑰与橙色多头玫瑰为主花，白色洋桔梗与绿色康乃馨配花，圆叶尤加利与配草收边","image":{"src":"bouquet-600.jpg","alt":"香槟玫瑰与橙色多头玫瑰为主花，白色洋桔梗与绿色康乃馨配花，圆叶尤加利与配草收边"},"tableHeader":["品类","花语","数量"],"nowrapCols":[0,2],"tableRows":[["香槟玫瑰","只钟情你一人、温柔长久的爱、优雅含蓄、珍惜眼前人。","12 朵"],["橙色多头玫瑰","热情活力、青春气息、信赖与羁绊、甜蜜思念。","12 朵"],["白色洋桔梗","永恒的爱、真诚不变、纯洁与始终如一。","5 朵"],["绿色康乃馨","健康、活力、青春常驻、生机与希望；常寓早日康复、长辈康健。","3 朵"],["向日葵","阳光活力、忠诚爱慕、勇敢追梦、沉默的爱。","1 朵"],["圆叶尤加利","恩赐、回忆、清新自然、协调高级感。","约 7 枝"],["配草","朦胧、轻盈、点缀浪漫。","若干束"]],"detail":["count_num 为目测支数；仅 counts_in_bloom=true 的花材计入占比分母（本束 33 朵）","用户拍摄（2026-11-27，原图 3000×4000，页面用 1400px 压缩版）"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"link":{"label":"Bouquet Flower Identification","href":"https://tools.cli.jaden.tech/bouquet.html"}}]}</script>
+<script>
+/* 数据单源：页内 JSON 为准；window.KNOWLEDGE 只是页面逻辑的读取口 */
+window.KNOWLEDGE = JSON.parse(document.getElementById('kc-data').textContent);
+</script>
+<script>/* 共享组件 · 主题色点（SCRIPT-MINER-CL426）
+ *
+ * 一个页面要几处同样的「四色主题」控件时，只写一份：训练方案（桌面下拉 + 移动色点）、
+ * 知识卡片（页头色点）都调这里，避免两套实现各漂一半。
+ *
+ * 用法：
+ *   SB.dots.mount(host, { get, set, onChange })      // host 内渲染 .theme-dot[data-skin]
+ *   SB.dots.apply('forest')                          // 换主题 + 同步所有色点与 #themeSel
+ *   SB.dots.current()                                // 当前 data-theme
+ *
+ * 约定：主题 id 与页面 CSS 的 [data-theme="<id>"] 一致；持久化由调用方给 get/set
+ * （训练方案用 SB.ui，知识卡片用 localStorage），组件本身不写存储。
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  /* CL428：6 套配色，顺序即页面上的顺序（浅 1 深 2 + 4 彩色） */
+  var DEFAULT_SKINS = [
+    { id: 'light', label: '浅色', dot: '#ffffff' },
+    { id: 'dark', label: '深色', dot: '#1b1b1f' },
+    { id: 'ember', label: '赤金', dot: '#c8341f' },
+    { id: 'forest', label: '墨绿', dot: '#1f7a4d' },
+    { id: 'indigo', label: '靛蓝', dot: '#2f4fa8' },
+    { id: 'amber', label: '暖橙', dot: '#c46a12' }
+  ];
+  var DEFAULT_THEME = 'dark';
+
+  function current() {
+    return document.documentElement.getAttribute('data-theme') || DEFAULT_THEME;
+  }
+
+  function syncMarks(id) {
+    var els = document.querySelectorAll('[data-skin]');
+    for (var i = 0; i < els.length; i++) {
+      var on = els[i].getAttribute('data-skin') === id;
+      els[i].classList.toggle('on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function apply(id, opts) {
+    opts = opts || {};
+    var skins = opts.skins || DEFAULT_SKINS;
+    var hit = null;
+    for (var i = 0; i < skins.length; i++) if (skins[i].id === id) hit = skins[i];
+    hit = hit || skins[0];
+    document.documentElement.setAttribute('data-theme', hit.id);
+    if (opts.set) opts.set('theme', hit.id);
+    var sel = document.getElementById('themeSel');
+    if (sel && sel.value !== hit.id) sel.value = hit.id;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+      if (bg) meta.setAttribute('content', bg);
+    }
+    syncMarks(hit.id);
+    return hit;
+  }
+
+  function mount(host, opts) {
+    if (!host) return;
+    opts = opts || {};
+    var skins = opts.skins || DEFAULT_SKINS;
+    var cur = (opts.get && opts.get('theme')) || current();
+    host.innerHTML = skins.map(function (s, i) {
+      return '<button type="button" class="theme-dot" data-skin="' + s.id + '" data-i="' + i + '"' +
+        ' title="' + s.label + '" aria-label="配色 ' + s.label + '"' +
+        ' style="--dot:' + s.dot + '"></button>';
+    }).join('');
+    host.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.theme-dot');
+      if (!b) return;
+      var hit = apply(b.getAttribute('data-skin'), opts);
+      if (opts.onChange) opts.onChange(hit);
+    });
+    syncMarks(cur);
+  }
+
+  SB.dots = { DEFAULT_SKINS: DEFAULT_SKINS, apply: apply, mount: mount, current: current, syncMarks: syncMarks };
+})(window.SB);
+
+/* 共享组件 · 移动端横向滑动诱导（SCRIPT-MINER-CL426，自 CL406 plan.js 抽出）
+ *
+ * 一条横向卡片行 + 两侧渐隐 + 左右箭头 + 页码点 + 首用提示，四个要点都靠一个 paint(x) 统一算：
+ *   - 无合成器环境里 scrollBy({behavior:'smooth'}) 会静默不动、也不派发 scroll 事件，
+ *     故点击时先按目标位置即时上色，300ms 后仍没动就直接落位，再补一次 sync；
+ *   - 行刚 unhide 时卡片还没渲染，scrollWidth 读成 0 —— 用 MutationObserver(childList) + 双 rAF 重算。
+ *
+ * 用法：
+ *   SB.swipe.attach({
+ *     shell: 'shellTheme', row: 'themeRow', dots: 'rowDots', hint: 'swipeHint',
+ *     get: ui.get, set: ui.set            // 首用提示的持久化（可选；不给就不记忆）
+ *   })
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  function attach(opts) {
+    opts = opts || {};
+    var byId = function (id) { return id ? document.getElementById(id) : null; };
+    var shell = opts.shell instanceof Element ? opts.shell : byId(opts.shell);
+    var row = opts.row instanceof Element ? opts.row : byId(opts.row);
+    var dots = opts.dots instanceof Element ? opts.dots : byId(opts.dots);
+    var hint = opts.hint instanceof Element ? opts.hint : byId(opts.hint);
+    if (!row || !shell) return null;
+
+    var get = opts.get || function () { return 0; };
+    var set = opts.set || function () {};
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var prev = shell.querySelector('.nav-arrow.prev');
+    var next = shell.querySelector('.nav-arrow.next');
+    var tid = null;
+
+    function hideHint() {
+      if (hint && !get('hint')) { set('hint', 1); hint.classList.add('off'); }
+    }
+    if (hint && get('hint')) hint.classList.add('off');
+
+    function cards() { return Array.prototype.slice.call(row.children); }
+    function step() {
+      var c = cards()[0];
+      return c ? Math.round(c.getBoundingClientRect().width + (opts.gap || 10))
+               : Math.round(row.clientWidth * 0.9);
+    }
+
+    function paint(x) {
+      var max = Math.max(0, row.scrollWidth - row.clientWidth);
+      var can = !row.hidden && max > 2;
+      shell.classList.toggle('is-scrollable', can);
+      shell.classList.toggle('at-start', x <= 2);
+      shell.classList.toggle('at-end', x >= max - 2);
+      if (prev) prev.disabled = x <= 2;
+      if (next) next.disabled = x >= max - 2;
+      if (!dots || row.hidden) return;
+      if (!can) { dots.hidden = true; return; }
+      var cs = cards();
+      var i = Math.min(cs.length - 1, Math.max(0, Math.round(x / Math.max(1, step()))));
+      dots.innerHTML = cs.map(function (_, k) {
+        return '<span class="dot' + (k === i ? ' on' : '') + '"></span>';
+      }).join('');
+      dots.hidden = cs.length < 2;
+    }
+
+    function sync() { shell.hidden = row.hidden; paint(row.scrollLeft); }
+
+    function go(dir) {
+      var from = row.scrollLeft;
+      var max = Math.max(0, row.scrollWidth - row.clientWidth);
+      var target = Math.max(0, Math.min(max, from + dir * step()));
+      hideHint();
+      paint(target);
+      if (row.scrollBy) row.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
+      else row.scrollLeft = target;
+      setTimeout(function () {
+        if (Math.abs(row.scrollLeft - from) < 2 && target !== from) row.scrollLeft = target;
+        sync();
+      }, 300);
+    }
+
+    function onScroll() {
+      hideHint();
+      clearTimeout(tid);
+      tid = setTimeout(sync, 90);
+    }
+
+    if (prev) prev.addEventListener('click', function () { go(-1); });
+    if (next) next.addEventListener('click', function () { go(1); });
+    row.addEventListener('scroll', onScroll, { passive: true });
+    row.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); }
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); }
+    });
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(row, { attributes: true, attributeFilter: ['hidden'], childList: true });
+    }
+    row.setAttribute('tabindex', '0');
+    sync();
+    requestAnimationFrame(function () { requestAnimationFrame(sync); });
+    window.addEventListener('resize', function () { clearTimeout(tid); tid = setTimeout(sync, 150); });
+
+    return { sync: sync, go: go };
+  }
+
+  SB.swipe = { attach: attach };
+})(window.SB);
+
+/* 共享组件 · 「对话 AI」弹窗（SCRIPT-MINER-CL426）
+ *
+ * 一次点击要三件事同时成立：弹出全文、默认全选、已写入系统剪贴板。
+ * 两份页面（训练方案 / 知识卡片）共用本组件，样式自带、不污染页面 CSS。
+ *
+ * 用法：
+ *   SB.aiDialog.open({ title: '对话 AI', text: promptText });      // 打开即全选 + 拷贝 + 标题处提示
+ *   SB.aiDialog.open({ title: '对话 AI', text: t, copy: false });  // 只要展示
+ *   SB.aiDialog.format5w2h(w)                                      // 5W2H 七行（空串留冒号）
+ *
+ * 剪贴板：优先 navigator.clipboard（需 https / localhost），否则 textarea + execCommand 兜底；
+ * 两者都失败时标题提示改为「请手动复制（Ctrl/⌘+C）」，不静默。
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  var ID = 'sbAiDialog';
+  var BADGE_OK = '已拷贝至系统剪切板';
+  var BADGE_FAIL = '请手动复制（Ctrl/⌘+C）';
+  var injected = false;
+
+  var CSS = [
+    '.sbai-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);',
+    'display:none;align-items:center;justify-content:center;padding:18px;z-index:120;}',
+    '.sbai-mask.open{display:flex;}',
+    /* CL431-D35：PC 80vw×90vh（max-width 兜阅读宽度），移动 90vw×90vh */
+    '.sbai{width:80vw;max-width:1200px;height:90vh;max-height:90vh;display:flex;flex-direction:column;',
+    'background:var(--card,#1b1714);color:var(--ink,#f5ece4);border:1px solid var(--edge,#3d3128);',
+    'border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;}',
+    '.sbai-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--edge-soft,#2e2620);}',
+    '.sbai-title{font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap;}',
+    '.sbai-badge{font-size:11.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--gold-soft,#5a4636);',
+    'color:var(--gold,#e8b86a);background:rgba(232,184,106,.10);opacity:0;transition:opacity .2s;}',
+    '.sbai-badge.on{opacity:1;}',
+    '.sbai-x{margin-left:auto;background:none;border:0;color:var(--muted,#b9a89c);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}',
+    '.sbai-body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow:auto;}',
+    '.sbai-ta{width:100%;flex:1;min-height:0;resize:none;border-radius:10px;padding:10px 12px;',
+    'background:var(--card-2,#131110);color:var(--ink,#f5ece4);border:1px solid var(--edge-soft,#2e2620);',
+    'font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto;}',
+    '.sbai-tabs{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap;}',
+    '.sbai-tabs[hidden]{display:none;}',
+    '.sbai-tab{border:1px solid var(--edge-soft,#2e2620);background:transparent;color:var(--muted,#b9a89c);',
+    'border-radius:8px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;}',
+    '.sbai-tab:hover{color:var(--ink,#f5ece4);}',
+    '.sbai-tab.on{background:var(--chip-bg,rgba(0,0,0,.28));border-color:var(--gold,#e8b86a);',
+    'color:var(--ink,#f5ece4);font-weight:700;}',
+    '.sbai-note{font-size:11.5px;color:var(--muted,#b9a89c);display:flex;gap:10px;align-items:center;flex-wrap:wrap;}',
+    '.sbai-copy{border:1px solid var(--edge,#3d3128);background:var(--card-2,#131110);color:var(--ink,#f5ece4);',
+    'border-radius:9px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;}',
+    '.sbai-copy:hover{border-color:var(--gold,#e8b86a);color:var(--gold,#e8b86a);}',
+    '@media (max-width:760px){.sbai{width:90vw;max-width:90vw;height:90vh;}.sbai-ta{font-size:12px;}}',
+    '@media (max-height:520px){.sbai{height:86vh;}}'
+  ].join('');
+
+  function injectCss() {
+    if (injected) return;
+    injected = true;
+    var st = document.createElement('style');
+    st.id = ID + 'Css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  function ensure() {
+    injectCss();
+    var mask = document.getElementById(ID);
+    if (mask) return mask;
+    mask = document.createElement('div');
+    mask.className = 'sbai-mask';
+    mask.id = ID;
+    mask.innerHTML = [
+      '<div class="sbai" role="dialog" aria-modal="true" aria-labelledby="sbaiTitle">',
+      '  <div class="sbai-head">',
+      '    <span class="sbai-title" id="sbaiTitle">对话 AI</span>',
+      '    <span class="sbai-badge" id="sbaiBadge"></span>',
+      '    <button class="sbai-x" type="button" aria-label="关闭">×</button>',
+      '  </div>',
+      '  <div class="sbai-tabs" id="sbaiTabs" hidden></div>',
+      '  <div class="sbai-body">',
+      '    <textarea class="sbai-ta" id="sbaiText" readonly spellcheck="false"></textarea>',
+      '    <div class="sbai-note">',
+      '      <button class="sbai-copy" id="sbaiCopy" type="button">重新复制</button>',
+      '      <span id="sbaiMeta"></span>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(mask);
+    mask.addEventListener('click', function (ev) { if (ev.target === mask) close(); });
+    mask.querySelector('.sbai-x').addEventListener('click', close);
+    mask.querySelector('#sbaiCopy').addEventListener('click', function () {
+      copy(mask.querySelector('#sbaiText').value).then(function (ok) { badge(ok); });
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && mask.classList.contains('open')) close();
+    });
+    return mask;
+  }
+
+  function badge(ok) {
+    var b = document.getElementById('sbaiBadge');
+    if (!b) return;
+    b.textContent = ok ? BADGE_OK : BADGE_FAIL;
+    b.classList.add('on');
+  }
+
+  function copy(text) {
+    return new Promise(function (resolve) {
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        resolve(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+      } else {
+        fallback();   /* 非安全上下文（file://）直接兜底，不依赖 catch */
+      }
+    });
+  }
+
+  function close() {
+    var mask = document.getElementById(ID);
+    if (mask) mask.classList.remove('open');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* CL434：tabs = [{label, text}] —— 同一弹窗里放多份 prompt（模块说明 / 新卡契约），
+     切页签即换正文并重新全选 + 拷贝，省一次「再点一次按钮」。 */
+  function renderTabs(mask, o) {
+    var bar = mask.querySelector('#sbaiTabs');
+    var tabs = o.tabs || [];
+    if (tabs.length < 2) { bar.hidden = true; bar.innerHTML = ''; return null; }
+    bar.hidden = false;
+    bar.innerHTML = tabs.map(function (t, i) {
+      return '<button type="button" class="sbai-tab" data-tab="' + i + '">' + esc(t.label) + '</button>';
+    }).join('');
+    bar.onclick = function (ev) {
+      var btn = ev.target.closest('[data-tab]');
+      if (!btn) return;
+      pick(Number(btn.getAttribute('data-tab')));
+    };
+    function pick(i) {
+      var tab = tabs[i] || tabs[0];
+      var ta = mask.querySelector('#sbaiText');
+      ta.value = tab.text || '';
+      Array.prototype.forEach.call(bar.querySelectorAll('.sbai-tab'), function (b, k) {
+        b.classList.toggle('on', k === i);
+      });
+      mask.querySelector('#sbaiBadge').classList.remove('on');
+      mask.querySelector('#sbaiBadge').textContent = '';
+      mask.querySelector('#sbaiMeta').textContent = ta.value.length + ' 字符';
+      ta.scrollTop = 0;
+      ta.focus();
+      try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      ta.scrollTop = 0;
+      if (o.copy !== false) copy(ta.value).then(function (ok) { badge(ok); });
+    }
+    return pick;
+  }
+
+  function open(o) {
+    o = o || {};
+    var mask = ensure();
+    var ta = mask.querySelector('#sbaiText');
+    var title = mask.querySelector('#sbaiTitle');
+    var b = mask.querySelector('#sbaiBadge');
+    title.textContent = o.title || '对话 AI';
+    var pick = renderTabs(mask, o);
+    ta.value = o.text || '';
+    b.classList.remove('on');
+    b.textContent = '';
+    mask.querySelector('#sbaiMeta').textContent = ta.value.length + ' 字符';
+    mask.classList.add('open');
+    /* 默认全选：先 focus 再 select；移动端 Safari 只读 textarea 可能不给选区，故同时给 setSelectionRange */
+    ta.focus();
+    try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    /* CL431-D36：全选会把视图滚到选区末端，必须显式归零；面板自身若可滚也置顶 */
+    ta.scrollTop = 0;
+    var body = mask.querySelector('.sbai-body');
+    if (body) body.scrollTop = 0;
+    mask.scrollTop = 0;
+    if (pick) { pick(o.active || 0); return; }
+    if (o.copy !== false) {
+      copy(ta.value).then(function (ok) { badge(ok); });
+    }
+  }
+
+  /* 5W2H 七行：键值为空串时只留「What    ：」，不写 N/A（便于人工/agent 直接续写） */
+  var W5H2 = [
+    ['what', 'What'], ['why', 'Why'], ['who', 'Who'], ['when', 'When'],
+    ['where', 'Where'], ['how', 'How'], ['howMuch', 'How much']
+  ];
+  function format5w2h(w) {
+    w = w || {};
+    return W5H2.map(function (kv) {
+      var v = w[kv[0]];
+      v = (v === null || v === undefined) ? '' : String(v);
+      return (kv[1] + '        ').slice(0, 9) + '：' + v;
+    });
+  }
+
+  SB.aiDialog = { open: open, close: close, copy: copy, format5w2h: format5w2h, KEYS: W5H2, BADGE_OK: BADGE_OK };
+})(window.SB);
+
+/* 共享组件 · DOM → PNG 出图（SCRIPT-MINER-CL426，自 slimdown src/shot.js 泛化）
+ *
+ * 设计取舍（沿用 slimdown v1.2 已实测口径）：
+ *   - 零依赖：foreignObject + canvas，不引 html2canvas（仓规：页面禁外链脚本）；
+ *   - 1x：PNG 宽 = 节点 CSS 宽，不做 2x；长图超过 maxH 时按比例缩到 maxH，避免撞 canvas 面积上限；
+ *   - 克隆前把主题变量内联到克隆根，保证 PNG 与屏幕同色；
+ *   - 卡内含 <img> 时先把图转 dataURL 内联（Safari 对 foreignObject 内跨源/相对图片不稳，
+ *     同源图 fetch → FileReader 后一律可栅格化）。
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  var VARS = ['--bg', '--bg-2', '--glow', '--card', '--card-2', '--edge', '--edge-soft',
+              '--ink', '--muted', '--faint', '--acc', '--acc-2', '--acc-deep', '--gold', '--gold-soft',
+              '--tool-text', '--accent', '--accent-soft', '--border', '--text-main', '--text-sub', '--star'];
+  var MAX_H = 4000;
+
+  function collectCss() {
+    var css = '';
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var rules;
+      try { rules = document.styleSheets[i].cssRules; } catch (e) { continue; }
+      for (var j = 0; j < rules.length; j++) css += rules[j].cssText + '\n';
+    }
+    return css;
+  }
+
+  function varsInline() {
+    var cs = getComputedStyle(document.documentElement);
+    return VARS.map(function (n) { return n + ':' + (cs.getPropertyValue(n) || '').trim(); }).join(';');
+  }
+
+  function bgColor() {
+    var cs = getComputedStyle(document.documentElement);
+    return (cs.getPropertyValue('--bg') || cs.getPropertyValue('--bg-page') || '').trim() || '#12100e';
+  }
+
+  function toDataUrl(src) {
+    return fetch(src, { mode: 'same-origin' }).then(function (r) { return r.blob(); })
+      .then(function (blob) {
+        return new Promise(function (resolve) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(fr.result); };
+          fr.onerror = function () { resolve(''); };
+          fr.readAsDataURL(blob);
+        });
+      }).catch(function () { return ''; });
+  }
+
+  function inlineImages(clone) {
+    var imgs = Array.prototype.slice.call(clone.querySelectorAll('img'));
+    return Promise.all(imgs.map(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!src || src.indexOf('data:') === 0) return Promise.resolve();
+      return toDataUrl(src).then(function (d) { if (d) img.setAttribute('src', d); });
+    }));
+  }
+
+  function nodeToBlob(node, opts) {
+    opts = opts || {};
+    var w = node.offsetWidth, h = node.offsetHeight;
+    if (!w || !h) return Promise.reject(new Error('节点尺寸为 0'));
+    var maxH = opts.maxH || MAX_H;
+    var scale = h > maxH ? maxH / h : 1;
+    var cw = Math.round(w * scale), ch = Math.round(h * scale);
+    var clone = node.cloneNode(true);
+    clone.removeAttribute('id');
+    /* 标记为 data-export="hide" 的装饰层（悬浮按钮等）不进图：克隆体里直接删掉，
+       不依赖调用方临时改 visibility（那种做法一旦换调用点就会漏出按钮） */
+    var hide = clone.querySelectorAll('[data-export="hide"]');
+    for (var i = hide.length - 1; i >= 0; i--) hide[i].parentNode.removeChild(hide[i]);
+    clone.setAttribute('style', varsInline() + ';' + (clone.getAttribute('style') || ''));
+    return inlineImages(clone).then(function () {
+      var css = collectCss();
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h +
+        '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<foreignObject width="100%" height="100%">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[' + css + ']]></style>' +
+        new XMLSerializer().serializeToString(clone) + '</div></foreignObject></svg>';
+      var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = opts.bg || bgColor();
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          cv.toBlob(function (b) {
+            b ? resolve({ blob: b, w: cw, h: ch, scaled: scale < 1 }) : reject(new Error('toBlob failed'));
+          }, 'image/png');
+        };
+        img.onerror = function () { reject(new Error('SVG rasterize failed')); };
+        img.src = url;
+      });
+    });
+  }
+
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+
+  /* 文件名清洗（CL431-D40）：去掉空白，Windows/macOS 非法字符换 -；中文与 · 保留 */
+  function safeName(s) {
+    return String(s == null ? '' : s).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, '').trim();
+  }
+
+  /* 一步到位：给节点 + 文件名前缀，直接下载 PNG（<前缀>-<YYYYMMDD>.png） */
+  function save(node, base) {
+    return nodeToBlob(node).then(function (r) {
+      download(r.blob, safeName(base || 'card') + '-' + stamp() + '.png');
+      return r;
+    });
+  }
+
+  SB.shot = { nodeToBlob: nodeToBlob, download: download, save: save, stamp: stamp, safeName: safeName,
+              collectCss: collectCss, vars: varsInline };
+})(window.SB);
+
+/* 知识卡片 · 页面逻辑 v1.0（SCRIPT-MINER-CL426）
+   依赖共享组件：SB.dots（配色）/ SB.swipe（滑动诱导）/ SB.aiDialog（对话AI 弹窗）/ SB.shot（出图）
+   数据单源：页内 <script id="kc-data"> JSON；knowledge-card.json 为同源副本。 */
+(function () {
+  'use strict';
+
+  var DATA = window.KNOWLEDGE || {};
+  var MODULE = DATA.module || {};
+  var CARDS = DATA.cards || [];
+  var PHRASES = MODULE.phrases || [];
+  var DEFAULT_LINK = MODULE.link || { label: 'knowledge-card', href: 'https://tools.cli.jaden.tech/knowledge-card.html' };
+  var KEY = 'knowledge-card:ui:v1';
+  var prefs = {};
+
+  try { prefs = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prefs = {}; }
+  function savePrefs() {
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var toastEl = null, toastTid = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.id = '__kcToast';
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:56px;transform:translateX(-50%);' +
+        'background:rgba(0,0,0,.82);color:#fff;padding:9px 16px;border-radius:11px;font-size:12.5px;' +
+        'z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    clearTimeout(toastTid);
+    toastTid = setTimeout(function () { toastEl.style.opacity = '0'; }, 1800);
+  }
+
+  /* ── 励志短语：日期 + 卡片 id 做种子（当天稳定、跨天换新） ── */
+  function hash(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+  function dateStamp() {
+    var d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+  function phraseFor(card) {
+    if (!PHRASES.length) return '';
+    return PHRASES[hash(dateStamp() + ':' + (card && card.id ? card.id : '')) % PHRASES.length];
+  }
+
+  /* ── 渲染 ── */
+  function tableHtml(card) {
+    var nowrap = card.nowrapCols || [];
+    var head = '<thead><tr>' + card.tableHeader.map(function (h, i) {
+      return '<th class="' + (nowrap.indexOf(i) >= 0 ? 'nowrap' : '') + '">' + esc(h) + '</th>';
+    }).join('') + '</tr></thead>';
+    var body = '<tbody>' + card.tableRows.map(function (row) {
+      var rows = row.slice();
+      var flag = (rows.length && typeof rows[rows.length - 1] === 'object') ? rows.pop() : {};
+      return '<tr>' + rows.map(function (cell, i) {
+        var cls = nowrap.indexOf(i) >= 0 ? ' class="nowrap"' : '';
+        if (flag && flag.star && i === 0) {
+          return '<td' + cls + '><span class="k-star">★</span>' + esc(cell) +
+            '<span class="k-badge">优选</span></td>';
+        }
+        return '<td' + cls + '>' + esc(cell) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    return '<table class="k-table">' + head + body + '</table>';
+  }
+
+  function cardHtml(card) {
+    var link = card.link || DEFAULT_LINK;
+    var fig = card.image && card.image.src
+      ? '<figure class="k-fig"><img src="' + esc(card.image.src) + '" alt="' + esc(card.image.alt || card.title) +
+        '" loading="lazy"></figure>'
+      : '';
+    return [
+      '<div class="card-actions" data-export="hide">',
+      '  <button class="card-ic ai" type="button" data-ai="' + esc(card.id) + '" title="对话AI（5W2H）">🤖</button>',
+      '  <button class="card-ic shot" type="button" data-shot="' + esc(card.id) + '" title="保存图片">⤓</button>',
+      '</div>',
+      '<div class="k-inner">',
+      '  <h2 class="k-title">' + esc(card.title) + '</h2>',
+      '  <div class="k-tags">' + (card.tags || []).map(function (t) {
+        return '<span class="k-tag">' + esc(t) + '</span>';
+      }).join('') + '</div>',
+      '  <p class="k-desc">' + esc(card.desc) + '</p>',
+      fig,
+      '  <div class="k-body">' + tableHtml(card) + '</div>',
+      '  <div class="k-foot">',
+      '    <span class="k-brand">知识卡片 · ' + esc(phraseFor(card)) + '</span>',
+      '    <a class="k-link" href="' + esc(link.href) + '" target="_blank" rel="noopener">' + esc(link.label) + '</a>',
+      '  </div>',
+      '</div>'
+    ].join('');
+  }
+
+  function render() {
+    var host = $('cardList');
+    host.innerHTML = '';
+    CARDS.forEach(function (card) {
+      var el = document.createElement('article');
+      el.className = 'k-card';
+      el.id = 'card-' + card.id;
+      el.setAttribute('data-card-id', card.id);
+      el.innerHTML = cardHtml(card);
+      host.appendChild(el);
+    });
+  }
+
+  /* ── 对话 AI：模块说明 / 单卡 5W2H ── */
+  function modulePrompt() {
+    var lines = [
+      '【知识卡片 · 模块说明（5W2H）】',
+      '页面: https://tools.cli.jaden.tech/knowledge-card.html',
+      '数据直链: https://tools.cli.jaden.tech/knowledge-card.json',
+      '机器面: 页面 ?format=json',
+      '',
+      '5W2H:',
+      SB.aiDialog.format5w2h(MODULE.w5h2).join('\n'),
+      '',
+      '卡片 schema（data/knowledge.json → cards[]）:',
+      '{id, source, title, tags[], desc, image?{src,alt}, tableHeader[], nowrapCols[]?,',
+      ' tableRows[][], detail[]?, link?{label,href}, w5h2{what,why,who,when,where,how,howMuch}}',
+      '',
+      '硬约束：',
+      '1. tableRows 每行列数 = tableHeader 长度；行末可带 {"star":true} 表示优选（不计入列数）。',
+      '2. w5h2 七个键必须存在；当前全部为空串占位，页面按 What→Why→Who→When→Where→How→How much 顺序渲染，',
+      '   空值只留冒号（不写 N/A），便于直接续写。',
+      '3. link 缺省取模块级默认链接；实例可覆写（花束卡指向 bouquet.html）。',
+      '4. 页面禁外链脚本；出图用本地零依赖 shot.js（foreignObject），不用 html2canvas。',
+      '',
+      '现有卡片 ' + CARDS.length + ' 张：' +
+        CARDS.map(function (c) { return c.id + ' · ' + c.title; }).join(' / ')
+    ];
+    return lines.join('\n');
+  }
+
+  function cardPrompt(card) {
+    var rows = (card.tableRows || []).map(function (r) {
+      return r.filter(function (x) { return typeof x !== 'object'; });
+    });
+    var lines = [
+      '【知识卡片 · 5W2H】#' + card.id + ' ' + card.title,
+      '标签：' + (card.tags || []).join(' / '),
+      '简介：' + (card.desc || ''),
+      '',
+      SB.aiDialog.format5w2h(card.w5h2).join('\n'),
+      '',
+      '表格：',
+      '| ' + card.tableHeader.join(' | ') + ' |',
+      '| ' + card.tableHeader.map(function () { return '---'; }).join(' | ') + ' |'
+    ];
+    rows.forEach(function (r) { lines.push('| ' + r.join(' | ') + ' |'); });
+    if ((card.detail || []).length) {
+      lines.push('', '补充说明：');
+      card.detail.forEach(function (p) { lines.push('- ' + p); });
+    }
+    lines.push('', '完整数据（JSON）：', JSON.stringify(card, null, 2));
+    return lines.join('\n');
+  }
+
+  function cardById(id) {
+    for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i];
+    return null;
+  }
+
+  /* CL434：新卡契约 —— 给消费级大模型（豆包等）用，产出直接可被
+     `build-knowledge-card.py --add` 吃掉。控制在 1200 字符内（手机可粘贴）。 */
+  function newCardPrompt() {
+    var ids = CARDS.map(function (c) { return c.id; }).join(' / ');
+    var lines = [
+      '【知识卡片 · 新卡契约】',
+      '把你在会话里聊出的一个知识点，压成下面这张卡的 JSON。',
+      '只输出一个 JSON 对象：不要解释文字，不要 markdown 围栏。',
+      '',
+      '字段：{id, title, tags[], desc, tableHeader[], nowrapCols[]?, tableRows[][],',
+      'detail[]?, image?{src,alt}, link?{label,href},',
+      'w5h2{what,why,who,when,where,how,howMuch}}',
+      '',
+      '硬规则：',
+      '1. tableRows 每行列数 = tableHeader 长度；行末 {"star":true} 表示优选（不计入列数）。',
+      '2. id：小写字母/数字/连字符，2–20 位，全库唯一；title 用「主名 · 副名」≤14 字。',
+      '3. desc ≤60 字；tags ≤4 个 × ≤6 字；表头 ≤4 列；数据行 ≤10 行。',
+      '4. 不放宽的列（序号 / 数量 / 标准号）把列索引写进 nowrapCols。',
+      '5. 表格只放可速查结论；原因 / 来源 / 边界条件写 detail，一条一句。',
+      '6. image.src 只能是同目录图片文件名（不写路径、不写外链），alt 必填。',
+      '7. w5h2 七键都要在，没有内容写空串 ""（不写 N/A）。',
+      '8. link 省略即用默认链接；只有指向别的页面才写 {label, href}。',
+      '',
+      '已有 id（勿撞）：' + ids,
+      '机器校验：https://tools.cli.jaden.tech/knowledge-card.schema.json',
+      '导入命令：python3 projects/knowledge-card/build-knowledge-card.py --add card.json --apply',
+      '',
+      '知识内容：',
+      '<<<粘贴你在会话里聊出的结论>>>'
+    ];
+    return lines.join('\n');
+  }
+
+  function moduleTabs() {
+    return [
+      { label: '模块说明', text: modulePrompt() },
+      { label: '新卡契约', text: newCardPrompt() }
+    ];
+  }
+
+  function bindActions() {
+    $('btnAiModule').addEventListener('click', function () {
+      SB.aiDialog.open({ title: '对话 AI · 知识卡片', tabs: moduleTabs() });
+    });
+    $('cardList').addEventListener('click', function (ev) {
+      var ai = ev.target.closest('[data-ai]');
+      if (ai) {
+        var c = cardById(ai.getAttribute('data-ai'));
+        if (c) SB.aiDialog.open({ title: '对话 AI · ' + c.title, text: cardPrompt(c) });
+        return;
+      }
+      var sh = ev.target.closest('[data-shot]');
+      if (sh) {
+        var id = sh.getAttribute('data-shot');
+        var node = document.getElementById('card-' + id);
+        if (!node) return;
+        /* 按钮由 shot.js 按 data-export="hide" 剔除；文件名 = 知识卡片-<标题全文>-YYYYMMDD */
+        var card = cardById(id);
+        SB.shot.save(node, '知识卡片-' + ((card && card.title) || id)).then(function (r) {
+          toast('图片已保存 ' + r.w + '×' + r.h);
+        }, function (err) {
+          toast('出图失败：' + err.message);
+        });
+      }
+    });
+  }
+
+  /* ── 启动 ── */
+  function boot() {
+    render();
+    SB.dots.mount($('themeDots'), {
+      get: function () { return prefs.theme; },
+      set: function (k, v) { prefs[k] = v; savePrefs(); },
+      onChange: function (hit) { toast('配色：' + hit.label); }
+    });
+    SB.dots.apply(prefs.theme || 'ember', {
+      set: function (k, v) { prefs[k] = v; savePrefs(); }
+    });
+    bindActions();
+    SB.swipe.attach({
+      shell: 'shellCards', row: 'cardList', dots: 'rowDots', hint: 'swipeHint',
+      gap: 14,
+      get: function (k) { return prefs[k]; },
+      set: function (k, v) { prefs[k] = v; savePrefs(); }
+    });
+  }
+
+  /* 暴露给控制台/测试：prompt 生成与短语分配是纯函数 */
+  window.KnowledgeCard = {
+    prompt: { module: modulePrompt, card: cardPrompt, newCard: newCardPrompt, tabs: moduleTabs },
+    phraseFor: phraseFor,
+    hash: hash,
+    cards: CARDS
+  };
+
+  boot();
+})();
+</script>
+<script>
+/* ?format=json：把整页换成数据 JSON（机器面；直链见 knowledge-card.json） */
+(function () {
+  try {
+    if (new URLSearchParams(location.search).get('format') !== 'json') return;
+    var d = JSON.parse(document.getElementById('kc-data').textContent);
+    var pre = document.createElement('pre');
+    pre.id = 'knowledgeJsonView';
+    pre.style.cssText = 'margin:0;padding:16px;font:12px/1.6 ui-monospace,Menlo,monospace;' +
+      'white-space:pre-wrap;word-break:break-all;color:#f3f3f5;background:#08080a;min-height:100vh;';
+    pre.textContent = JSON.stringify(d, null, 2);
+    document.body.innerHTML = '';
+    document.body.appendChild(pre);
+    document.documentElement.setAttribute('data-format', 'json');
+  } catch (e) { /* 格式视图失败不影响正常页面 */ }
+})();
+</script>
+<!-- build: knowledge-card @ script-miner 4ac8a4d3 2026-12-04 17:29 -->
+</body>
+</html>

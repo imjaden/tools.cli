@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "page_version": "1.10",
-  "page_updated": "2026-11-29",
+  "page_version": "1.14",
+  "page_updated": "2026-12-04",
   "plan": {
     "version": "v1.3",
     "updated": "2026-11-23",
@@ -671,7 +671,7 @@
       {
         "id": "t03",
         "tag": "全身",
-        "name": "高效燃脂全身塑形 · Tabata 跟练",
+        "name": "高效燃脂塑形 · Tabata 跟练",
         "time": "10 分钟",
         "pace": "20 秒训练 · 10 秒休息",
         "sets": 3,

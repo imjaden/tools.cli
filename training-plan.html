@@ -1,56 +1,195 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="ember">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12100e">
-<title>居家训练方案</title>
+<meta name="theme-color" content="#0e0e10">
+<title>居家训练计划 · Home Workout Plan</title>
 <link rel="alternate" type="application/json" href="/slimdown-data.json" title="训练方案数据契约（agent 用）">
 <script>
-/* 首屏防闪烁：CSS 生效前先把记忆里的配色与视图写到 <html>，避免先赤金再变墨绿 */
+/* 首屏防闪烁：CSS 生效前先把记忆里的配色写到 <html>（CL428：默认深色） */
 (function(){try{var o=JSON.parse(localStorage.getItem('slimdown:ui:v2')||'{}')||{};
-if(o.theme)document.documentElement.setAttribute('data-theme',o.theme);
-if(o.view)document.documentElement.setAttribute('data-view',o.view);}catch(e){}})();
+if(o.theme)document.documentElement.setAttribute('data-theme',o.theme);}catch(e){}})();
 </script>
-<style>/* slimdown 训练方案页 v1.2 —— 深色暖调 + 成套主题色（data-theme）+ 统一面板
-   与 archive 的 base.css 分离：本文件只服务 plan.html。 */
+<style>/* 共享 UI 基座（SCRIPT-MINER-CL428）
+ *
+ * 训练方案（training-plan）与知识卡片（knowledge-card）共用：
+ *   ① 6 套主题令牌（浅 / 深 / 赤金 / 墨绿 / 靛蓝 / 暖橙）
+ *   ② 页头 .page-bar（PC 两行：标题行 / 色点+对话AI 行；版本只在页脚；≤760 单行只剩色点）
+ *   ③ 卡片容器 .cards-host（PC 4 列 / 761–1100 整 2 卡 / ≤760 满宽单卡）
+ *   ④ 卡片行与滑动诱导的骨架（箭头 / 页码点 / 首用提示）
+ *   ⑤ 纵向四行占满（CL433）：body 纵列 + .sheet/.row-shell 弹性 + 卡组居中 + 底栏沉底
+ *
+ * 两页构建时各自内联到 <style> 头部（页面仍离线自包含、禁外链）。
+ * 只放「两页必须一致」的东西；页面专属样式留在各自 CSS 里。
+ * 令牌口径：键名固定，新增主题必须给齐全套，否则缺省值会串味。
+ */
 
-/* ═══════ 1. 主题变量层（四套；整套换，避免只换主色的违和） ═══════ */
-:root{
+/* ═══════ 1. 主题令牌 ═══════ */
+:root, [data-theme="dark"]{
+  --bg:#0e0e10; --bg-2:#08080a; --glow:rgba(255,255,255,.04);
+  --card:#1b1b1f; --card-2:#141417;
+  --edge:#33333a; --edge-soft:#26262b;
+  --ink:#f3f3f5; --muted:#a8a8b2; --faint:#7c7c86;
+  --acc:#3a3a42; --acc-2:#4a4a54; --acc-deep:#24242a; --on-acc:#f3f3f5;
+  --gold:#c9c9d2; --gold-soft:#3a3a42;
+  --chip-bg:rgba(0,0,0,.34); --chip-fg:#f3f3f5;
+  --shadow:0 10px 30px rgba(0,0,0,.50);
+}
+[data-theme="light"]{
+  --bg:#f6f3ee; --bg-2:#efeae2; --glow:rgba(200,52,31,.08);
+  --card:#ffffff; --card-2:#fbf8f3;
+  --edge:#d8cfc2; --edge-soft:#e7e0d6;
+  --ink:#241f1b; --muted:#655a50; --faint:#93877c;
+  --acc:#c8341f; --acc-2:#e8542a; --acc-deep:#8f2113; --on-acc:#ffffff;
+  --gold:#9a6b1f; --gold-soft:#e4d6b6;
+  --chip-bg:rgba(255,255,255,.86); --chip-fg:#241f1b;
+  --shadow:0 8px 24px rgba(60,40,20,.10);
+}
+[data-theme="ember"]{
   --bg:#12100e; --bg-2:#0b0a09; --glow:rgba(200,52,31,.10);
   --card:#262019; --card-2:#1b1714;
   --edge:#3d3128; --edge-soft:#2e2620;
   --ink:#f5ece4; --muted:#b9a89c; --faint:#8a7a6e;
-  --acc:#c8341f; --acc-2:#e8542a; --acc-deep:#8f2113;
+  --acc:#c8341f; --acc-2:#e8542a; --acc-deep:#8f2113; --on-acc:#ffffff;
   --gold:#e8b86a; --gold-soft:#5a4636;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#f5ece4;
   --shadow:0 10px 30px rgba(0,0,0,.45);
-  --radius:14px; --ease:cubic-bezier(.22,.61,.36,1);
-  --stack-offset:30px; --stagger:120ms;
 }
 [data-theme="forest"]{
   --bg:#0b1512; --bg-2:#070f0c; --glow:rgba(31,122,77,.12);
   --card:#17251f; --card-2:#101a16;
   --edge:#2c4038; --edge-soft:#22332c;
   --ink:#eaf4ee; --muted:#a9bdb2; --faint:#7d9186;
-  --acc:#1f7a4d; --acc-2:#2f9e63; --acc-deep:#0f4a2e;
+  --acc:#1f7a4d; --acc-2:#2f9e63; --acc-deep:#0f4a2e; --on-acc:#ffffff;
   --gold:#d8c07a; --gold-soft:#4a5236;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#eaf4ee;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
 }
 [data-theme="indigo"]{
   --bg:#0d1120; --bg-2:#080b17; --glow:rgba(74,111,212,.14);
   --card:#1a2033; --card-2:#12172a;
   --edge:#2f3a55; --edge-soft:#232c42;
   --ink:#e9edf8; --muted:#a7b1c9; --faint:#7d87a0;
-  --acc:#2f4fa8; --acc-2:#4a6fd4; --acc-deep:#1b2f6b;
+  --acc:#2f4fa8; --acc-2:#4a6fd4; --acc-deep:#1b2f6b; --on-acc:#ffffff;
   --gold:#cbb06a; --gold-soft:#44405f;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#e9edf8;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
 }
 [data-theme="amber"]{
   --bg:#1a1008; --bg-2:#120b05; --glow:rgba(196,106,18,.16);
   --card:#2b1c10; --card-2:#20140b;
   --edge:#4a3420; --edge-soft:#3a2818;
   --ink:#fbf0e2; --muted:#c8b39a; --faint:#9a8570;
-  --acc:#c46a12; --acc-2:#e08a25; --acc-deep:#8a4708;
+  --acc:#c46a12; --acc-2:#e08a25; --acc-deep:#8a4708; --on-acc:#ffffff;
   --gold:#f0c169; --gold-soft:#5c4526;
+  --chip-bg:rgba(0,0,0,.28); --chip-fg:#fbf0e2;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
 }
+:root{ --radius:14px; --ease:cubic-bezier(.22,.61,.36,1); --card-gap:14px; }
+
+/* ═══════ 1b. 纵向四行占满（CL433-D50/D51）：贴顶—居中—沉底 ═══════
+   行1 标题 / 行2 控件 / 行3 卡组（弹性区，垂直居中）/ 行4 底栏（沉底）。
+   两页结构不同：训练方案有 .sheet 包裹，知识卡片直接把 .row-shell 放 body 下，
+   故弹性落在 .sheet 与 body 两处，规则各写一条、语义一致。 */
+body{display:flex; flex-direction:column; min-height:100svh;}
+@supports (height:100dvh){ body{min-height:100dvh;} }   /* 移动端地址栏收起后不吃高度 */
+.page-bar{flex:0 0 auto; width:100%;}
+.sheet{flex:1 1 auto; display:flex; flex-direction:column; min-height:0; min-width:0; width:100%;}
+.row-shell{flex:1 1 auto; display:flex; align-items:center; min-width:0; width:100%;}
+.row-shell > .cards-host{flex:1 1 auto; min-width:0;}
+.foot{flex:0 0 auto; width:100%;}
+
+/* ═══════ 2. 页头（CL431：PC 两行；CL433：右上版��并入页脚，标题居中） ═══════ */
+.page-bar{max-width:1408px; margin:0 auto; padding:12px 16px 0;}
+.pb-row1{display:flex; justify-content:center; align-items:center;}
+.pb-row2{display:flex; justify-content:center; align-items:center; gap:10px; padding:6px 0 10px;}
+.pb-title{
+  margin:0; font-size:18px; font-weight:800; letter-spacing:.08em; line-height:1.25;
+  font-family:"Songti SC","Noto Serif SC",SimSun,serif; text-align:center;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(560px,44vw);
+}
+/* .pb-right/.pb-ver 已废（CL433）：页版本只在页脚出现一次 */
+
+.icon-btn{
+  display:inline-flex; align-items:center; gap:6px; border:1px solid var(--edge);
+  background:var(--chip-bg); color:var(--ink); border-radius:10px; padding:5px 10px;
+  font:inherit; font-size:12px; line-height:1.2; cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s; white-space:nowrap;
+}
+.icon-btn:hover{border-color:var(--gold); color:var(--gold);}
+
+.dots{display:flex; align-items:center; gap:6px;}
+.theme-dot{
+  width:20px; height:20px; border-radius:50%; border:2px solid transparent; padding:0;
+  background:var(--dot,#999); cursor:pointer; transition:transform .2s,border-color .2s;
+  box-shadow:inset 0 0 0 1px rgba(127,127,127,.45);
+}
+.theme-dot.on{border-color:var(--gold); transform:scale(1.15);}
+
+/* ═══════ 2b. 卡片右上按钮组（CL431-D39/D41：回到卡内 top:0，贴卡圆角） ═══════ */
+.card-actions{
+  position:absolute; top:0; right:8px; display:flex; gap:6px; z-index:6; padding:3px;
+  border-radius:0 var(--radius) 0 12px;
+  background:var(--chip-bg); border:1px solid var(--edge-soft); border-top:0;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+.card-ic{
+  width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--edge); background:transparent; color:var(--chip-fg);
+  border-radius:9px; font-size:13px; cursor:pointer; padding:0; line-height:1;
+  transition:border-color .2s, color .2s, background .2s;
+}
+.card-ic:hover{border-color:var(--gold); color:var(--gold);}
+
+/* ═══════ 3. 卡片容器：PC 4 列 / 平板整 2 卡 / 手机满宽单卡 ═══════ */
+.row-shell{position:relative; max-width:1408px; margin:0 auto; padding:0 16px;}
+.cards-host{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--card-gap); align-items:start;}
+.nav-arrow{display:none;}
+.row-dots{display:none;}
+.swipe-hint{display:none;}
+
+@media (max-width:1100px){
+  .row-shell{align-items:stretch;}          /* 横滑行撑满，卡靠自身 9:16 定价 */
+  .cards-host{
+    display:flex; align-items:center; overflow-x:auto; scroll-snap-type:x mandatory; gap:var(--card-gap);
+    padding:2px 0 12px; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  .cards-host::-webkit-scrollbar{display:none;}
+  .cards-host > *{flex:0 0 calc((100% - var(--card-gap)) / 2); scroll-snap-align:center;}
+  .row-shell.is-scrollable .nav-arrow{
+    display:grid; place-items:center; position:absolute; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--edge);
+    background:var(--chip-bg); color:var(--ink); font-size:18px; line-height:1;
+    cursor:pointer; z-index:6; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .row-shell.is-scrollable .nav-arrow[disabled]{opacity:0; pointer-events:none;}
+  .nav-arrow.prev{left:2px;}
+  .nav-arrow.next{right:2px;}
+  .row-dots{display:flex; justify-content:center; gap:6px; margin:10px 0 2px;}
+  .row-dots .dot{width:6px; height:6px; border-radius:50%; background:var(--edge); transition:background .2s,transform .2s;}
+  .row-dots .dot.on{background:var(--gold); transform:scale(1.25);}
+  .swipe-hint{display:block; text-align:center; font-size:11.5px; color:var(--faint); padding:2px 0 6px;}
+}
+
+@media (max-width:760px){
+  /* 单行：只剩色点（标题与页面级对话AI 隐藏；版本并入页脚，此行不再有右端文本） */
+  .page-bar{display:flex; align-items:center; justify-content:center; padding:10px 14px 8px;}
+  .pb-row1{display:none;}
+  .pb-row2{padding:0;}
+  .pb-ai{display:none !important;}
+  .card-ic.ai{display:none;}          /* 卡片级对话AI 在手机上照旧隐藏，只留存图 */
+  .row-shell{padding:0 14px;}
+  .cards-host > *{flex:0 0 100%;}
+  .cards-host{gap:0; scroll-snap-align:center;}
+}
+
+/* slimdown 训练方案页 v1.2 —— 深色暖调 + 成套主题色（data-theme）+ 统一面板
+   与 archive 的 base.css 分离：本文件只服务 plan.html。 */
+
+/* ═══════ 1. 主题令牌（CL428：迁到 projects/_shared/css/ui-base.css，两页共用 6 套） ═══════ */
+:root{--stack-offset:30px;--stagger:120ms;}
 
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
@@ -66,30 +205,8 @@ body{
 a{color:var(--gold);text-decoration:none;}
 a:hover{text-decoration:underline;}
 
-/* ═══════ 2. 页头 ═══════ */
-.sheet{max-width:none;margin:0 auto;padding:0 16px 48px;}
-.masthead{text-align:center;padding:10px 0 8px;}
-.masthead h1{
-  margin:0;font-size:clamp(18px,2.2vw,24px);font-weight:900;letter-spacing:.12em;
-  font-family:"Songti SC","Noto Serif SC",SimSun,serif;
-  background:linear-gradient(180deg,#fff 30%,var(--gold) 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-/* 标题里的英文段：主从式（中文主体 + EN 金色小字，同一行） */
-.masthead h1 .en{font-size:.46em;font-weight:700;letter-spacing:.24em;color:var(--gold);
-  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
-
-/* ═══════ 3. 主题切换（左上角，玻璃底） ═══════ */
-.theme-bar{position:fixed;top:16px;left:16px;z-index:40;display:flex;align-items:center;gap:6px;
-  background:rgba(255,255,255,.08);border:1px solid var(--edge-soft);border-radius:9px;
-  padding:5px 9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
-.theme-bar .ic{font-size:12px;line-height:1;}
-.theme-bar select{appearance:none;-webkit-appearance:none;font:inherit;font-size:12px;color:var(--ink);
-  background:transparent;border:0;outline:none;cursor:pointer;padding:2px 12px 2px 0;
-  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
-  background-position:calc(100% - 6px) 52%,calc(100% - 2px) 52%;
-  background-size:4px 4px,4px 4px;background-repeat:no-repeat;}
-.theme-bar select option{background:var(--card);color:var(--ink);}
+/* ═══════ 2. 页头（CL428：统一 .page-bar，样式在 _shared/css/ui-base.css） ═══════ */
+.sheet{max-width:none;margin:0 auto;padding:0 0 16px;}   /* 左右留白交给 .row-shell（CL428 统一卡宽口径） */
 
 /* ═══════ 4. 周视图：七卡横排 + 百叶窗展开 ═══════ */
 #weekRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:stretch;position:relative;width:100%;}
@@ -116,11 +233,11 @@ a:hover{text-decoration:underline;}
 .d-banner{margin:16px 12px 0;padding:11px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;
   text-align:center;background:linear-gradient(135deg,var(--acc-deep) 0%,var(--acc) 55%,var(--acc-2) 100%);
   clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);}
-.d-banner .b-day{font-size:17px;font-weight:800;letter-spacing:.12em;color:#fff;line-height:1.2;}
-.d-banner .b-tag{font-size:10.5px;letter-spacing:.04em;color:#fff;background:rgba(255,255,255,.16);
+.d-banner .b-day{font-size:17px;font-weight:800;letter-spacing:.12em;color:var(--on-acc);line-height:1.2;}
+.d-banner .b-tag{font-size:10.5px;letter-spacing:.04em;color:var(--on-acc);background:rgba(255,255,255,.16);
   border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:2px 9px;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.d-banner .b-time{font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.82);}
+.d-banner .b-time{font-size:10.5px;letter-spacing:.06em;color:var(--on-acc);opacity:.82;}
 
 /* 卡片：组数 chip / 动作清单 / 口号 */
 .d-chip{margin:12px 12px 0;text-align:center;font-size:11px;color:var(--gold);
@@ -136,7 +253,7 @@ a:hover{text-decoration:underline;}
 .d-list .nm .en{font-size:10px;font-style:italic;color:var(--muted);letter-spacing:.01em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .d-list .badge{flex:none;min-width:56px;width:auto;padding:3px 6px;text-align:center;background:linear-gradient(135deg,var(--acc-2),var(--acc));
-  color:#fff;font-weight:700;font-size:10.5px;border-radius:4px;
+  color:var(--on-acc);font-weight:700;font-size:10.5px;border-radius:4px;
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);}
 .d-foot{margin-top:auto;padding:11px 12px;border-top:1px dashed var(--edge-soft);text-align:center;}
@@ -182,7 +299,7 @@ a:hover{text-decoration:underline;}
 .p-tab{appearance:none;font:inherit;font-size:12.5px;padding:5px 12px;border-radius:8px;cursor:pointer;
   border:1px solid var(--edge-soft);background:transparent;color:var(--muted);white-space:nowrap;flex:none;}
 .p-tab:hover{color:var(--ink);border-color:var(--edge);}
-.p-tab.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;}
+.p-tab.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700;}
 .p-tab .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);
   margin-left:5px;vertical-align:middle;}
 
@@ -251,7 +368,7 @@ a:hover{text-decoration:underline;}
 .card{width:720px;max-width:100%;background:var(--card);color:var(--ink);
   border:1px solid var(--edge);border-radius:16px;overflow:hidden;font-size:14px;}
 .card .c-banner{background:linear-gradient(135deg,var(--acc-deep) 0%,var(--acc) 55%,var(--acc-2) 100%);
-  padding:22px 30px 20px;color:#fff;}
+  padding:22px 30px 20px;color:var(--on-acc);}
 .card .c-banner .k{font-size:10.5px;letter-spacing:.3em;opacity:.85;}
 .card .c-banner h2{margin:6px 0 4px;font-size:26px;line-height:1.2;font-weight:900;
   font-family:"Songti SC","Noto Serif SC",SimSun,serif;letter-spacing:.04em;}
@@ -264,7 +381,7 @@ a:hover{text-decoration:underline;}
 .c-row .n .cn{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .c-row .n .en{font-size:11px;font-style:italic;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .c-row .s{flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.c-row .b{flex:none;min-width:70px;text-align:center;background:var(--acc);color:#fff;font-weight:700;
+.c-row .b{flex:none;min-width:70px;text-align:center;background:var(--acc);color:var(--on-acc);font-weight:700;
   font-size:11.5px;padding:3px 8px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .card .c-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;
   padding:14px 30px 18px;border-top:1px solid var(--edge-soft);margin-top:8px;}
@@ -279,8 +396,8 @@ a:hover{text-decoration:underline;}
 .p-btn{appearance:none;font:inherit;font-size:12px;padding:3px 15px;border-radius:9px;cursor:pointer;
   border:1px solid var(--edge);background:transparent;color:var(--ink);font-weight:600;}
 .p-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold);}
-.p-btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;}
-.p-btn.primary:hover:not(:disabled){opacity:.9;color:#fff;}
+.p-btn.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc);}
+.p-btn.primary:hover:not(:disabled){opacity:.9;color:var(--on-acc);}
 .p-btn:disabled{opacity:.4;cursor:not-allowed;}
 .p-link{appearance:none;border:0;background:none;font:inherit;font-size:11.5px;color:var(--muted);
   text-decoration:underline;cursor:pointer;padding:2px 2px;}
@@ -300,12 +417,12 @@ a:hover{text-decoration:underline;}
 .p-link:disabled{opacity:.4;cursor:not-allowed;text-decoration:none;}
 
 /* 页脚 */
-.foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--edge-soft);display:flex;
+.foot{padding:12px 16px 0;border-top:1px solid var(--edge-soft);display:flex;
   justify-content:space-between;gap:14px;font-size:11px;color:var(--faint);flex-wrap:wrap;}
 
 /* toast */
 #__toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(12,10,9,.94);
-  color:#fff;font-size:12.5px;padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .18s;
+  color:var(--on-acc);font-size:12.5px;padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .18s;
   z-index:99;pointer-events:none;max-width:80vw;text-align:center;border:1px solid rgba(255,255,255,.12);}
 
 /* ═══════ 7. 响应式 ═══════ */
@@ -323,6 +440,7 @@ a:hover{text-decoration:underline;}
   .shot-grid{grid-template-columns:1fr;}
   .shot-side{max-height:26vh;}
   .p-head,.p-tabs,.p-body,.p-foot{padding-left:14px;padding-right:14px;}
+  .foot{padding:12px 14px 0;}
   .p-head{gap:8px;}
   .p-seg button{padding:5px 9px;font-size:11.5px;}
   .p-foot{row-gap:8px;}
@@ -334,7 +452,7 @@ a:hover{text-decoration:underline;}
   .plan-row .nm{grid-column:1 / -1;white-space:normal;}
 }
 @media (max-width:520px){
-  .sheet{padding:0 12px 40px;}
+  .sheet{padding:0 0 12px;}
   .masthead{padding:44px 0 16px;}
   .masthead .kicker{letter-spacing:.24em;font-size:11px;}
   .masthead .sub{font-size:12px;}
@@ -354,14 +472,15 @@ a:hover{text-decoration:underline;}
   :root, [data-theme]{
     --bg:#fff; --bg-2:#fff; --card:#fff; --card-2:#fff;
     --edge:#bbb; --edge-soft:#ddd; --ink:#111; --muted:#555; --faint:#777;
+    --on-acc:#ffffff; --chip-bg:#ffffff; --chip-fg:#111;
     --shadow:none;
   }
   body{background:#fff;color:#000;}
-  .theme-bar,.fab-group,.panel-mask,.mask{display:none!important;}
+  .page-bar,.fab-group,.panel-mask,.mask{display:none!important;}
   #weekRow{display:grid;grid-template-columns:repeat(3,1fr);}
   #weekRow .day-card{transform:none!important;opacity:1!important;break-inside:avoid;page-break-inside:avoid;}
   .d-banner{background:var(--acc);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-  /* 打印：标题在纸上不可见（渐变字），去掉 masthead + chip + 抓握条，3 列 × 3 排压在一页内 */
+  /* 打印：去掉页头与卡片装饰，压在一页内 */
   .masthead,.d-chip,.drag{display:none;}
   .d-list{gap:1px;margin-top:8px;}
   .d-list li{height:26px;}
@@ -385,7 +504,7 @@ body.cardonly #standalone{display:flex;justify-content:center;align-items:flex-s
 .v-seg button{appearance:none;font:inherit;font-size:12.5px;padding:7px 16px;border:0;cursor:pointer;
   background:transparent;color:var(--muted);letter-spacing:.04em;transition:background .15s,color .15s;}
 .v-seg button:hover{color:var(--ink);}
-.v-seg button.on{background:var(--acc);color:#fff;font-weight:700;}
+.v-seg button.on{background:var(--acc);color:var(--on-acc);font-weight:700;}
 
 /* 分享态提示条 */
 .shared-bar{margin:0 0 12px;padding:7px 12px;border:1px dashed var(--gold-soft);border-radius:9px;
@@ -415,17 +534,22 @@ body.cardonly #standalone{display:flex;justify-content:center;align-items:flex-s
 .day-card.done .d-foot .s2{color:var(--gold);}
 
 /* ═══════ 12. v1.3：主题跟练卡（按主题视图） ═══════ */
-#themeRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;}
-#themeRow[hidden]{display:none;}
+#themeRow[hidden]{display:none;}   /* 布局交给 .cards-host（PC 4 列 / 平板 2 卡 / 手机单卡） */
 .theme-card{--i:0;position:relative;display:flex;flex-direction:column;min-width:0;
   background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
   border:1px solid var(--edge-soft);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
   transition:transform .35s var(--ease),box-shadow .2s ease,border-color .2s ease;}
 .theme-card:hover{transform:translateY(-4px);border-color:var(--gold-soft);}
-.theme-card .d-banner{margin:12px 12px 0;padding:11px 10px;}
+/* CL431：保存按钮贴横幅右上角内（横幅即卡头），左右对称留白避免压字 */
+.theme-card .d-banner{margin:12px 12px 0;padding:11px 46px;}
+.theme-card .card-actions{top:16px;right:16px;border-radius:10px;padding:2px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.30);box-shadow:none;}
+.theme-card .card-ic{border-color:rgba(255,255,255,.32);color:var(--on-acc);width:26px;height:26px;font-size:12px;}
+.theme-card .card-ic:hover{border-color:var(--on-acc);color:var(--on-acc);background:rgba(255,255,255,.14);}
+.theme-card .d-banner .b-head,.theme-card .d-banner .b-pace,.theme-card .d-banner .b-time{position:relative;z-index:1;}
 .theme-card .d-banner .b-head{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
-.theme-card .d-banner .b-day{font-size:14px;font-weight:800;letter-spacing:.03em;color:#fff;line-height:1.3;}
-.theme-card .d-banner .b-pace{font-size:10px;letter-spacing:.03em;color:rgba(255,255,255,.82);text-align:center;}
+.theme-card .d-banner .b-day{font-size:14px;font-weight:800;letter-spacing:.03em;color:var(--on-acc);line-height:1.3;}
+.theme-card .d-banner .b-pace{font-size:10px;letter-spacing:.03em;color:var(--on-acc);opacity:.82;text-align:center;}
 .d-list.tall{margin:10px 12px 0;gap:2px;}
 .d-list.tall li{height:auto;min-height:34px;align-items:flex-start;gap:7px;padding:3px 2px;}
 .d-list.tall .nm{display:block;}
@@ -440,7 +564,7 @@ body.cardonly #standalone{display:flex;justify-content:center;align-items:flex-s
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .t-foot{margin-top:auto;padding:10px 12px;border-top:1px dashed var(--edge-soft);}
 .video-link{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:11px;line-height:1.4;}
-.video-link:hover{color:#fff;text-decoration:none;}
+.video-link:hover{color:var(--gold);text-decoration:none;}
 .video-link .v-ico,.no-video .v-ico{flex:none;width:22px;height:22px;border:1px solid var(--gold-soft);
   border-radius:50%;display:grid;place-items:center;font-size:9.5px;color:var(--gold);}
 .video-link .v-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -461,9 +585,9 @@ body.cardonly #standalone{display:flex;justify-content:center;align-items:flex-s
 
 /* ═══════ 14. v1.3 响应式补充 ═══════ */
 @media (max-width:1100px){
-  #themeRow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-    padding-bottom:8px;gap:10px;}
-  #themeRow .theme-card{flex:0 0 280px;scroll-snap-align:start;}
+  /* 横滑与卡宽由 .cards-host 统一（CL428）：平板整 2 卡、手机满宽单卡 */
+  .theme-card{scroll-snap-align:center;}
+  .theme-card .card-actions{top:12px;right:12px;}
 }
 @media (max-width:520px){
   .view-bar{gap:8px;}
@@ -562,134 +686,76 @@ body.cardonly #standalone{display:flex;justify-content:center;align-items:flex-s
   .row-shell .nav-arrow { width: 30px; height: 30px; font-size: 16px; }
 }
 @media print { .m-tools, .swipe-hint, .row-dots, .row-shell .nav-arrow { display: none !important; } }
+
+/* ═══════ 18. v1.11 主题视图收口（CL426）：卡 9:16 + 卡内滚动 + 页脚按钮 + 共享色点 ═══════ */
+/* 卡比例由内容撑开会让平板跑到 2.31（实测），这里改成硬约束 9:16，超出部分卡内滚动 */
+.theme-card{aspect-ratio:9/16;}   /* CL433：不再 align-self:start，交给 .cards-host 的 align-items 居中 */
+.theme-card .d-list.tall{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;
+  scrollbar-color:var(--edge) transparent;overscroll-behavior:contain;}
+.theme-card .d-list.tall::-webkit-scrollbar{width:6px;}
+.theme-card .d-list.tall::-webkit-scrollbar-thumb{background:var(--edge);border-radius:3px;}
+.theme-card .d-list.tall::-webkit-scrollbar-track{background:transparent;}
+.theme-card .t-foot{flex:0 0 auto;}
+
+/* 页脚「分享 / 打印」按钮长得像链接 */
+.foot .f-link{background:none;border:0;padding:0;color:var(--gold);font:inherit;font-size:inherit;
+  cursor:pointer;letter-spacing:.02em;}
+.foot .f-link:hover{text-decoration:underline;}
+
+/* 共享组件 SB.dots 渲染的 .theme-dot（页内工具行内，仅移动/平板可见） */
+.m-tools .theme-dot{width:20px;height:20px;padding:0;border-radius:50%;cursor:pointer;
+  border:1.5px solid var(--edge);background:var(--dot,#999);transition:box-shadow .2s,border-color .2s;}
+.m-tools .theme-dot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--gold-soft);}
+
+@media print{
+  .theme-card{aspect-ratio:auto;break-inside:avoid;}
+  .theme-card .d-list.tall{overflow:visible;}
+}
 </style>
 
     <link rel="canonical" href="https://tools.cli.jaden.tech/training-plan.html">
     <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png">
-    <meta name="description" content="居家七日训练方案：周视图 / 主题跟练双视图、四套配色、拖拽改序、编辑与出图、分享码；附 agent 可复用的数据契约与直链 JSON。">
+    <meta name="description" content="居家训练方案：四张 9:16 主题跟练卡（名称/部位/节奏/时长/组数/中英动作行/跟练外链）、六套配色（浅/深/赤金/墨绿/靛蓝/暖橙）、对话AI 弹窗、移动端单卡横滑；附 agent 可复用的数据契约与直链 JSON。">
     <meta property="og:title" content="居家训练方案">
-    <meta property="og:description" content="居家七日训练方案：周视图 / 主题跟练双视图、四套配色、拖拽改序、编辑与出图、分享码；附 agent 可复用的数据契约与直链 JSON。">
+    <meta property="og:description" content="居家训练方案：四张 9:16 主题跟练卡（名称/部位/节奏/时长/组数/中英动作行/跟练外链）、六套配色（浅/深/赤金/墨绿/靛蓝/暖橙）、对话AI 弹窗、移动端单卡横滑；附 agent 可复用的数据契约与直链 JSON。">
 </head>
 <body>
 
-<div class="theme-bar">
-  <span class="ic" aria-hidden="true">🎨</span>
-  <select id="themeSel" aria-label="配色方案"></select>
-  <button class="btn mini" id="btnAgentBrief" type="button"
-          title="复制 Prompt + 数据契约 + 本方案 JSON（给 agent 复用）">🤖 复制给 AI</button>
-</div>
+<header class="page-bar">
+  <div class="pb-row1">
+    <h1 class="pb-title">居家训练计划 · Home Workout Plan</h1>
+  </div>
+  <div class="pb-row2">
+    <div class="dots" id="themeDots" role="group" aria-label="配色切换"></div>
+    <button class="icon-btn pb-ai" id="btnAgentBrief" type="button"
+            title="对话 AI：弹窗展示 Prompt + 数据契约 + 本方案 JSON，默认全选并拷贝">🤖 对话AI</button>
+  </div>
+</header>
 
 <div class="sheet" id="sheet">
-  <header class="masthead">
-    <h1>居家训练计划<span class="en"> · HOME WORKOUT PLAN</span></h1>
-  </header>
-
-  <div class="view-bar">
-    <div class="v-seg" id="viewSeg" role="tablist" aria-label="视图切换">
-      <button type="button" role="tab" data-view="theme" class="on">主题</button>
-      <button type="button" role="tab" data-view="week">星期</button>
-    </div>
-    <!-- CL406：移动/平板把配色与「复制给 AI」下沉成一行静态工具（不浮动、不遮挡） -->
-    <div class="m-tools" id="mTools" role="group" aria-label="配色与 AI 复用"></div>
-  </div>
-
   <div class="swipe-hint" id="swipeHint" aria-hidden="true">← 左右滑动切换 →</div>
 
-  <div class="shared-bar" id="sharedBar" hidden>
-    <span>你正在查看他人分享的方案 · 未写入本机</span>
-    <button type="button" class="btn mini" id="btnUnshare">恢复我的方案</button>
-  </div>
-
-  <div class="row-shell" id="shellWeek">
-    <button class="nav-arrow prev" type="button" data-row="weekRow" aria-label="上一张">‹</button>
-    <div id="weekRow" aria-label="七日训练方案"></div>
-    <button class="nav-arrow next" type="button" data-row="weekRow" aria-label="下一张">›</button>
-  </div>
   <div class="row-shell" id="shellTheme">
     <button class="nav-arrow prev" type="button" data-row="themeRow" aria-label="上一张">‹</button>
-    <div id="themeRow" aria-label="主题训练方案" hidden></div>
+    <div id="themeRow" class="cards-host" aria-label="主题训练方案"></div>
     <button class="nav-arrow next" type="button" data-row="themeRow" aria-label="下一张">›</button>
   </div>
   <div class="row-dots" id="rowDots" aria-hidden="true"></div>
 
   <footer class="foot">
-    <div>slimdown · v1.3 · 2026-11-23</div>
-    <div><a href="exercises.html">动作库</a> · <a href="archive.html">档案</a></div>
+    <div>居家训练计划 · 1.14 · 2026-12-04</div>
+    <div>
+      <button class="f-link" id="btnShare" type="button">分享</button> ·
+      <button class="f-link" id="btnPrint" type="button">打印</button> ·
+      <a href="exercises.html">动作库</a> · <a href="archive.html">档案</a>
+    </div>
   </footer>
-</div>
-
-<div class="fab-group">
-  <button class="fab" id="fabEdit" type="button" title="编辑方案" aria-label="编辑方案">✎</button>
-  <button class="fab" id="fabShot" type="button" title="保存图片" aria-label="保存图片">⤓</button>
-</div>
-
-<div class="panel-mask" id="panelMask">
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
-    <div class="p-head">
-      <h2 id="panelTitle">训练方案</h2>
-      <div class="p-seg" id="panelSeg">
-        <button type="button" data-view="edit" class="on">编辑方案</button>
-        <button type="button" data-view="prev">预览方案图片</button>
-      </div>
-      <button class="p-x" id="panelClose" type="button" aria-label="关闭">×</button>
-    </div>
-
-    <div class="p-tabs" id="panelTabs" role="tablist"></div>
-
-    <div class="p-body">
-      <div class="view on" id="viewEdit">
-        <div class="edit-grid">
-          <div class="picker">
-            <div class="p-tools">
-              <input type="search" id="exSearch" placeholder="搜动作 / 别名">
-              <div id="exChips" style="display:flex;gap:5px;flex-wrap:wrap"></div>
-            </div>
-            <ul id="exList"></ul>
-          </div>
-          <div class="plan-box">
-            <div class="p-head2">
-              <b id="editDayLabel">周一</b>
-              <span class="note" id="editDaySum"></span>
-              <span style="flex:1"></span>
-              <button class="btn mini" id="btnResetDay" type="button">还原本日</button>
-              <button class="btn mini" id="btnLoadDefault" type="button">还原全部</button>
-            </div>
-            <div id="planList"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="view" id="viewPrev">
-        <div class="shot-grid">
-          <div class="shot-side">
-            <div class="shot-title">方案列表</div>
-            <ul id="shotList"></ul>
-          </div>
-          <div class="preview-host" id="previewHost"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="p-foot">
-      <span class="p-note" id="panelNote"></span>
-      <div class="p-links">
-        <button class="p-link" id="btnShare" type="button">分享链接</button>
-        <button class="p-link" id="btnCopyImg" type="button">复制图片</button>
-        <button class="p-link" id="btnPrint" type="button">打印</button>
-        <button class="p-link" id="btnClearMemory" type="button" title="清空配色 / 视图 / 筛选 / 打卡等本机记忆">清除本机记忆</button>
-      </div>
-      <div class="p-actions">
-        <button class="p-btn primary" id="btnSavePlan" type="button">保存方案</button>
-        <button class="p-btn" id="btnDownloadImg" type="button" disabled>下载图片</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <div class="mask" id="shareMask">
   <div class="share-panel">
     <h2>分享这套方案</h2>
-    <div class="note">链接里带的是当前这份方案（不含任何个人数据），对方打开即可查看并另存。</div>
+    <div class="note">链接里带的是当前这份方案（不含任何个人数据），对方打开即可查看。</div>
     <textarea id="shareUrl" readonly></textarea>
     <div class="row">
       <button class="btn" id="btnCopyUrl" type="button">复制链接</button>
@@ -701,9 +767,7 @@ body.cardonly #standalone{display:flex;justify-content:center;align-items:flex-s
   </div>
 </div>
 
-<div id="shotHost" class="shot-host" aria-hidden="true"></div>
-
-<script type="application/json" id="slimdown-data">{"schema_version":"1.0","page_version":"1.10","page_updated":"2026-11-29","plan":{"version":"v1.3","updated":"2026-11-23","title":"居家训练计划","subtitle":"按星期或按主题看今天练什么","meta":{"slogan":"薄肌减脂 · 阶段一","goal":"周降 ≤0.31 kg","steps":"8000–10000 步 / 睡眠 ≥7.5 h","safety":"周降 >0.5 kg 连续两周 ⇒ 加 150–200 kcal；力量主项连续 2 周掉 >10% ⇒ 同上加。"},"defaultPreset":"home","presets":[{"id":"home","label":"居家七日","version":"v1.3","slogan":"干净饮食 · 热量缺口 · 减脂增肌","days":[{"key":"mon","label":"周一","short":"一","theme":"全身激活","duration":"约 30 分","slogan":"先坚持，再谈变化！","setsHint":"3–5","items":[{"id":"ex73","reps":"20 次","muscle":"股四·臀","reps_num":20,"reps_num_max":20,"reps_unit":"次"},{"id":"ex47","reps":"15 秒","muscle":"核心","reps_num":15,"reps_num_max":15,"reps_unit":"秒"},{"id":"ex74","reps":"25 次","muscle":"腹直肌","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex75","reps":"35 次","muscle":"全身有氧","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex76","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex77","reps":"25 秒","muscle":"股四","reps_num":25,"reps_num_max":25,"reps_unit":"秒"},{"id":"ex78","reps":"10 次","muscle":"腹直肌","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex79","reps":"10 次","muscle":"臀·腘绳","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex51","reps":"5 次","muscle":"胸·三头","reps_num":5,"reps_num_max":5,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"tue","label":"周二","short":"二","theme":"基础耐力","duration":"约 30 分","slogan":"稳稳坚持，慢慢变好！","setsHint":"3–5","items":[{"id":"ex73","reps":"10 次","muscle":"股四·臀","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex47","reps":"30 秒","muscle":"核心","reps_num":30,"reps_num_max":30,"reps_unit":"秒"},{"id":"ex74","reps":"25 次","muscle":"腹直肌","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex75","reps":"10 次","muscle":"全身有氧","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex76","reps":"25 次","muscle":"股四·臀","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex77","reps":"35 秒","muscle":"股四","reps_num":35,"reps_num_max":35,"reps_unit":"秒"},{"id":"ex78","reps":"10 次","muscle":"腹直肌","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex79","reps":"25 次","muscle":"臀·腘绳","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex51","reps":"10 次","muscle":"胸·三头","reps_num":10,"reps_num_max":10,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"wed","label":"周三","short":"三","theme":"核心强化","duration":"约 30 分","slogan":"练的是体能，也是自律！","setsHint":"3–5","items":[{"id":"ex73","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex47","reps":"40 秒","muscle":"核心","reps_num":40,"reps_num_max":40,"reps_unit":"秒"},{"id":"ex74","reps":"30 次","muscle":"腹直肌","reps_num":30,"reps_num_max":30,"reps_unit":"次"},{"id":"ex75","reps":"55 次","muscle":"全身有氧","reps_num":55,"reps_num_max":55,"reps_unit":"次"},{"id":"ex80","reps":"65 次","muscle":"股四","reps_num":65,"reps_num_max":65,"reps_unit":"次"},{"id":"ex77","reps":"45 秒","muscle":"股四","reps_num":45,"reps_num_max":45,"reps_unit":"秒"},{"id":"ex78","reps":"25 次","muscle":"腹直肌","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex79","reps":"25 次","muscle":"臀·腘绳","reps_num":25,"reps_num_max":25,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"thu","label":"周四","short":"四","theme":"下肢塑形","duration":"约 30 分","slogan":"按计划练，状态会回答你！","setsHint":"3–5","items":[{"id":"ex73","reps":"35 次","muscle":"股四·臀","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex47","reps":"30 秒","muscle":"核心","reps_num":30,"reps_num_max":30,"reps_unit":"秒"},{"id":"ex74","reps":"20 次","muscle":"腹直肌","reps_num":20,"reps_num_max":20,"reps_unit":"次"},{"id":"ex75","reps":"25 次","muscle":"全身有氧","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex76","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex77","reps":"35 秒","muscle":"股四","reps_num":35,"reps_num_max":35,"reps_unit":"秒"},{"id":"ex78","reps":"35 次","muscle":"腹直肌","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex79","reps":"10 次","muscle":"臀·腘绳","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex51","reps":"5 次","muscle":"胸·三头","reps_num":5,"reps_num_max":5,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"fri","label":"周五","short":"五","theme":"后链收紧","duration":"约 30 分","slogan":"动作做到位，效果更到位！","setsHint":"3–5","items":[{"id":"ex73","reps":"35 次","muscle":"股四·臀","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex47","reps":"30 秒","muscle":"核心","reps_num":30,"reps_num_max":30,"reps_unit":"秒"},{"id":"ex74","reps":"20 次","muscle":"腹直肌","reps_num":20,"reps_num_max":20,"reps_unit":"次"},{"id":"ex75","reps":"25 次","muscle":"全身有氧","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex76","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex77","reps":"35 秒","muscle":"股四","reps_num":35,"reps_num_max":35,"reps_unit":"秒"},{"id":"ex78","reps":"35 次","muscle":"腹直肌","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex79","reps":"25 次","muscle":"臀·腘绳","reps_num":25,"reps_num_max":25,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"sat","label":"周六","short":"六","theme":"周末冲刺","duration":"约 35 分","slogan":"今天多一点，明天好一点！","setsHint":"3–5","items":[{"id":"ex73","reps":"25 次","muscle":"股四·臀","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex47","reps":"60 秒","muscle":"核心","reps_num":60,"reps_num_max":60,"reps_unit":"秒"},{"id":"ex74","reps":"30 次","muscle":"腹直肌","reps_num":30,"reps_num_max":30,"reps_unit":"次"},{"id":"ex75","reps":"55 次","muscle":"全身有氧","reps_num":55,"reps_num_max":55,"reps_unit":"次"},{"id":"ex76","reps":"35 次","muscle":"股四·臀","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex77","reps":"45 秒","muscle":"股四","reps_num":45,"reps_num_max":45,"reps_unit":"秒"},{"id":"ex78","reps":"45 次","muscle":"腹直肌","reps_num":45,"reps_num_max":45,"reps_unit":"次"},{"id":"ex79","reps":"50 次","muscle":"臀·腘绳","reps_num":50,"reps_num_max":50,"reps_unit":"次"},{"id":"ex51","reps":"30 次","muscle":"胸·三头","reps_num":30,"reps_num_max":30,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"sun","label":"周日","short":"日","theme":"恢复建议","duration":"全天休息","slogan":"休息不是偷懒，是为了更强！","rest":true,"recover":["充足休息","放松身体","轻松散步或简单拉伸","补充水分","为下一周充电"]}]}],"themes":[{"id":"t01","tag":"全身","name":"暴汗燃脂瘦全身 · HIIT 跟练","time":"8 分钟","pace":"每个动作 20 次 · 间歇 10 秒","sets":3,"video":{"title":"HIIT 极速燃脂跟练 · 全身暴汗 · 9 分钟","url":"https://www.douyin.com/video/7688023595427040575"},"items":[{"cn":"胯下击掌","en":"Cross-body Clap","m":"核心·腹斜"},{"cn":"内侧毽子","en":"Inner Side Kick Tap","m":"内收·臀"},{"cn":"外侧毽子","en":"Outer Side Kick Tap","m":"臀·髋外展"},{"cn":"提膝下压","en":"Knee Lift & Press Down","m":"核心·股四"},{"cn":"后踢腿跳","en":"Back Kick Jump","m":"臀·腘绳"},{"cn":"肘膝触碰","en":"Elbow to Knee Tap","m":"腹斜·核心"},{"cn":"开合跳跃","en":"Jumping Jack","m":"全身有氧"},{"cn":"高抬腿跳","en":"High Knee Run","m":"核心·股四"}]},{"id":"t02","tag":"臀腿","name":"居家臀腿练习 · Tabata 跟练","time":"9 分钟","pace":"动作 30 秒 · 休息 10 秒","sets":3,"video":{"title":"居家燃脂跟练 · 臀腿练习 · 9 分钟","url":"https://www.douyin.com/video/7674779860993254245"},"items":[{"cn":"徒手深蹲","en":"Bodyweight Squat","m":"股四·臀"},{"cn":"窄距深蹲","en":"Narrow Stance Squat","m":"股四"},{"cn":"宽距深蹲","en":"Wide Stance Squat","m":"臀·内收"},{"cn":"深蹲开合","en":"Squat Jack","m":"股四·有氧"},{"cn":"左弓步蹲","en":"Left Reverse Lunge","m":"股四·臀"},{"cn":"右弓步蹲","en":"Right Reverse Lunge","m":"股四·臀"},{"cn":"交替弓步蹲","en":"Alternating Lunge","m":"股四·臀"},{"cn":"哈萨克深蹲","en":"Kazakh Squat","m":"臀·腿"},{"cn":"深蹲抬腿","en":"Squat with Leg Lift","m":"臀·核心"},{"cn":"高抬腿跑","en":"High Knee Run","m":"核心·股四"},{"cn":"深蹲侧抬腿","en":"Squat with Side Leg Lift","m":"臀·髋外展"},{"cn":"胯下击拳","en":"Cross-body Punch","m":"核心·腹斜"},{"cn":"螃蟹深蹲","en":"Crab Squat","m":"臀·肩"}]},{"id":"t03","tag":"全身","name":"高效燃脂全身塑形 · Tabata 跟练","time":"10 分钟","pace":"20 秒训练 · 10 秒休息","sets":3,"video":{"title":"Tabata 有氧跟练 · 高效燃脂全身塑形 · 10 分钟","url":"https://www.douyin.com/video/7670754490852576552"},"items":[{"cn":"开合跳","en":"Jumping Jack","m":"全身有氧"},{"cn":"提膝下压","en":"Knee Lift & Press Down","m":"核心·股四"},{"cn":"胯下击掌","en":"Cross-body Clap","m":"核心·腹斜"},{"cn":"马步左右触地","en":"Squat Pulse Side Tap","m":"股四·臀"},{"cn":"相扑深蹲","en":"Sumo Squat","m":"臀·内收"},{"cn":"深蹲跳跃触地","en":"Squat Jump & Touch Ground","m":"股四·臀"},{"cn":"并步侧点地","en":"Side Step Tap","m":"髋外展·有氧"},{"cn":"对侧提膝","en":"Cross Body Knee Lift","m":"腹斜·核心"},{"cn":"同侧提膝","en":"Same Side Knee Lift","m":"核心·腹斜"},{"cn":"提膝摸脚尖右","en":"Right Knee Tap Toe","m":"核心·股四"},{"cn":"提膝摸脚尖左","en":"Left Knee Tap Toe","m":"核心·股四"},{"cn":"波比跳 20 个","en":"Burpee (20 reps)","m":"全身"}]},{"id":"t04","tag":"养生","name":"八段锦 · 养生跟练","time":"约 10 分钟","pace":"每式缓慢重复 · 配合自然呼吸","sets":2,"video":{"title":"八段锦全套完整跟练 · 国体版本 · 12分钟","url":"https://www.douyin.com/video/7702667488476291754"},"items":[{"cn":"双手托天理三焦","en":"Double Hands Lift to Regulate Triple Burner","m":"三焦·舒展","note":"双手上托，身体舒展"},{"cn":"左右开弓似射雕","en":"Draw the Bow like Shooting an Eagle","m":"胸背·肩臂","note":"左右开弓，打开胸背"},{"cn":"调理脾胃须单举","en":"One Hand Raises to Tone Spleen & Stomach","m":"脾胃·肩臂","note":"一手上举，一手下按"},{"cn":"五劳七伤往后瞧","en":"Turn Head Back to Relieve Fatigue","m":"颈椎·头颈","note":"身体站稳，头向后转"},{"cn":"摇头摆尾去心火","en":"Shake Head & Tail to Clear Heart Fire","m":"腰胯·核心","note":"屈膝下蹲，转身摆动"},{"cn":"两手攀足固肾腰","en":"Hands Reach Feet to Strengthen Kidney & Waist","m":"腰肾·腿后","note":"俯身向下，量力而行"},{"cn":"攒拳怒目增气力","en":"Thrust Fist with Angry Gaze to Boost Strength","m":"臂力·核心","note":"马步攒拳，左右出拳"},{"cn":"背后七颠百病消","en":"Seven Heel Stamps to Expel All Illness","m":"全身·足踝","note":"提踵站起，轻轻落下"}]}]},"exercises":[{"id":"ex01","name":"壶铃环绕 Halo","theme":"热身","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"10/方向","name_cn":"壶铃环绕","name_en":"Halo"},{"id":"ex02","name":"农夫行走 Farmer Carry","theme":"热身","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"30 步","name_cn":"农夫行走","name_en":"Farmer Carry"},{"id":"ex03","name":"棍花绕肩 Stick Halo","theme":"热身","equip":"盘龙棍","muscle":"上肢","sets":3,"reps":"10/方向","name_cn":"棍花绕肩","name_en":"Stick Halo"},{"id":"ex04","name":"蝴蝶双拍 Butterfly Pulse","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"蝴蝶双拍","name_en":"Butterfly Pulse"},{"id":"ex05","name":"凯格尔桥 Kegel Bridge","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"凯格尔桥","name_en":"Kegel Bridge"},{"id":"ex06","name":"钻石臀桥 Diamond Bridge","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"钻石臀桥","name_en":"Diamond Bridge"},{"id":"ex07","name":"桥式开合 Bridge Open","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"桥式开合","name_en":"Bridge Open"},{"id":"ex08","name":"桥式动停 Bridge Hold","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"桥式动停","name_en":"Bridge Hold"},{"id":"ex09","name":"高频摩擦 Clam Pulse","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"高频摩擦","name_en":"Clam Pulse"},{"id":"ex10","name":"反向臀冲 Reverse Thrust","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"反向臀冲","name_en":"Reverse Thrust"},{"id":"ex11","name":"俯身臀刺 Kickback","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"俯身臀刺","name_en":"Kickback"},{"id":"ex12","name":"死虫 Dead Bug","theme":"睡前拉伸","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"10/侧","name_cn":"死虫","name_en":"Dead Bug"},{"id":"ex13","name":"鸟狗 Bird Dog","theme":"睡前拉伸","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"10/侧","name_cn":"鸟狗","name_en":"Bird Dog"},{"id":"ex14","name":"猫牛式 Cat-Cow","theme":"睡前拉伸","equip":"瑜伽垫","muscle":"核心","sets":1,"reps":"拉伸","name_cn":"猫牛式","name_en":"Cat-Cow"},{"id":"ex15","name":"真空腹 Vacuum","theme":"瘦肚提臀","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"20 秒","name_cn":"真空腹","name_en":"Vacuum"},{"id":"ex16","name":"臀桥 Glute Bridge","theme":"瘦肚提臀","equip":"瑜伽垫","muscle":"下肢","sets":3,"reps":"12–15","name_cn":"臀桥","name_en":"Glute Bridge"},{"id":"ex17","name":"臀推 Hip Thrust","theme":"瘦肚提臀","equip":"瑜伽垫","muscle":"下肢","sets":4,"reps":"10–12","name_cn":"臀推","name_en":"Hip Thrust"},{"id":"ex18","name":"壶铃深蹲 Goblet Squat","theme":"深蹲","equip":"壶铃 5kg","muscle":"下肢","sets":4,"reps":"12–15","name_cn":"壶铃深蹲","name_en":"Goblet Squat"},{"id":"ex19","name":"保加利亚分腿蹲","theme":"深蹲","equip":"瑜伽垫","muscle":"下肢","sets":3,"reps":"10/腿","name_cn":"保加利亚分腿蹲","name_en":""},{"id":"ex20","name":"哥萨克深蹲 Cossack Squat","theme":"深蹲","equip":"徒手","muscle":"下肢","sets":3,"reps":"10/侧","name_cn":"哥萨克深蹲","name_en":"Cossack Squat"},{"id":"ex21","name":"贴地架（标准名待确认）","theme":"深蹲","equip":"徒手","muscle":"下肢","sets":3,"reps":"10","name_cn":"贴地架（标准名待确认）","name_en":""},{"id":"ex22","name":"海底轮深蹲（标准名待确认）","theme":"深蹲","equip":"徒手","muscle":"下肢","sets":3,"reps":"10","name_cn":"海底轮深蹲（标准名待确认）","name_en":""},{"id":"ex23","name":"上下卷腹","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12–15","name_cn":"上下卷腹","name_en":""},{"id":"ex24","name":"开合卷腹","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12–15","name_cn":"开合卷腹","name_en":""},{"id":"ex25","name":"画半圆","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12/侧","name_cn":"画半圆","name_en":""},{"id":"ex26","name":"上下剪刀腿","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12/侧","name_cn":"上下剪刀腿","name_en":""},{"id":"ex27","name":"双手托天理三焦","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"双手托天理三焦","name_en":""},{"id":"ex28","name":"左右开弓似射雕","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"左右开弓似射雕","name_en":""},{"id":"ex29","name":"调理脾胃须单举","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"调理脾胃须单举","name_en":""},{"id":"ex30","name":"五劳七伤往后瞧","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"五劳七伤往后瞧","name_en":""},{"id":"ex31","name":"摇头摆尾去心火","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"摇头摆尾去心火","name_en":""},{"id":"ex32","name":"两手攀足固肾腰","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"两手攀足固肾腰","name_en":""},{"id":"ex33","name":"攒拳怒目增气力","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"攒拳怒目增气力","name_en":""},{"id":"ex34","name":"背后七颠百病消","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"背后七颠百病消","name_en":""},{"id":"ex35","name":"俯卧撑 20","theme":"训练金字塔","equip":"徒手","muscle":"上肢","sets":1,"reps":"20 个","name_cn":"俯卧撑 20","name_en":""},{"id":"ex36","name":"深蹲撑 30","theme":"训练金字塔","equip":"徒手","muscle":"下肢","sets":1,"reps":"30 个","name_cn":"深蹲撑 30","name_en":""},{"id":"ex37","name":"登山跑 40","theme":"训练金字塔","equip":"徒手","muscle":"核心","sets":1,"reps":"40 个","name_cn":"登山跑 40","name_en":""},{"id":"ex38","name":"开合跳 50","theme":"训练金字塔","equip":"徒手","muscle":"有氧","sets":1,"reps":"50 个","name_cn":"开合跳 50","name_en":""},{"id":"ex39","name":"高抬腿 50","theme":"训练金字塔","equip":"徒手","muscle":"有氧","sets":1,"reps":"50 个","name_cn":"高抬腿 50","name_en":""},{"id":"ex40","name":"平板支撑 60 秒","theme":"训练金字塔","equip":"徒手","muscle":"核心","sets":1,"reps":"60 秒","name_cn":"平板支撑 60 秒","name_en":""},{"id":"ex41","name":"壶铃摆荡 Swing","theme":"基础力量","equip":"壶铃 5kg","muscle":"下肢","sets":4,"reps":"15","name_cn":"壶铃摆荡","name_en":"Swing"},{"id":"ex42","name":"单臂划船 One-arm Row","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":4,"reps":"12/侧","name_cn":"单臂划船","name_en":"One-arm Row"},{"id":"ex43","name":"地板卧推 Floor Press","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"12","name_cn":"地板卧推","name_en":"Floor Press"},{"id":"ex44","name":"单腿硬拉 RDL","theme":"基础力量","equip":"壶铃 5kg","muscle":"下肢","sets":3,"reps":"10/腿","name_cn":"单腿硬拉","name_en":"RDL"},{"id":"ex45","name":"壶铃高翻 Clean","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"10/侧","name_cn":"壶铃高翻","name_en":"Clean"},{"id":"ex46","name":"单臂推举 OHP","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"10/侧","name_cn":"单臂推举","name_en":"OHP"},{"id":"ex47","name":"平板支撑 Plank","theme":"基础力量","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"40–60 秒","name_cn":"平板支撑","name_en":"Plank"},{"id":"ex48","name":"侧平板 Side Plank","theme":"基础力量","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"30–45 秒/侧","name_cn":"侧平板","name_en":"Side Plank"},{"id":"ex49","name":"持棍转体 Stick Twist","theme":"基础力量","equip":"盘龙棍","muscle":"核心","sets":3,"reps":"10/侧","name_cn":"持棍转体","name_en":"Stick Twist"},{"id":"ex50","name":"举棍平衡 Stick Hold","theme":"基础力量","equip":"盘龙棍","muscle":"核心","sets":3,"reps":"20 秒","name_cn":"举棍平衡","name_en":"Stick Hold"},{"id":"ex51","name":"标准俯卧撑 Push-up","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":4,"reps":"8–12","name_cn":"标准俯卧撑","name_en":"Push-up"},{"id":"ex52","name":"窄距俯卧撑 Close-grip","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":3,"reps":"10","name_cn":"窄距俯卧撑","name_en":"Close-grip"},{"id":"ex53","name":"宽距俯卧撑 Wide","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":3,"reps":"10","name_cn":"宽距俯卧撑","name_en":"Wide"},{"id":"ex54","name":"上斜俯卧撑 Incline","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":3,"reps":"8–10","name_cn":"上斜俯卧撑","name_en":"Incline"},{"id":"ex55","name":"弹力带下拉 Pulldown","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"12–15","name_cn":"弹力带下拉","name_en":"Pulldown"},{"id":"ex56","name":"弹力带划船 Band Row","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"12/侧","name_cn":"弹力带划船","name_en":"Band Row"},{"id":"ex57","name":"面拉 Face Pull","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"15","name_cn":"面拉","name_en":"Face Pull"},{"id":"ex58","name":"侧平举 Lateral Raise","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"15","name_cn":"侧平举","name_en":"Lateral Raise"},{"id":"ex59","name":"肩外旋 External Rot.","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"15/侧","name_cn":"肩外旋","name_en":"External Rot."},{"id":"ex60","name":"弹力带弯举 Band Curl","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"12","name_cn":"弹力带弯举","name_en":"Band Curl"},{"id":"ex61","name":"握力器 Grip","theme":"基础力量","equip":"握力器","muscle":"上肢","sets":3,"reps":"力竭","name_cn":"握力器","name_en":"Grip"},{"id":"ex62","name":"慢速握 Hold","theme":"基础力量","equip":"握力器","muscle":"上肢","sets":3,"reps":"10 秒握","name_cn":"慢速握","name_en":"Hold"},{"id":"ex63","name":"腕弯举 Wrist Curl","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"15","name_cn":"腕弯举","name_en":"Wrist Curl"},{"id":"ex64","name":"腕后伸 Wrist Ext.","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"15","name_cn":"腕后伸","name_en":"Wrist Ext."},{"id":"ex65","name":"反向弯举 Reverse Curl","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"12","name_cn":"反向弯举","name_en":"Reverse Curl"},{"id":"ex66","name":"轻松跑 Easy Run","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":1,"reps":"7–15 km","name_cn":"轻松跑","name_en":"Easy Run"},{"id":"ex67","name":"长距离跑 Long Run","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":1,"reps":"15 km","name_cn":"长距离跑","name_en":"Long Run"},{"id":"ex68","name":"间歇跑 Interval","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":6,"reps":"800 m","name_cn":"间歇跑","name_en":"Interval"},{"id":"ex69","name":"快走 Brisk Walk","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":1,"reps":"45 分","name_cn":"快走","name_en":"Brisk Walk"},{"id":"ex70","name":"提踵 Calf Raise","theme":"基础力量","equip":"瑜伽垫","muscle":"下肢","sets":4,"reps":"15","name_cn":"提踵","name_en":"Calf Raise"},{"id":"ex71","name":"弓步走 Walking Lunge","theme":"基础力量","equip":"徒手","muscle":"下肢","sets":3,"reps":"12/腿","name_cn":"弓步走","name_en":"Walking Lunge"},{"id":"ex72","name":"锤式弯举 Hammer Curl","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"12","name_cn":"锤式弯举","name_en":"Hammer Curl"},{"id":"ex73","name":"自重深蹲 Bodyweight Squat","theme":"居家自重","equip":"徒手","muscle":"股四·臀","sets":3,"reps":"20 次","name_cn":"自重深蹲","name_en":"Bodyweight Squat"},{"id":"ex74","name":"卷腹 Crunch","theme":"居家自重","equip":"瑜伽垫","muscle":"腹直肌","sets":3,"reps":"25 次","name_cn":"卷腹","name_en":"Crunch"},{"id":"ex75","name":"开合跳 Jumping Jack","theme":"居家自重","equip":"徒手","muscle":"全身有氧","sets":3,"reps":"35 次","name_cn":"开合跳","name_en":"Jumping Jack"},{"id":"ex76","name":"弓步蹲 Lunge","theme":"居家自重","equip":"徒手","muscle":"股四·臀","sets":3,"reps":"15 次","name_cn":"弓步蹲","name_en":"Lunge"},{"id":"ex77","name":"靠墙静蹲 Wall Sit","theme":"居家自重","equip":"墙面","muscle":"股四","sets":3,"reps":"30 秒","name_cn":"靠墙静蹲","name_en":"Wall Sit"},{"id":"ex78","name":"仰卧起坐 Sit-up","theme":"居家自重","equip":"瑜伽垫","muscle":"腹直肌","sets":3,"reps":"15 次","name_cn":"仰卧起坐","name_en":"Sit-up"},{"id":"ex79","name":"后踢腿 Back Kick","theme":"居家自重","equip":"瑜伽垫","muscle":"臀·腘绳","sets":3,"reps":"20 次","name_cn":"后踢腿","name_en":"Back Kick"},{"id":"ex80","name":"马步蹲 Horse Stance Squat","theme":"居家自重","equip":"徒手","muscle":"股四","sets":3,"reps":"60 次","name_cn":"马步蹲","name_en":"Horse Stance Squat"}]}</script>
+<script type="application/json" id="slimdown-data">{"schema_version":"1.0","page_version":"1.14","page_updated":"2026-12-04","plan":{"version":"v1.3","updated":"2026-11-23","title":"居家训练计划","subtitle":"按星期或按主题看今天练什么","meta":{"slogan":"薄肌减脂 · 阶段一","goal":"周降 ≤0.31 kg","steps":"8000–10000 步 / 睡眠 ≥7.5 h","safety":"周降 >0.5 kg 连续两周 ⇒ 加 150–200 kcal；力量主项连续 2 周掉 >10% ⇒ 同上加。"},"defaultPreset":"home","presets":[{"id":"home","label":"居家七日","version":"v1.3","slogan":"干净饮食 · 热量缺口 · 减脂增肌","days":[{"key":"mon","label":"周一","short":"一","theme":"全身激活","duration":"约 30 分","slogan":"先坚持，再谈变化！","setsHint":"3–5","items":[{"id":"ex73","reps":"20 次","muscle":"股四·臀","reps_num":20,"reps_num_max":20,"reps_unit":"次"},{"id":"ex47","reps":"15 秒","muscle":"核心","reps_num":15,"reps_num_max":15,"reps_unit":"秒"},{"id":"ex74","reps":"25 次","muscle":"腹直肌","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex75","reps":"35 次","muscle":"全身有氧","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex76","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex77","reps":"25 秒","muscle":"股四","reps_num":25,"reps_num_max":25,"reps_unit":"秒"},{"id":"ex78","reps":"10 次","muscle":"腹直肌","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex79","reps":"10 次","muscle":"臀·腘绳","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex51","reps":"5 次","muscle":"胸·三头","reps_num":5,"reps_num_max":5,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"tue","label":"周二","short":"二","theme":"基础耐力","duration":"约 30 分","slogan":"稳稳坚持，慢慢变好！","setsHint":"3–5","items":[{"id":"ex73","reps":"10 次","muscle":"股四·臀","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex47","reps":"30 秒","muscle":"核心","reps_num":30,"reps_num_max":30,"reps_unit":"秒"},{"id":"ex74","reps":"25 次","muscle":"腹直肌","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex75","reps":"10 次","muscle":"全身有氧","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex76","reps":"25 次","muscle":"股四·臀","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex77","reps":"35 秒","muscle":"股四","reps_num":35,"reps_num_max":35,"reps_unit":"秒"},{"id":"ex78","reps":"10 次","muscle":"腹直肌","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex79","reps":"25 次","muscle":"臀·腘绳","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex51","reps":"10 次","muscle":"胸·三头","reps_num":10,"reps_num_max":10,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"wed","label":"周三","short":"三","theme":"核心强化","duration":"约 30 分","slogan":"练的是体能，也是自律！","setsHint":"3–5","items":[{"id":"ex73","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex47","reps":"40 秒","muscle":"核心","reps_num":40,"reps_num_max":40,"reps_unit":"秒"},{"id":"ex74","reps":"30 次","muscle":"腹直肌","reps_num":30,"reps_num_max":30,"reps_unit":"次"},{"id":"ex75","reps":"55 次","muscle":"全身有氧","reps_num":55,"reps_num_max":55,"reps_unit":"次"},{"id":"ex80","reps":"65 次","muscle":"股四","reps_num":65,"reps_num_max":65,"reps_unit":"次"},{"id":"ex77","reps":"45 秒","muscle":"股四","reps_num":45,"reps_num_max":45,"reps_unit":"秒"},{"id":"ex78","reps":"25 次","muscle":"腹直肌","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex79","reps":"25 次","muscle":"臀·腘绳","reps_num":25,"reps_num_max":25,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"thu","label":"周四","short":"四","theme":"下肢塑形","duration":"约 30 分","slogan":"按计划练，状态会回答你！","setsHint":"3–5","items":[{"id":"ex73","reps":"35 次","muscle":"股四·臀","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex47","reps":"30 秒","muscle":"核心","reps_num":30,"reps_num_max":30,"reps_unit":"秒"},{"id":"ex74","reps":"20 次","muscle":"腹直肌","reps_num":20,"reps_num_max":20,"reps_unit":"次"},{"id":"ex75","reps":"25 次","muscle":"全身有氧","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex76","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex77","reps":"35 秒","muscle":"股四","reps_num":35,"reps_num_max":35,"reps_unit":"秒"},{"id":"ex78","reps":"35 次","muscle":"腹直肌","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex79","reps":"10 次","muscle":"臀·腘绳","reps_num":10,"reps_num_max":10,"reps_unit":"次"},{"id":"ex51","reps":"5 次","muscle":"胸·三头","reps_num":5,"reps_num_max":5,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"fri","label":"周五","short":"五","theme":"后链收紧","duration":"约 30 分","slogan":"动作做到位，效果更到位！","setsHint":"3–5","items":[{"id":"ex73","reps":"35 次","muscle":"股四·臀","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex47","reps":"30 秒","muscle":"核心","reps_num":30,"reps_num_max":30,"reps_unit":"秒"},{"id":"ex74","reps":"20 次","muscle":"腹直肌","reps_num":20,"reps_num_max":20,"reps_unit":"次"},{"id":"ex75","reps":"25 次","muscle":"全身有氧","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex76","reps":"15 次","muscle":"股四·臀","reps_num":15,"reps_num_max":15,"reps_unit":"次"},{"id":"ex77","reps":"35 秒","muscle":"股四","reps_num":35,"reps_num_max":35,"reps_unit":"秒"},{"id":"ex78","reps":"35 次","muscle":"腹直肌","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex79","reps":"25 次","muscle":"臀·腘绳","reps_num":25,"reps_num_max":25,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"sat","label":"周六","short":"六","theme":"周末冲刺","duration":"约 35 分","slogan":"今天多一点，明天好一点！","setsHint":"3–5","items":[{"id":"ex73","reps":"25 次","muscle":"股四·臀","reps_num":25,"reps_num_max":25,"reps_unit":"次"},{"id":"ex47","reps":"60 秒","muscle":"核心","reps_num":60,"reps_num_max":60,"reps_unit":"秒"},{"id":"ex74","reps":"30 次","muscle":"腹直肌","reps_num":30,"reps_num_max":30,"reps_unit":"次"},{"id":"ex75","reps":"55 次","muscle":"全身有氧","reps_num":55,"reps_num_max":55,"reps_unit":"次"},{"id":"ex76","reps":"35 次","muscle":"股四·臀","reps_num":35,"reps_num_max":35,"reps_unit":"次"},{"id":"ex77","reps":"45 秒","muscle":"股四","reps_num":45,"reps_num_max":45,"reps_unit":"秒"},{"id":"ex78","reps":"45 次","muscle":"腹直肌","reps_num":45,"reps_num_max":45,"reps_unit":"次"},{"id":"ex79","reps":"50 次","muscle":"臀·腘绳","reps_num":50,"reps_num_max":50,"reps_unit":"次"},{"id":"ex51","reps":"30 次","muscle":"胸·三头","reps_num":30,"reps_num_max":30,"reps_unit":"次"}],"sets_hint_min":3,"sets_hint_max":5},{"key":"sun","label":"周日","short":"日","theme":"恢复建议","duration":"全天休息","slogan":"休息不是偷懒，是为了更强！","rest":true,"recover":["充足休息","放松身体","轻松散步或简单拉伸","补充水分","为下一周充电"]}]}],"themes":[{"id":"t01","tag":"全身","name":"暴汗燃脂瘦全身 · HIIT 跟练","time":"8 分钟","pace":"每个动作 20 次 · 间歇 10 秒","sets":3,"video":{"title":"HIIT 极速燃脂跟练 · 全身暴汗 · 9 分钟","url":"https://www.douyin.com/video/7688023595427040575"},"items":[{"cn":"胯下击掌","en":"Cross-body Clap","m":"核心·腹斜"},{"cn":"内侧毽子","en":"Inner Side Kick Tap","m":"内收·臀"},{"cn":"外侧毽子","en":"Outer Side Kick Tap","m":"臀·髋外展"},{"cn":"提膝下压","en":"Knee Lift & Press Down","m":"核心·股四"},{"cn":"后踢腿跳","en":"Back Kick Jump","m":"臀·腘绳"},{"cn":"肘膝触碰","en":"Elbow to Knee Tap","m":"腹斜·核心"},{"cn":"开合跳跃","en":"Jumping Jack","m":"全身有氧"},{"cn":"高抬腿跳","en":"High Knee Run","m":"核心·股四"}]},{"id":"t02","tag":"臀腿","name":"居家臀腿练习 · Tabata 跟练","time":"9 分钟","pace":"动作 30 秒 · 休息 10 秒","sets":3,"video":{"title":"居家燃脂跟练 · 臀腿练习 · 9 分钟","url":"https://www.douyin.com/video/7674779860993254245"},"items":[{"cn":"徒手深蹲","en":"Bodyweight Squat","m":"股四·臀"},{"cn":"窄距深蹲","en":"Narrow Stance Squat","m":"股四"},{"cn":"宽距深蹲","en":"Wide Stance Squat","m":"臀·内收"},{"cn":"深蹲开合","en":"Squat Jack","m":"股四·有氧"},{"cn":"左弓步蹲","en":"Left Reverse Lunge","m":"股四·臀"},{"cn":"右弓步蹲","en":"Right Reverse Lunge","m":"股四·臀"},{"cn":"交替弓步蹲","en":"Alternating Lunge","m":"股四·臀"},{"cn":"哈萨克深蹲","en":"Kazakh Squat","m":"臀·腿"},{"cn":"深蹲抬腿","en":"Squat with Leg Lift","m":"臀·核心"},{"cn":"高抬腿跑","en":"High Knee Run","m":"核心·股四"},{"cn":"深蹲侧抬腿","en":"Squat with Side Leg Lift","m":"臀·髋外展"},{"cn":"胯下击拳","en":"Cross-body Punch","m":"核心·腹斜"},{"cn":"螃蟹深蹲","en":"Crab Squat","m":"臀·肩"}]},{"id":"t03","tag":"全身","name":"高效燃脂塑形 · Tabata 跟练","time":"10 分钟","pace":"20 秒训练 · 10 秒休息","sets":3,"video":{"title":"Tabata 有氧跟练 · 高效燃脂全身塑形 · 10 分钟","url":"https://www.douyin.com/video/7670754490852576552"},"items":[{"cn":"开合跳","en":"Jumping Jack","m":"全身有氧"},{"cn":"提膝下压","en":"Knee Lift & Press Down","m":"核心·股四"},{"cn":"胯下击掌","en":"Cross-body Clap","m":"核心·腹斜"},{"cn":"马步左右触地","en":"Squat Pulse Side Tap","m":"股四·臀"},{"cn":"相扑深蹲","en":"Sumo Squat","m":"臀·内收"},{"cn":"深蹲跳跃触地","en":"Squat Jump & Touch Ground","m":"股四·臀"},{"cn":"并步侧点地","en":"Side Step Tap","m":"髋外展·有氧"},{"cn":"对侧提膝","en":"Cross Body Knee Lift","m":"腹斜·核心"},{"cn":"同侧提膝","en":"Same Side Knee Lift","m":"核心·腹斜"},{"cn":"提膝摸脚尖右","en":"Right Knee Tap Toe","m":"核心·股四"},{"cn":"提膝摸脚尖左","en":"Left Knee Tap Toe","m":"核心·股四"},{"cn":"波比跳 20 个","en":"Burpee (20 reps)","m":"全身"}]},{"id":"t04","tag":"养生","name":"八段锦 · 养生跟练","time":"约 10 分钟","pace":"每式缓慢重复 · 配合自然呼吸","sets":2,"video":{"title":"八段锦全套完整跟练 · 国体版本 · 12分钟","url":"https://www.douyin.com/video/7702667488476291754"},"items":[{"cn":"双手托天理三焦","en":"Double Hands Lift to Regulate Triple Burner","m":"三焦·舒展","note":"双手上托，身体舒展"},{"cn":"左右开弓似射雕","en":"Draw the Bow like Shooting an Eagle","m":"胸背·肩臂","note":"左右开弓，打开胸背"},{"cn":"调理脾胃须单举","en":"One Hand Raises to Tone Spleen & Stomach","m":"脾胃·肩臂","note":"一手上举，一手下按"},{"cn":"五劳七伤往后瞧","en":"Turn Head Back to Relieve Fatigue","m":"颈椎·头颈","note":"身体站稳，头向后转"},{"cn":"摇头摆尾去心火","en":"Shake Head & Tail to Clear Heart Fire","m":"腰胯·核心","note":"屈膝下蹲，转身摆动"},{"cn":"两手攀足固肾腰","en":"Hands Reach Feet to Strengthen Kidney & Waist","m":"腰肾·腿后","note":"俯身向下，量力而行"},{"cn":"攒拳怒目增气力","en":"Thrust Fist with Angry Gaze to Boost Strength","m":"臂力·核心","note":"马步攒拳，左右出拳"},{"cn":"背后七颠百病消","en":"Seven Heel Stamps to Expel All Illness","m":"全身·足踝","note":"提踵站起，轻轻落下"}]}]},"exercises":[{"id":"ex01","name":"壶铃环绕 Halo","theme":"热身","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"10/方向","name_cn":"壶铃环绕","name_en":"Halo"},{"id":"ex02","name":"农夫行走 Farmer Carry","theme":"热身","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"30 步","name_cn":"农夫行走","name_en":"Farmer Carry"},{"id":"ex03","name":"棍花绕肩 Stick Halo","theme":"热身","equip":"盘龙棍","muscle":"上肢","sets":3,"reps":"10/方向","name_cn":"棍花绕肩","name_en":"Stick Halo"},{"id":"ex04","name":"蝴蝶双拍 Butterfly Pulse","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"蝴蝶双拍","name_en":"Butterfly Pulse"},{"id":"ex05","name":"凯格尔桥 Kegel Bridge","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"凯格尔桥","name_en":"Kegel Bridge"},{"id":"ex06","name":"钻石臀桥 Diamond Bridge","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"钻石臀桥","name_en":"Diamond Bridge"},{"id":"ex07","name":"桥式开合 Bridge Open","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"桥式开合","name_en":"Bridge Open"},{"id":"ex08","name":"桥式动停 Bridge Hold","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"桥式动停","name_en":"Bridge Hold"},{"id":"ex09","name":"高频摩擦 Clam Pulse","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"高频摩擦","name_en":"Clam Pulse"},{"id":"ex10","name":"反向臀冲 Reverse Thrust","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"反向臀冲","name_en":"Reverse Thrust"},{"id":"ex11","name":"俯身臀刺 Kickback","theme":"凯格尔","equip":"瑜伽垫","muscle":"下肢","sets":8,"reps":"20 秒","name_cn":"俯身臀刺","name_en":"Kickback"},{"id":"ex12","name":"死虫 Dead Bug","theme":"睡前拉伸","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"10/侧","name_cn":"死虫","name_en":"Dead Bug"},{"id":"ex13","name":"鸟狗 Bird Dog","theme":"睡前拉伸","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"10/侧","name_cn":"鸟狗","name_en":"Bird Dog"},{"id":"ex14","name":"猫牛式 Cat-Cow","theme":"睡前拉伸","equip":"瑜伽垫","muscle":"核心","sets":1,"reps":"拉伸","name_cn":"猫牛式","name_en":"Cat-Cow"},{"id":"ex15","name":"真空腹 Vacuum","theme":"瘦肚提臀","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"20 秒","name_cn":"真空腹","name_en":"Vacuum"},{"id":"ex16","name":"臀桥 Glute Bridge","theme":"瘦肚提臀","equip":"瑜伽垫","muscle":"下肢","sets":3,"reps":"12–15","name_cn":"臀桥","name_en":"Glute Bridge"},{"id":"ex17","name":"臀推 Hip Thrust","theme":"瘦肚提臀","equip":"瑜伽垫","muscle":"下肢","sets":4,"reps":"10–12","name_cn":"臀推","name_en":"Hip Thrust"},{"id":"ex18","name":"壶铃深蹲 Goblet Squat","theme":"深蹲","equip":"壶铃 5kg","muscle":"下肢","sets":4,"reps":"12–15","name_cn":"壶铃深蹲","name_en":"Goblet Squat"},{"id":"ex19","name":"保加利亚分腿蹲","theme":"深蹲","equip":"瑜伽垫","muscle":"下肢","sets":3,"reps":"10/腿","name_cn":"保加利亚分腿蹲","name_en":""},{"id":"ex20","name":"哥萨克深蹲 Cossack Squat","theme":"深蹲","equip":"徒手","muscle":"下肢","sets":3,"reps":"10/侧","name_cn":"哥萨克深蹲","name_en":"Cossack Squat"},{"id":"ex21","name":"贴地架（标准名待确认）","theme":"深蹲","equip":"徒手","muscle":"下肢","sets":3,"reps":"10","name_cn":"贴地架（标准名待确认）","name_en":""},{"id":"ex22","name":"海底轮深蹲（标准名待确认）","theme":"深蹲","equip":"徒手","muscle":"下肢","sets":3,"reps":"10","name_cn":"海底轮深蹲（标准名待确认）","name_en":""},{"id":"ex23","name":"上下卷腹","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12–15","name_cn":"上下卷腹","name_en":""},{"id":"ex24","name":"开合卷腹","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12–15","name_cn":"开合卷腹","name_en":""},{"id":"ex25","name":"画半圆","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12/侧","name_cn":"画半圆","name_en":""},{"id":"ex26","name":"上下剪刀腿","theme":"椅子卷腹","equip":"椅子","muscle":"核心","sets":3,"reps":"12/侧","name_cn":"上下剪刀腿","name_en":""},{"id":"ex27","name":"双手托天理三焦","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"双手托天理三焦","name_en":""},{"id":"ex28","name":"左右开弓似射雕","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"左右开弓似射雕","name_en":""},{"id":"ex29","name":"调理脾胃须单举","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"调理脾胃须单举","name_en":""},{"id":"ex30","name":"五劳七伤往后瞧","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"五劳七伤往后瞧","name_en":""},{"id":"ex31","name":"摇头摆尾去心火","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"摇头摆尾去心火","name_en":""},{"id":"ex32","name":"两手攀足固肾腰","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"两手攀足固肾腰","name_en":""},{"id":"ex33","name":"攒拳怒目增气力","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"攒拳怒目增气力","name_en":""},{"id":"ex34","name":"背后七颠百病消","theme":"八段锦","equip":"徒手","muscle":"全身","sets":3,"reps":"6–8 次/式","name_cn":"背后七颠百病消","name_en":""},{"id":"ex35","name":"俯卧撑 20","theme":"训练金字塔","equip":"徒手","muscle":"上肢","sets":1,"reps":"20 个","name_cn":"俯卧撑 20","name_en":""},{"id":"ex36","name":"深蹲撑 30","theme":"训练金字塔","equip":"徒手","muscle":"下肢","sets":1,"reps":"30 个","name_cn":"深蹲撑 30","name_en":""},{"id":"ex37","name":"登山跑 40","theme":"训练金字塔","equip":"徒手","muscle":"核心","sets":1,"reps":"40 个","name_cn":"登山跑 40","name_en":""},{"id":"ex38","name":"开合跳 50","theme":"训练金字塔","equip":"徒手","muscle":"有氧","sets":1,"reps":"50 个","name_cn":"开合跳 50","name_en":""},{"id":"ex39","name":"高抬腿 50","theme":"训练金字塔","equip":"徒手","muscle":"有氧","sets":1,"reps":"50 个","name_cn":"高抬腿 50","name_en":""},{"id":"ex40","name":"平板支撑 60 秒","theme":"训练金字塔","equip":"徒手","muscle":"核心","sets":1,"reps":"60 秒","name_cn":"平板支撑 60 秒","name_en":""},{"id":"ex41","name":"壶铃摆荡 Swing","theme":"基础力量","equip":"壶铃 5kg","muscle":"下肢","sets":4,"reps":"15","name_cn":"壶铃摆荡","name_en":"Swing"},{"id":"ex42","name":"单臂划船 One-arm Row","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":4,"reps":"12/侧","name_cn":"单臂划船","name_en":"One-arm Row"},{"id":"ex43","name":"地板卧推 Floor Press","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"12","name_cn":"地板卧推","name_en":"Floor Press"},{"id":"ex44","name":"单腿硬拉 RDL","theme":"基础力量","equip":"壶铃 5kg","muscle":"下肢","sets":3,"reps":"10/腿","name_cn":"单腿硬拉","name_en":"RDL"},{"id":"ex45","name":"壶铃高翻 Clean","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"10/侧","name_cn":"壶铃高翻","name_en":"Clean"},{"id":"ex46","name":"单臂推举 OHP","theme":"基础力量","equip":"壶铃 5kg","muscle":"上肢","sets":3,"reps":"10/侧","name_cn":"单臂推举","name_en":"OHP"},{"id":"ex47","name":"平板支撑 Plank","theme":"基础力量","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"40–60 秒","name_cn":"平板支撑","name_en":"Plank"},{"id":"ex48","name":"侧平板 Side Plank","theme":"基础力量","equip":"瑜伽垫","muscle":"核心","sets":3,"reps":"30–45 秒/侧","name_cn":"侧平板","name_en":"Side Plank"},{"id":"ex49","name":"持棍转体 Stick Twist","theme":"基础力量","equip":"盘龙棍","muscle":"核心","sets":3,"reps":"10/侧","name_cn":"持棍转体","name_en":"Stick Twist"},{"id":"ex50","name":"举棍平衡 Stick Hold","theme":"基础力量","equip":"盘龙棍","muscle":"核心","sets":3,"reps":"20 秒","name_cn":"举棍平衡","name_en":"Stick Hold"},{"id":"ex51","name":"标准俯卧撑 Push-up","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":4,"reps":"8–12","name_cn":"标准俯卧撑","name_en":"Push-up"},{"id":"ex52","name":"窄距俯卧撑 Close-grip","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":3,"reps":"10","name_cn":"窄距俯卧撑","name_en":"Close-grip"},{"id":"ex53","name":"宽距俯卧撑 Wide","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":3,"reps":"10","name_cn":"宽距俯卧撑","name_en":"Wide"},{"id":"ex54","name":"上斜俯卧撑 Incline","theme":"基础力量","equip":"俯卧撑支架","muscle":"上肢","sets":3,"reps":"8–10","name_cn":"上斜俯卧撑","name_en":"Incline"},{"id":"ex55","name":"弹力带下拉 Pulldown","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"12–15","name_cn":"弹力带下拉","name_en":"Pulldown"},{"id":"ex56","name":"弹力带划船 Band Row","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"12/侧","name_cn":"弹力带划船","name_en":"Band Row"},{"id":"ex57","name":"面拉 Face Pull","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"15","name_cn":"面拉","name_en":"Face Pull"},{"id":"ex58","name":"侧平举 Lateral Raise","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"15","name_cn":"侧平举","name_en":"Lateral Raise"},{"id":"ex59","name":"肩外旋 External Rot.","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"15/侧","name_cn":"肩外旋","name_en":"External Rot."},{"id":"ex60","name":"弹力带弯举 Band Curl","theme":"基础力量","equip":"弹力带","muscle":"上肢","sets":3,"reps":"12","name_cn":"弹力带弯举","name_en":"Band Curl"},{"id":"ex61","name":"握力器 Grip","theme":"基础力量","equip":"握力器","muscle":"上肢","sets":3,"reps":"力竭","name_cn":"握力器","name_en":"Grip"},{"id":"ex62","name":"慢速握 Hold","theme":"基础力量","equip":"握力器","muscle":"上肢","sets":3,"reps":"10 秒握","name_cn":"慢速握","name_en":"Hold"},{"id":"ex63","name":"腕弯举 Wrist Curl","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"15","name_cn":"腕弯举","name_en":"Wrist Curl"},{"id":"ex64","name":"腕后伸 Wrist Ext.","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"15","name_cn":"腕后伸","name_en":"Wrist Ext."},{"id":"ex65","name":"反向弯举 Reverse Curl","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"12","name_cn":"反向弯举","name_en":"Reverse Curl"},{"id":"ex66","name":"轻松跑 Easy Run","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":1,"reps":"7–15 km","name_cn":"轻松跑","name_en":"Easy Run"},{"id":"ex67","name":"长距离跑 Long Run","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":1,"reps":"15 km","name_cn":"长距离跑","name_en":"Long Run"},{"id":"ex68","name":"间歇跑 Interval","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":6,"reps":"800 m","name_cn":"间歇跑","name_en":"Interval"},{"id":"ex69","name":"快走 Brisk Walk","theme":"有氧","equip":"有氧/徒手","muscle":"有氧","sets":1,"reps":"45 分","name_cn":"快走","name_en":"Brisk Walk"},{"id":"ex70","name":"提踵 Calf Raise","theme":"基础力量","equip":"瑜伽垫","muscle":"下肢","sets":4,"reps":"15","name_cn":"提踵","name_en":"Calf Raise"},{"id":"ex71","name":"弓步走 Walking Lunge","theme":"基础力量","equip":"徒手","muscle":"下肢","sets":3,"reps":"12/腿","name_cn":"弓步走","name_en":"Walking Lunge"},{"id":"ex72","name":"锤式弯举 Hammer Curl","theme":"基础力量","equip":"小臂弯力器","muscle":"上肢","sets":3,"reps":"12","name_cn":"锤式弯举","name_en":"Hammer Curl"},{"id":"ex73","name":"自重深蹲 Bodyweight Squat","theme":"居家自重","equip":"徒手","muscle":"股四·臀","sets":3,"reps":"20 次","name_cn":"自重深蹲","name_en":"Bodyweight Squat"},{"id":"ex74","name":"卷腹 Crunch","theme":"居家自重","equip":"瑜伽垫","muscle":"腹直肌","sets":3,"reps":"25 次","name_cn":"卷腹","name_en":"Crunch"},{"id":"ex75","name":"开合跳 Jumping Jack","theme":"居家自重","equip":"徒手","muscle":"全身有氧","sets":3,"reps":"35 次","name_cn":"开合跳","name_en":"Jumping Jack"},{"id":"ex76","name":"弓步蹲 Lunge","theme":"居家自重","equip":"徒手","muscle":"股四·臀","sets":3,"reps":"15 次","name_cn":"弓步蹲","name_en":"Lunge"},{"id":"ex77","name":"靠墙静蹲 Wall Sit","theme":"居家自重","equip":"墙面","muscle":"股四","sets":3,"reps":"30 秒","name_cn":"靠墙静蹲","name_en":"Wall Sit"},{"id":"ex78","name":"仰卧起坐 Sit-up","theme":"居家自重","equip":"瑜伽垫","muscle":"腹直肌","sets":3,"reps":"15 次","name_cn":"仰卧起坐","name_en":"Sit-up"},{"id":"ex79","name":"后踢腿 Back Kick","theme":"居家自重","equip":"瑜伽垫","muscle":"臀·腘绳","sets":3,"reps":"20 次","name_cn":"后踢腿","name_en":"Back Kick"},{"id":"ex80","name":"马步蹲 Horse Stance Squat","theme":"居家自重","equip":"徒手","muscle":"股四","sets":3,"reps":"60 次","name_cn":"马步蹲","name_en":"Horse Stance Squat"}]}</script>
 <script>
 /* 数据单源（CL389）：页内 JSON 为准；window.SLIMDOWN 只是给旧代码的视图 */
 window.SLIMDOWN = JSON.parse(document.getElementById('slimdown-data').textContent);
@@ -932,17 +996,429 @@ window.SB = window.SB || {};
             dayKey: dayKey, isDone: isDone, toggleDone: toggleDone };
 })(window.SB);
 
-/* slimdown 出图层 —— DOM → PNG（零依赖：foreignObject + canvas），周视图与主题视图共用
-   设计取舍（沿用 v1.2 已实测口径）：
-   - 1x：PNG 宽 = 节点 CSS 宽（出图卡固定 720），不做 2x；
-   - 克隆前把主题变量内联到克隆根，保证 PNG 与屏幕同色；
-   - 长图超过 maxH 时按比例缩到 maxH，避免撞 canvas 面积上限。 */
+/* 共享组件 · 主题色点（SCRIPT-MINER-CL426）
+ *
+ * 一个页面要几处同样的「四色主题」控件时，只写一份：训练方案（桌面下拉 + 移动色点）、
+ * 知识卡片（页头色点）都调这里，避免两套实现各漂一半。
+ *
+ * 用法：
+ *   SB.dots.mount(host, { get, set, onChange })      // host 内渲染 .theme-dot[data-skin]
+ *   SB.dots.apply('forest')                          // 换主题 + 同步所有色点与 #themeSel
+ *   SB.dots.current()                                // 当前 data-theme
+ *
+ * 约定：主题 id 与页面 CSS 的 [data-theme="<id>"] 一致；持久化由调用方给 get/set
+ * （训练方案用 SB.ui，知识卡片用 localStorage），组件本身不写存储。
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  /* CL428：6 套配色，顺序即页面上的顺序（浅 1 深 2 + 4 彩色） */
+  var DEFAULT_SKINS = [
+    { id: 'light', label: '浅色', dot: '#ffffff' },
+    { id: 'dark', label: '深色', dot: '#1b1b1f' },
+    { id: 'ember', label: '赤金', dot: '#c8341f' },
+    { id: 'forest', label: '墨绿', dot: '#1f7a4d' },
+    { id: 'indigo', label: '靛蓝', dot: '#2f4fa8' },
+    { id: 'amber', label: '暖橙', dot: '#c46a12' }
+  ];
+  var DEFAULT_THEME = 'dark';
+
+  function current() {
+    return document.documentElement.getAttribute('data-theme') || DEFAULT_THEME;
+  }
+
+  function syncMarks(id) {
+    var els = document.querySelectorAll('[data-skin]');
+    for (var i = 0; i < els.length; i++) {
+      var on = els[i].getAttribute('data-skin') === id;
+      els[i].classList.toggle('on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function apply(id, opts) {
+    opts = opts || {};
+    var skins = opts.skins || DEFAULT_SKINS;
+    var hit = null;
+    for (var i = 0; i < skins.length; i++) if (skins[i].id === id) hit = skins[i];
+    hit = hit || skins[0];
+    document.documentElement.setAttribute('data-theme', hit.id);
+    if (opts.set) opts.set('theme', hit.id);
+    var sel = document.getElementById('themeSel');
+    if (sel && sel.value !== hit.id) sel.value = hit.id;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+      if (bg) meta.setAttribute('content', bg);
+    }
+    syncMarks(hit.id);
+    return hit;
+  }
+
+  function mount(host, opts) {
+    if (!host) return;
+    opts = opts || {};
+    var skins = opts.skins || DEFAULT_SKINS;
+    var cur = (opts.get && opts.get('theme')) || current();
+    host.innerHTML = skins.map(function (s, i) {
+      return '<button type="button" class="theme-dot" data-skin="' + s.id + '" data-i="' + i + '"' +
+        ' title="' + s.label + '" aria-label="配色 ' + s.label + '"' +
+        ' style="--dot:' + s.dot + '"></button>';
+    }).join('');
+    host.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.theme-dot');
+      if (!b) return;
+      var hit = apply(b.getAttribute('data-skin'), opts);
+      if (opts.onChange) opts.onChange(hit);
+    });
+    syncMarks(cur);
+  }
+
+  SB.dots = { DEFAULT_SKINS: DEFAULT_SKINS, apply: apply, mount: mount, current: current, syncMarks: syncMarks };
+})(window.SB);
+
+/* 共享组件 · 移动端横向滑动诱导（SCRIPT-MINER-CL426，自 CL406 plan.js 抽出）
+ *
+ * 一条横向卡片行 + 两侧渐隐 + 左右箭头 + 页码点 + 首用提示，四个要点都靠一个 paint(x) 统一算：
+ *   - 无合成器环境里 scrollBy({behavior:'smooth'}) 会静默不动、也不派发 scroll 事件，
+ *     故点击时先按目标位置即时上色，300ms 后仍没动就直接落位，再补一次 sync；
+ *   - 行刚 unhide 时卡片还没渲染，scrollWidth 读成 0 —— 用 MutationObserver(childList) + 双 rAF 重算。
+ *
+ * 用法：
+ *   SB.swipe.attach({
+ *     shell: 'shellTheme', row: 'themeRow', dots: 'rowDots', hint: 'swipeHint',
+ *     get: ui.get, set: ui.set            // 首用提示的持久化（可选；不给就不记忆）
+ *   })
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  function attach(opts) {
+    opts = opts || {};
+    var byId = function (id) { return id ? document.getElementById(id) : null; };
+    var shell = opts.shell instanceof Element ? opts.shell : byId(opts.shell);
+    var row = opts.row instanceof Element ? opts.row : byId(opts.row);
+    var dots = opts.dots instanceof Element ? opts.dots : byId(opts.dots);
+    var hint = opts.hint instanceof Element ? opts.hint : byId(opts.hint);
+    if (!row || !shell) return null;
+
+    var get = opts.get || function () { return 0; };
+    var set = opts.set || function () {};
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var prev = shell.querySelector('.nav-arrow.prev');
+    var next = shell.querySelector('.nav-arrow.next');
+    var tid = null;
+
+    function hideHint() {
+      if (hint && !get('hint')) { set('hint', 1); hint.classList.add('off'); }
+    }
+    if (hint && get('hint')) hint.classList.add('off');
+
+    function cards() { return Array.prototype.slice.call(row.children); }
+    function step() {
+      var c = cards()[0];
+      return c ? Math.round(c.getBoundingClientRect().width + (opts.gap || 10))
+               : Math.round(row.clientWidth * 0.9);
+    }
+
+    function paint(x) {
+      var max = Math.max(0, row.scrollWidth - row.clientWidth);
+      var can = !row.hidden && max > 2;
+      shell.classList.toggle('is-scrollable', can);
+      shell.classList.toggle('at-start', x <= 2);
+      shell.classList.toggle('at-end', x >= max - 2);
+      if (prev) prev.disabled = x <= 2;
+      if (next) next.disabled = x >= max - 2;
+      if (!dots || row.hidden) return;
+      if (!can) { dots.hidden = true; return; }
+      var cs = cards();
+      var i = Math.min(cs.length - 1, Math.max(0, Math.round(x / Math.max(1, step()))));
+      dots.innerHTML = cs.map(function (_, k) {
+        return '<span class="dot' + (k === i ? ' on' : '') + '"></span>';
+      }).join('');
+      dots.hidden = cs.length < 2;
+    }
+
+    function sync() { shell.hidden = row.hidden; paint(row.scrollLeft); }
+
+    function go(dir) {
+      var from = row.scrollLeft;
+      var max = Math.max(0, row.scrollWidth - row.clientWidth);
+      var target = Math.max(0, Math.min(max, from + dir * step()));
+      hideHint();
+      paint(target);
+      if (row.scrollBy) row.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
+      else row.scrollLeft = target;
+      setTimeout(function () {
+        if (Math.abs(row.scrollLeft - from) < 2 && target !== from) row.scrollLeft = target;
+        sync();
+      }, 300);
+    }
+
+    function onScroll() {
+      hideHint();
+      clearTimeout(tid);
+      tid = setTimeout(sync, 90);
+    }
+
+    if (prev) prev.addEventListener('click', function () { go(-1); });
+    if (next) next.addEventListener('click', function () { go(1); });
+    row.addEventListener('scroll', onScroll, { passive: true });
+    row.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); }
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); }
+    });
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(row, { attributes: true, attributeFilter: ['hidden'], childList: true });
+    }
+    row.setAttribute('tabindex', '0');
+    sync();
+    requestAnimationFrame(function () { requestAnimationFrame(sync); });
+    window.addEventListener('resize', function () { clearTimeout(tid); tid = setTimeout(sync, 150); });
+
+    return { sync: sync, go: go };
+  }
+
+  SB.swipe = { attach: attach };
+})(window.SB);
+
+/* 共享组件 · 「对话 AI」弹窗（SCRIPT-MINER-CL426）
+ *
+ * 一次点击要三件事同时成立：弹出全文、默认全选、已写入系统剪贴板。
+ * 两份页面（训练方案 / 知识卡片）共用本组件，样式自带、不污染页面 CSS。
+ *
+ * 用法：
+ *   SB.aiDialog.open({ title: '对话 AI', text: promptText });      // 打开即全选 + 拷贝 + 标题处提示
+ *   SB.aiDialog.open({ title: '对话 AI', text: t, copy: false });  // 只要展示
+ *   SB.aiDialog.format5w2h(w)                                      // 5W2H 七行（空串留冒号）
+ *
+ * 剪贴板：优先 navigator.clipboard（需 https / localhost），否则 textarea + execCommand 兜底；
+ * 两者都失败时标题提示改为「请手动复制（Ctrl/⌘+C）」，不静默。
+ */
+window.SB = window.SB || {};
+(function (SB) {
+  'use strict';
+
+  var ID = 'sbAiDialog';
+  var BADGE_OK = '已拷贝至系统剪切板';
+  var BADGE_FAIL = '请手动复制（Ctrl/⌘+C）';
+  var injected = false;
+
+  var CSS = [
+    '.sbai-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);',
+    'display:none;align-items:center;justify-content:center;padding:18px;z-index:120;}',
+    '.sbai-mask.open{display:flex;}',
+    /* CL431-D35：PC 80vw×90vh（max-width 兜阅读宽度），移动 90vw×90vh */
+    '.sbai{width:80vw;max-width:1200px;height:90vh;max-height:90vh;display:flex;flex-direction:column;',
+    'background:var(--card,#1b1714);color:var(--ink,#f5ece4);border:1px solid var(--edge,#3d3128);',
+    'border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;}',
+    '.sbai-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--edge-soft,#2e2620);}',
+    '.sbai-title{font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap;}',
+    '.sbai-badge{font-size:11.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--gold-soft,#5a4636);',
+    'color:var(--gold,#e8b86a);background:rgba(232,184,106,.10);opacity:0;transition:opacity .2s;}',
+    '.sbai-badge.on{opacity:1;}',
+    '.sbai-x{margin-left:auto;background:none;border:0;color:var(--muted,#b9a89c);font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}',
+    '.sbai-body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow:auto;}',
+    '.sbai-ta{width:100%;flex:1;min-height:0;resize:none;border-radius:10px;padding:10px 12px;',
+    'background:var(--card-2,#131110);color:var(--ink,#f5ece4);border:1px solid var(--edge-soft,#2e2620);',
+    'font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto;}',
+    '.sbai-tabs{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap;}',
+    '.sbai-tabs[hidden]{display:none;}',
+    '.sbai-tab{border:1px solid var(--edge-soft,#2e2620);background:transparent;color:var(--muted,#b9a89c);',
+    'border-radius:8px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;}',
+    '.sbai-tab:hover{color:var(--ink,#f5ece4);}',
+    '.sbai-tab.on{background:var(--chip-bg,rgba(0,0,0,.28));border-color:var(--gold,#e8b86a);',
+    'color:var(--ink,#f5ece4);font-weight:700;}',
+    '.sbai-note{font-size:11.5px;color:var(--muted,#b9a89c);display:flex;gap:10px;align-items:center;flex-wrap:wrap;}',
+    '.sbai-copy{border:1px solid var(--edge,#3d3128);background:var(--card-2,#131110);color:var(--ink,#f5ece4);',
+    'border-radius:9px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;}',
+    '.sbai-copy:hover{border-color:var(--gold,#e8b86a);color:var(--gold,#e8b86a);}',
+    '@media (max-width:760px){.sbai{width:90vw;max-width:90vw;height:90vh;}.sbai-ta{font-size:12px;}}',
+    '@media (max-height:520px){.sbai{height:86vh;}}'
+  ].join('');
+
+  function injectCss() {
+    if (injected) return;
+    injected = true;
+    var st = document.createElement('style');
+    st.id = ID + 'Css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  function ensure() {
+    injectCss();
+    var mask = document.getElementById(ID);
+    if (mask) return mask;
+    mask = document.createElement('div');
+    mask.className = 'sbai-mask';
+    mask.id = ID;
+    mask.innerHTML = [
+      '<div class="sbai" role="dialog" aria-modal="true" aria-labelledby="sbaiTitle">',
+      '  <div class="sbai-head">',
+      '    <span class="sbai-title" id="sbaiTitle">对话 AI</span>',
+      '    <span class="sbai-badge" id="sbaiBadge"></span>',
+      '    <button class="sbai-x" type="button" aria-label="关闭">×</button>',
+      '  </div>',
+      '  <div class="sbai-tabs" id="sbaiTabs" hidden></div>',
+      '  <div class="sbai-body">',
+      '    <textarea class="sbai-ta" id="sbaiText" readonly spellcheck="false"></textarea>',
+      '    <div class="sbai-note">',
+      '      <button class="sbai-copy" id="sbaiCopy" type="button">重新复制</button>',
+      '      <span id="sbaiMeta"></span>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(mask);
+    mask.addEventListener('click', function (ev) { if (ev.target === mask) close(); });
+    mask.querySelector('.sbai-x').addEventListener('click', close);
+    mask.querySelector('#sbaiCopy').addEventListener('click', function () {
+      copy(mask.querySelector('#sbaiText').value).then(function (ok) { badge(ok); });
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && mask.classList.contains('open')) close();
+    });
+    return mask;
+  }
+
+  function badge(ok) {
+    var b = document.getElementById('sbaiBadge');
+    if (!b) return;
+    b.textContent = ok ? BADGE_OK : BADGE_FAIL;
+    b.classList.add('on');
+  }
+
+  function copy(text) {
+    return new Promise(function (resolve) {
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        resolve(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+      } else {
+        fallback();   /* 非安全上下文（file://）直接兜底，不依赖 catch */
+      }
+    });
+  }
+
+  function close() {
+    var mask = document.getElementById(ID);
+    if (mask) mask.classList.remove('open');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* CL434：tabs = [{label, text}] —— 同一弹窗里放多份 prompt（模块说明 / 新卡契约），
+     切页签即换正文并重新全选 + 拷贝，省一次「再点一次按钮」。 */
+  function renderTabs(mask, o) {
+    var bar = mask.querySelector('#sbaiTabs');
+    var tabs = o.tabs || [];
+    if (tabs.length < 2) { bar.hidden = true; bar.innerHTML = ''; return null; }
+    bar.hidden = false;
+    bar.innerHTML = tabs.map(function (t, i) {
+      return '<button type="button" class="sbai-tab" data-tab="' + i + '">' + esc(t.label) + '</button>';
+    }).join('');
+    bar.onclick = function (ev) {
+      var btn = ev.target.closest('[data-tab]');
+      if (!btn) return;
+      pick(Number(btn.getAttribute('data-tab')));
+    };
+    function pick(i) {
+      var tab = tabs[i] || tabs[0];
+      var ta = mask.querySelector('#sbaiText');
+      ta.value = tab.text || '';
+      Array.prototype.forEach.call(bar.querySelectorAll('.sbai-tab'), function (b, k) {
+        b.classList.toggle('on', k === i);
+      });
+      mask.querySelector('#sbaiBadge').classList.remove('on');
+      mask.querySelector('#sbaiBadge').textContent = '';
+      mask.querySelector('#sbaiMeta').textContent = ta.value.length + ' 字符';
+      ta.scrollTop = 0;
+      ta.focus();
+      try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      ta.scrollTop = 0;
+      if (o.copy !== false) copy(ta.value).then(function (ok) { badge(ok); });
+    }
+    return pick;
+  }
+
+  function open(o) {
+    o = o || {};
+    var mask = ensure();
+    var ta = mask.querySelector('#sbaiText');
+    var title = mask.querySelector('#sbaiTitle');
+    var b = mask.querySelector('#sbaiBadge');
+    title.textContent = o.title || '对话 AI';
+    var pick = renderTabs(mask, o);
+    ta.value = o.text || '';
+    b.classList.remove('on');
+    b.textContent = '';
+    mask.querySelector('#sbaiMeta').textContent = ta.value.length + ' 字符';
+    mask.classList.add('open');
+    /* 默认全选：先 focus 再 select；移动端 Safari 只读 textarea 可能不给选区，故同时给 setSelectionRange */
+    ta.focus();
+    try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    /* CL431-D36：全选会把视图滚到选区末端，必须显式归零；面板自身若可滚也置顶 */
+    ta.scrollTop = 0;
+    var body = mask.querySelector('.sbai-body');
+    if (body) body.scrollTop = 0;
+    mask.scrollTop = 0;
+    if (pick) { pick(o.active || 0); return; }
+    if (o.copy !== false) {
+      copy(ta.value).then(function (ok) { badge(ok); });
+    }
+  }
+
+  /* 5W2H 七行：键值为空串时只留「What    ：」，不写 N/A（便于人工/agent 直接续写） */
+  var W5H2 = [
+    ['what', 'What'], ['why', 'Why'], ['who', 'Who'], ['when', 'When'],
+    ['where', 'Where'], ['how', 'How'], ['howMuch', 'How much']
+  ];
+  function format5w2h(w) {
+    w = w || {};
+    return W5H2.map(function (kv) {
+      var v = w[kv[0]];
+      v = (v === null || v === undefined) ? '' : String(v);
+      return (kv[1] + '        ').slice(0, 9) + '：' + v;
+    });
+  }
+
+  SB.aiDialog = { open: open, close: close, copy: copy, format5w2h: format5w2h, KEYS: W5H2, BADGE_OK: BADGE_OK };
+})(window.SB);
+
+/* 共享组件 · DOM → PNG 出图（SCRIPT-MINER-CL426，自 slimdown src/shot.js 泛化）
+ *
+ * 设计取舍（沿用 slimdown v1.2 已实测口径）：
+ *   - 零依赖：foreignObject + canvas，不引 html2canvas（仓规：页面禁外链脚本）；
+ *   - 1x：PNG 宽 = 节点 CSS 宽，不做 2x；长图超过 maxH 时按比例缩到 maxH，避免撞 canvas 面积上限；
+ *   - 克隆前把主题变量内联到克隆根，保证 PNG 与屏幕同色；
+ *   - 卡内含 <img> 时先把图转 dataURL 内联（Safari 对 foreignObject 内跨源/相对图片不稳，
+ *     同源图 fetch → FileReader 后一律可栅格化）。
+ */
 window.SB = window.SB || {};
 (function (SB) {
   'use strict';
 
   var VARS = ['--bg', '--bg-2', '--glow', '--card', '--card-2', '--edge', '--edge-soft',
-              '--ink', '--muted', '--faint', '--acc', '--acc-2', '--acc-deep', '--gold', '--gold-soft'];
+              '--ink', '--muted', '--faint', '--acc', '--acc-2', '--acc-deep', '--gold', '--gold-soft',
+              '--tool-text', '--accent', '--accent-soft', '--border', '--text-main', '--text-sub', '--star'];
   var MAX_H = 4000;
 
   function collectCss() {
@@ -955,14 +1431,35 @@ window.SB = window.SB || {};
     return css;
   }
 
-  function themeVarsInline() {
+  function varsInline() {
     var cs = getComputedStyle(document.documentElement);
-    return VARS.map(function (n) { return n + ':' + cs.getPropertyValue(n).trim(); }).join(';');
+    return VARS.map(function (n) { return n + ':' + (cs.getPropertyValue(n) || '').trim(); }).join(';');
   }
 
   function bgColor() {
-    var v = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-    return v || '#12100e';
+    var cs = getComputedStyle(document.documentElement);
+    return (cs.getPropertyValue('--bg') || cs.getPropertyValue('--bg-page') || '').trim() || '#12100e';
+  }
+
+  function toDataUrl(src) {
+    return fetch(src, { mode: 'same-origin' }).then(function (r) { return r.blob(); })
+      .then(function (blob) {
+        return new Promise(function (resolve) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(fr.result); };
+          fr.onerror = function () { resolve(''); };
+          fr.readAsDataURL(blob);
+        });
+      }).catch(function () { return ''; });
+  }
+
+  function inlineImages(clone) {
+    var imgs = Array.prototype.slice.call(clone.querySelectorAll('img'));
+    return Promise.all(imgs.map(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!src || src.indexOf('data:') === 0) return Promise.resolve();
+      return toDataUrl(src).then(function (d) { if (d) img.setAttribute('src', d); });
+    }));
   }
 
   function nodeToBlob(node, opts) {
@@ -974,29 +1471,35 @@ window.SB = window.SB || {};
     var cw = Math.round(w * scale), ch = Math.round(h * scale);
     var clone = node.cloneNode(true);
     clone.removeAttribute('id');
-    clone.setAttribute('style', themeVarsInline() + ';' + (clone.getAttribute('style') || ''));
-    var css = collectCss();
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h +
-      '" viewBox="0 0 ' + w + ' ' + h + '">' +
-      '<foreignObject width="100%" height="100%">' +
-      '<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[' + css + ']]></style>' +
-      new XMLSerializer().serializeToString(clone) + '</div></foreignObject></svg>';
-    var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      img.onload = function () {
-        var cv = document.createElement('canvas');
-        cv.width = cw; cv.height = ch;
-        var ctx = cv.getContext('2d');
-        ctx.fillStyle = bgColor();
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.drawImage(img, 0, 0, cw, ch);
-        cv.toBlob(function (b) {
-          b ? resolve({ blob: b, w: cw, h: ch, scaled: scale < 1 }) : reject(new Error('toBlob failed'));
-        }, 'image/png');
-      };
-      img.onerror = function () { reject(new Error('SVG rasterize failed')); };
-      img.src = url;
+    /* 标记为 data-export="hide" 的装饰层（悬浮按钮等）不进图：克隆体里直接删掉，
+       不依赖调用方临时改 visibility（那种做法一旦换调用点就会漏出按钮） */
+    var hide = clone.querySelectorAll('[data-export="hide"]');
+    for (var i = hide.length - 1; i >= 0; i--) hide[i].parentNode.removeChild(hide[i]);
+    clone.setAttribute('style', varsInline() + ';' + (clone.getAttribute('style') || ''));
+    return inlineImages(clone).then(function () {
+      var css = collectCss();
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h +
+        '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<foreignObject width="100%" height="100%">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[' + css + ']]></style>' +
+        new XMLSerializer().serializeToString(clone) + '</div></foreignObject></svg>';
+      var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = opts.bg || bgColor();
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          cv.toBlob(function (b) {
+            b ? resolve({ blob: b, w: cw, h: ch, scaled: scale < 1 }) : reject(new Error('toBlob failed'));
+          }, 'image/png');
+        };
+        img.onerror = function () { reject(new Error('SVG rasterize failed')); };
+        img.src = url;
+      });
     });
   }
 
@@ -1014,55 +1517,56 @@ window.SB = window.SB || {};
     return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   }
 
-  SB.shot = { nodeToBlob: nodeToBlob, download: download, stamp: stamp,
-              collectCss: collectCss, vars: themeVarsInline };
+  /* 文件名清洗（CL431-D40）：去掉空白，Windows/macOS 非法字符换 -；中文与 · 保留 */
+  function safeName(s) {
+    return String(s == null ? '' : s).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, '').trim();
+  }
+
+  /* 一步到位：给节点 + 文件名前缀，直接下载 PNG（<前缀>-<YYYYMMDD>.png） */
+  function save(node, base) {
+    return nodeToBlob(node).then(function (r) {
+      download(r.blob, safeName(base || 'card') + '-' + stamp() + '.png');
+      return r;
+    });
+  }
+
+  SB.shot = { nodeToBlob: nodeToBlob, download: download, save: save, stamp: stamp, safeName: safeName,
+              collectCss: collectCss, vars: varsInline };
 })(window.SB);
 
-/* slimdown 训练方案页 v1.3 —— 按星期 / 按主题 双视图 + 点击态记忆（state.js）+ 出图（shot.js）
-   面板：编辑 / 预览（周视图）· 预览 / 出图（主题视图）；分享链接 v3 带预设位。 */
+/* slimdown 训练方案页 v1.11（SCRIPT-MINER-CL426）
+ *
+ * 形态收敛：只保留「主题」4 张跟练卡（1.11 移除星期视图与编辑/出图入口；
+ * days 数据仍保留在契约里，老分享码用 codec 仍可解析）。
+ *
+ * 依赖共享组件（projects/_shared/js，与知识卡片同一份）：
+ *   SB.dots      配色色点        SB.swipe     移动端滑动诱导（箭头/页码点/渐隐/首用提示）
+ *   SB.aiDialog  「对话AI」弹窗   SB.shot      零依赖出图（本页不再挂出图入口）
+ */
 (function () {
   'use strict';
 
   var DATA = window.SLIMDOWN || {};
   var PLAN = DATA.plan || {};
-  var PRESET = (PLAN.presets || [])[0] || { id: 'home', days: [] };
   var LAYOUTS = PLAN.themes || [];
-  var EX = (DATA.exercises || []).slice();
-  var BYID = {};
-  EX.forEach(function (e) { BYID[e.id] = e; });
-
-  var SKINS = [
-    { id: 'ember', label: '赤金' },
-    { id: 'forest', label: '墨绿' },
-    { id: 'indigo', label: '靛蓝' },
-    { id: 'amber', label: '暖橙' }
-  ];
-  var EDITS_KEY = 'slimdown:edits:v2';
-  var LEGACY_EDITS = 'slimdown:v1';
-  var REST_ICONS = ['Z', '松', '步', '水', '电'];
-
+  var PRESET = (PLAN.presets || [])[0] || { id: 'home', days: [] };
   var ui = window.SB.ui;
-  var shot = window.SB.shot;
-
-  var cur = PRESET, DEFAULTS = [], days = [];
-  var EDITS = readEdits();
-  var shared = false;
-  var activeKey = '';
-  var view = 'week';
-  var dragState = null, suppressClick = false;
-  var panelState = { open: false, scope: 'week', view: 'edit' };
+  var CODEC = window.SlimdownPlan && window.SlimdownPlan.codec;
 
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) {
+  function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-  };
+  }
   function showToast(msg) {
     var t = $('__toast');
     if (!t) {
       t = document.createElement('div');
       t.id = '__toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:60px;transform:translateX(-50%);' +
+        'background:rgba(0,0,0,.82);color:#fff;padding:9px 16px;border-radius:11px;font-size:12.5px;' +
+        'z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;';
       document.body.appendChild(t);
     }
     t.textContent = msg;
@@ -1070,175 +1574,8 @@ window.SB = window.SB || {};
     clearTimeout(t.__t);
     t.__t = setTimeout(function () { t.style.opacity = '0'; }, 1800);
   }
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function todayKey() {
-    var map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-    return map[new Date().getDay()];
-  }
-  function dayBy(key) {
-    for (var i = 0; i < days.length; i++) if (days[i].key === key) return days[i];
-    return days[0];
-  }
-  function sumSets(d) {
-    return (d.items || []).reduce(function (n, it) { return n + (parseInt(it.sets, 10) || 0); }, 0);
-  }
-  function chipText(d) {
-    if (d.rest) return '★ 恢复日 ★';
-    if (d.setsHint) return '★ 建议 ' + d.setsHint + ' 组 ★';
-    var lo = 0, hi = 0;
-    (d.items || []).forEach(function (it) {
-      var s = parseInt(it.sets, 10) || 0;
-      if (s <= 1) return;            /* 单次有氧不参与“建议组数”，避免 1–3 组这种噪音 */
-      if (!lo || s < lo) lo = s;
-      if (s > hi) hi = s;
-    });
-    if (!hi) return '★ 自由安排 ★';
-    if (hi === lo) return lo > 1 ? ('★ 建议 ' + lo + ' 组 ★') : '★ 单次完成 ★';
-    return '★ 建议 ' + lo + '–' + hi + ' 组 ★';
-  }
-  function sloganOf(d) {
-    return d.slogan || (cur && cur.slogan) || (PLAN.meta && PLAN.meta.slogan) || '循序渐进 · 动作到位';
-  }
-  function exName(it) {
-    return BYID[it.id] || { name: '（未知动作 ' + it.id + '）' };
-  }
 
-  /* ── 配色：data-theme + state.js（记忆优先于默认赤金） ── */
-  function applySkin(id, persist) {
-    var hit = SKINS.filter(function (t) { return t.id === id; })[0] || SKINS[0];
-    document.documentElement.setAttribute('data-theme', hit.id);
-    var sel = $('themeSel');
-    if (sel && sel.value !== hit.id) sel.value = hit.id;
-    if (persist !== false) ui.set('theme', hit.id);
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content',
-        getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#12100e');
-    }
-    return hit;
-  }
-  function initSkins() {
-    var sel = $('themeSel');
-    sel.innerHTML = SKINS.map(function (t) {
-      return '<option value="' + t.id + '">' + esc(t.label) + '</option>';
-    }).join('');
-    applySkin(ui.get('theme'), false);
-    sel.addEventListener('change', function () {
-      var t = applySkin(sel.value);
-      showToast('配色：' + t.label);
-    });
-  }
-
-  /* ── 预设（居家七日 / 力量版）：编辑稿按预设分开存 ── */
-  function readEdits() {
-    var o = {};
-    try { o = JSON.parse(localStorage.getItem(EDITS_KEY) || '{}') || {}; } catch (e) { o = {}; }
-    if (!o.v) o.v = 2;
-    /* v1.3 的 byPreset 结构一次性收编成单份（力量版预设已移除，旧 v1 编辑稿随力量版一起弃用） */
-    if (!Array.isArray(o.days) && o.byPreset && Array.isArray(o.byPreset.home)) o.days = o.byPreset.home;
-    delete o.byPreset;
-    return o;
-  }
-  function writeEdits() {
-    try {
-      localStorage.setItem(EDITS_KEY, JSON.stringify(EDITS));
-      localStorage.removeItem(LEGACY_EDITS);
-    } catch (e) {}
-  }
-  function loadPlan() {
-    DEFAULTS = clone(cur.days || []);
-    days = clone(EDITS.days || DEFAULTS);
-  }
-
-  /* ── 视图切换（按星期 / 按主题） ── */
-  function setPageView(v, opts) {
-    opts = opts || {};
-    view = (v === 'theme') ? 'theme' : 'week';
-    document.documentElement.setAttribute('data-view', view);
-    if (!opts.silent) ui.set('view', view);
-    $('viewSeg').querySelectorAll('button[data-view]').forEach(function (b) {
-      var on = b.getAttribute('data-view') === view;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    $('weekRow').hidden = view !== 'week';
-    $('themeRow').hidden = view !== 'theme';
-    $('fabEdit').hidden = view !== 'week';
-  }
-  $('viewSeg').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button[data-view]');
-    if (!b) return;
-    setPageView(b.getAttribute('data-view'));
-    if (panelState.open) renderPanel();
-  });
-
-  /* ── 周视图 ── */
-  function renderWeek() {
-    var host = $('weekRow');
-    var tk = todayKey();
-    host.innerHTML = days.map(function (d, i) {
-      var isToday = d.key === tk;
-      var body;
-      if (d.rest) {
-        body = '<ul class="r-list">' + (d.recover || []).map(function (t, k) {
-          return '<li><span class="r-ic">' + esc(REST_ICONS[k] || '·') + '</span>' +
-            '<span class="rt">' + esc(t) + '</span></li>';
-        }).join('') + '</ul>';
-      } else {
-        body = '<ul class="d-list">' + (d.items || []).map(function (it, k) {
-          var e = exName(it);
-          var cn = e.name_cn || e.name, en = e.name_en || '';
-          var muscle = it.muscle || e.muscle || '—';
-          var tip = cn + (en ? ' · ' + en : '') + ' · ' + muscle +
-            (it.sets ? ' · ' + it.sets + ' 组' : '') + ' × ' + it.reps;
-          return '<li><span class="idx">' + (k + 1) + '.</span>' +
-            '<span class="nm" title="' + esc(tip) + '">' +
-              '<span class="cn">' + esc(cn) + '</span>' +
-              '<span class="mt">' + esc(muscle) + '</span>' +
-            '</span>' +
-            '<span class="badge" title="' + esc(tip) + '">' + esc(it.reps) + '</span></li>';
-        }).join('') + '</ul>';
-      }
-      var done = ui.isDone(d.key);
-      return '<div class="day-card' + (isToday ? ' today' : '') + (done ? ' done' : '') +
-        '" style="--i:' + i + '" data-day="' + esc(d.key) + '" tabindex="0" role="button"' +
-        ' aria-label="' + esc(d.label + ' ' + d.theme) + '">' +
-        (isToday ? '<span class="today-chip">今天</span>' : '') +
-        '<span class="drag" data-drag="' + esc(d.key) + '" title="按住拖拽换位（键盘 Alt+←/→）">⠿</span>' +
-        '<div class="d-banner">' +
-          '<div class="b-day">' + esc(d.rest ? '恢复日' : d.label) + '</div>' +
-          '<div class="b-tag" title="' + esc(d.theme) + '">' + esc(d.theme) + '</div>' +
-          '<div class="b-time">' + (d.rest ? '全天休息' : esc(d.duration)) + '</div>' +
-        '</div>' +
-        '<div class="d-chip">' + esc(chipText(d)) + '</div>' +
-        body +
-        '<div class="d-foot"><span class="s2" title="' + esc(sloganOf(d)) + '">' + esc(sloganOf(d)) + '</span></div>' +
-        '<button class="chk" type="button" data-chk="' + esc(d.key) + '"' +
-          ' aria-pressed="' + (done ? 'true' : 'false') + '" title="标记今天完成 / 取消">✓</button>' +
-        '</div>';
-    }).join('');
-    bindDrag(host);
-    host.querySelectorAll('.day-card').forEach(function (card) {
-      card.addEventListener('click', function (ev) {
-        if (ev.target.closest && (ev.target.closest('.drag') || ev.target.closest('.chk'))) return;
-        if (suppressClick) { suppressClick = false; return; }
-        openPanel('week', 'edit', card.getAttribute('data-day'));
-      });
-    });
-    host.querySelectorAll('.chk').forEach(function (b) {
-      b.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        var key = b.getAttribute('data-chk');
-        var on = ui.toggleDone(key);
-        var card = b.closest('.day-card');
-        card.classList.toggle('done', on);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        showToast(on ? '已标记完成 · ' + ui.dayKey() : '已取消完成标记');
-      });
-    });
-  }
-
-  /* ── 主题视图 ── */
+  /* ── 主题卡渲染（沿用 v1.2 的刀旗 + 动作行 + 跟练视频脚） ── */
   function themeRows(t) {
     return (t.items || []).map(function (it, k) {
       var note = it.note ? '<span class="note">' + esc(it.note) + '</span>' : '';
@@ -1262,6 +1599,9 @@ window.SB = window.SB || {};
     var host = $('themeRow');
     host.innerHTML = LAYOUTS.map(function (t, i) {
       return '<div class="theme-card" style="--i:' + i + '" data-theme-card="' + i + '">' +
+        '<div class="card-actions" data-export="hide">' +
+          '<button class="card-ic shot" type="button" data-shot-theme="' + i + '" title="保存图片">⤓</button>' +
+        '</div>' +
         '<div class="d-banner">' +
           '<div class="b-head"><span class="b-day">' + esc(t.name) + '</span>' +
           '<span class="b-tag">' + esc(t.tag) + '</span></div>' +
@@ -1272,433 +1612,56 @@ window.SB = window.SB || {};
         themeFoot(t) +
         '</div>';
     }).join('');
-    host.querySelectorAll('.theme-card').forEach(function (el) {
-      el.addEventListener('dblclick', function () { openPanel('theme', 'prev'); });
-      var foot = el.querySelector('.t-foot');
-      if (foot) {
-        foot.addEventListener('click', function (ev) {
-          if (!ev.target.closest('a')) openPanel('theme', 'prev');
-        });
-      }
-    });
   }
 
-  /* ── 百叶窗：一次会话只播一次，尊重 reduced-motion ── */
-  function shouldAnimate() {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return !ui.get('fx') && !reduce;
-  }
-  function startReveal(animate) {
-    var row = $('weekRow');
-    if (!animate) { row.classList.add('expanded'); return; }
-    requestAnimationFrame(function () {
-      setTimeout(function () {
-        row.classList.add('expanded');
-        ui.set('fx', 1);
-        setTimeout(function () { document.documentElement.classList.remove('anim-in'); }, 1400);
-      }, 200);
-    });
-  }
-
-  /* ── 拖拽：换整天方案（主题/时长/口号/动作/恢复清单一起来），星期标签不动 ── */
-  function bindDrag(host) {
-    host.querySelectorAll('.drag').forEach(function (h) {
-      h.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var card = h.closest('.day-card');
-        var ghost = card.cloneNode(true);
-        var r = card.getBoundingClientRect();
-        ghost.className = 'drag-ghost day-card';
-        ghost.style.width = r.width + 'px';
-        ghost.style.left = r.left + 'px';
-        ghost.style.top = r.top + 'px';
-        document.body.appendChild(ghost);
-        card.classList.add('dragging');
-        dragState = { from: card.getAttribute('data-day'), ghost: ghost, card: card,
-                      dx: ev.clientX - r.left, dy: ev.clientY - r.top, over: null };
-        try { h.setPointerCapture(ev.pointerId); } catch (e) {}
-        h.addEventListener('pointermove', onDragMove);
-        h.addEventListener('pointerup', onDragEnd);
-        h.addEventListener('pointercancel', onDragCancel);
+  /* CL431-D41：卡右上「保存图片」（只出图，不带编辑）；文件名 训练方案-<主题名>-YYYYMMDD */
+  function bindCardActions() {
+    $('themeRow').addEventListener('click', function (ev) {
+      var sh = ev.target.closest('[data-shot-theme]');
+      if (!sh) return;
+      var i = Number(sh.getAttribute('data-shot-theme'));
+      var node = document.querySelector('[data-theme-card="' + i + '"]');
+      var t = LAYOUTS[i] || {};
+      if (!node) return;
+      SB.shot.save(node, '训练方案-' + (t.name || ('主题' + (i + 1)))).then(function (r) {
+        showToast('图片已保存 ' + r.w + '×' + r.h);
+      }, function (err) {
+        showToast('出图失败：' + err.message);
       });
     });
   }
-  function onDragMove(ev) {
-    if (!dragState) return;
-    var g = dragState.ghost;
-    g.style.left = (ev.clientX - dragState.dx) + 'px';
-    g.style.top = (ev.clientY - dragState.dy) + 'px';
-    var el = document.elementFromPoint(ev.clientX, ev.clientY);
-    var card = el && el.closest ? el.closest('.day-card') : null;
-    if (card === dragState.ghost) card = null;
-    if (dragState.over && dragState.over !== card) dragState.over.classList.remove('drop-target');
-    dragState.over = (card && card !== dragState.card) ? card : null;
-    if (dragState.over) dragState.over.classList.add('drop-target');
-  }
-  function onDragEnd() {
-    if (!dragState) return;
-    var st = dragState;
-    cleanupDrag();
-    suppressClick = true;
-    setTimeout(function () { suppressClick = false; }, 60);
-    if (st.over) swapDays(st.from, st.over.getAttribute('data-day'));
-  }
-  function onDragCancel() { if (dragState) cleanupDrag(); }
-  function cleanupDrag() {
-    var st = dragState;
-    dragState = null;
-    if (!st) return;
-    st.ghost.remove();
-    st.card.classList.remove('dragging');
-    document.querySelectorAll('.drop-target').forEach(function (x) { x.classList.remove('drop-target'); });
-    var h = st.card.querySelector('.drag');
-    if (h) {
-      h.removeEventListener('pointermove', onDragMove);
-      h.removeEventListener('pointerup', onDragEnd);
-      h.removeEventListener('pointercancel', onDragCancel);
-    }
-  }
-  function swapDays(aKey, bKey) {
-    if (!aKey || !bKey || aKey === bKey) return;
-    var a = dayBy(aKey), b = dayBy(bKey);
-    ['theme', 'duration', 'slogan', 'items', 'setsHint', 'rest', 'recover'].forEach(function (k) {
-      var t = a[k]; a[k] = b[k]; b[k] = t;
-    });
-    markDirty(); renderWeek();
-    if (panelState.open) renderPanelBody();
-    showToast('已交换 ' + a.label + ' ↔ ' + b.label);
-  }
-  document.addEventListener('keydown', function (ev) {
-    if (!ev.altKey && panelState.open && panelState.view === 'prev' && !ev.ctrlKey && !ev.metaKey &&
-        ev.key !== 'Escape' && ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) === false) {
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-        ev.preventDefault();
-        selectShot(shotIndex() + (ev.key === 'ArrowDown' ? 1 : -1));
-        return;
-      }
-      if (ev.key === 'Enter') {
-        ev.preventDefault();
-        $('btnDownloadImg').click();
-        return;
-      }
-    }
-    if (ev.key === 'Escape') {
-      if ($('panelMask').classList.contains('open')) closePanel();
-      else if ($('shareMask').classList.contains('open')) $('shareMask').classList.remove('open');
-      return;
-    }
-    if (!ev.altKey || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
-    var card = document.activeElement && document.activeElement.closest
-      ? document.activeElement.closest('.day-card') : null;
-    if (!card) return;
-    var i = days.findIndex(function (d) { return d.key === card.getAttribute('data-day'); });
-    var j = i + (ev.key === 'ArrowRight' ? 1 : -1);
-    if (i < 0 || j < 0 || j >= days.length) return;
-    ev.preventDefault();
-    swapDays(days[i].key, days[j].key);
-  });
 
-  /* ── 统一面板（scope: week | theme） ── */
-  function openPanel(scope, v, key) {
-    panelState.scope = (scope === 'theme') ? 'theme' : 'week';
-    if (panelState.scope === 'week') {
-      if (key) activeKey = key;
-      if (!activeKey) activeKey = ui.get('day') || todayKey();
-      ui.set('day', activeKey);
-      panelState.view = (v === 'prev') ? 'prev' : 'edit';
-    } else {
-      panelState.view = 'prev';
-    }
-    ui.set('panelView', panelState.view);
-    panelState.open = true;
-    $('panelMask').classList.add('open');
-    document.body.style.overflow = 'hidden';
-    renderPanel();
-  }
-  function closePanel() {
-    panelState.open = false;
-    $('panelMask').classList.remove('open');
-    document.body.style.overflow = '';
-  }
-  function renderPanel() {
-    var isTheme = panelState.scope === 'theme';
-    $('panelTitle').textContent = isTheme
-      ? '主题跟练 · ' + LAYOUTS.length + ' 套'
-      : '训练方案 · ' + dayBy(activeKey).label;
-    $('panelTabs').hidden = isTheme;
-    $('panelSeg').querySelector('button[data-view="edit"]').hidden = isTheme;
-    if (isTheme) renderTabsStatic(); else renderTabs();
-    setPanelView(panelState.view);
-  }
-  function renderTabsStatic() {
-    $('panelTabs').innerHTML = LAYOUTS.map(function (t) {
-      return '<span class="p-tab on" style="pointer-events:none">' + esc(t.tag) + '</span>';
-    }).join('');
-  }
-  function renderPanelBody() {
-    if (panelState.view === 'edit') renderEdit(); else renderShot();
-  }
-  function renderTabs() {
-    var tk = todayKey();
-    $('panelTabs').innerHTML = days.map(function (d) {
-      return '<button type="button" role="tab" class="p-tab' + (d.key === activeKey ? ' on' : '') +
-        '" data-k="' + esc(d.key) + '" aria-selected="' + (d.key === activeKey) + '">' +
-        esc(d.label) + (d.key === tk ? '<span class="dot" title="今天"></span>' : '') + '</button>';
-    }).join('');
-    $('panelTabs').querySelectorAll('.p-tab').forEach(function (b) {
-      b.addEventListener('click', function () { selectDay(b.getAttribute('data-k')); });
+  /* ── 配色：页头色点（6 套：浅/深/赤金/墨绿/靛蓝/暖橙；PC 与移动同一处） ── */
+  function initSkins() {
+    window.SB.dots.mount($('themeDots'), {
+      get: ui.get,
+      set: ui.set,
+      onChange: function (hit) { showToast('配色：' + hit.label); }
     });
-    var on = $('panelTabs').querySelector('.p-tab.on');
-    if (on) {
-      var t = $('panelTabs');
-      t.scrollLeft = Math.max(0, on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2);
-    }
-  }
-  function selectDay(key) {
-    activeKey = key;
-    ui.set('day', key);
-    $('panelTitle').textContent = '训练方案 · ' + dayBy(key).label;
-    renderTabs();
-    renderPanelBody();
-  }
-  function setPanelView(v) {
-    panelState.view = v;
-    ui.set('panelView', v);
-    $('viewEdit').classList.toggle('on', v === 'edit');
-    $('viewPrev').classList.toggle('on', v === 'prev');
-    $('panelSeg').querySelectorAll('button').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-view') === v);
-    });
-    var isTheme = panelState.scope === 'theme';
-    $('btnSavePlan').disabled = isTheme || v !== 'edit';
-    $('btnDownloadImg').disabled = v !== 'prev';
-    $('btnCopyImg').disabled = v !== 'prev';
-    $('btnShare').disabled = isTheme;
-    renderPanelBody();
-  }
-  $('panelSeg').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button[data-view]');
-    if (b && !b.hidden) setPanelView(b.getAttribute('data-view'));
-  });
-  $('panelClose').addEventListener('click', closePanel);
-  $('panelMask').addEventListener('click', function (ev) {
-    if (ev.target === this) closePanel();
-  });
-  if (window.matchMedia && window.matchMedia('(max-width:759px)').matches) {
-    $('fabShot').title = '预览方案';
-    $('fabShot').setAttribute('aria-label', '预览方案');
-  }
-  $('fabEdit').addEventListener('click', function () {
-    openPanel('week', 'edit', ui.get('day') || todayKey());
-  });
-  $('fabShot').addEventListener('click', function () {
-    if (view === 'theme') openPanel('theme', 'prev');
-    else openPanel('week', 'prev', ui.get('day') || todayKey());
-  });
-
-  /* ── 编辑视图 ── */
-  function renderEdit() {
-    var d = dayBy(activeKey);
-    $('editDayLabel').textContent = d.label + ' · ' + d.theme;
-    $('editDaySum').textContent = (d.items || []).length + ' 个动作 / ' + d.duration +
-      (d.setsHint ? ' / 建议 ' + d.setsHint + ' 组' : ' / 共 ' + sumSets(d) + ' 组');
-    var box = $('planList');
-    if (!(d.items || []).length) {
-      box.innerHTML = '<div class="plan-empty">' +
-        (d.rest ? '恢复日不需要动作清单，左栏可手动添加。' : '这一天还没有动作，从左栏点 + 添加。') + '</div>';
-    } else {
-      box.innerHTML = d.items.map(function (it, i) {
-        var e = exName(it);
-        var cn = e.name_cn || e.name, en = e.name_en || '';
-        return '<div class="plan-row">' +
-          '<span class="nm" title="' + esc(cn + (en ? ' · ' + en : '')) + '">' + esc(cn) + '</span>' +
-          '<input data-i="' + i + '" data-k="sets" value="' + esc(it.sets == null ? '' : it.sets) +
-            '" inputmode="numeric" aria-label="组数" placeholder="—">' +
-          '<input data-i="' + i + '" data-k="reps" value="' + esc(it.reps) + '" aria-label="次数">' +
-          '<button class="btn mini" type="button" data-act="up" data-i="' + i + '" title="上移">↑</button>' +
-          '<button class="btn mini" type="button" data-act="del" data-i="' + i + '" title="删除">×</button>' +
-          '</div>';
-      }).join('');
-      box.querySelectorAll('input').forEach(function (inp) {
-        inp.addEventListener('change', function () {
-          var i = +inp.getAttribute('data-i');
-          var k = inp.getAttribute('data-k');
-          if (k === 'sets') {
-            var n = parseInt(inp.value, 10);
-            if (n) d.items[i].sets = n; else delete d.items[i].sets;
-          } else {
-            d.items[i].reps = inp.value;
-          }
-          markDirty(); renderWeek(); renderEdit();
-        });
-      });
-      box.querySelectorAll('button[data-act]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var i = +b.getAttribute('data-i');
-          var act = b.getAttribute('data-act');
-          if (act === 'del') d.items.splice(i, 1);
-          if (act === 'up' && i > 0) {
-            var t = d.items[i - 1]; d.items[i - 1] = d.items[i]; d.items[i] = t;
-          }
-          markDirty(); renderWeek(); renderEdit();
-        });
-      });
-    }
-    renderPicker();
+    window.SB.dots.apply(ui.get('theme') || 'dark', { set: ui.set });
   }
 
-  function renderPicker() {
-    var exFilter = ui.get('exFilter'), exQuery = ui.get('exQuery');
-    var chips = ['all'].concat(EX.map(function (e) { return e.equip; })
-      .filter(function (v, i, a) { return a.indexOf(v) === i; }));
-    $('exChips').innerHTML = chips.map(function (c) {
-      return '<button type="button" class="chip' + (c === exFilter ? ' on' : '') +
-        '" data-e="' + esc(c) + '">' + (c === 'all' ? '全部' : esc(c)) + '</button>';
-    }).join('');
-    $('exChips').querySelectorAll('.chip').forEach(function (b) {
-      b.addEventListener('click', function () {
-        ui.set('exFilter', b.getAttribute('data-e'));
-        renderPicker();
-      });
-    });
-    var q = exQuery.toLowerCase();
-    var list = EX.filter(function (e) {
-      if (exFilter !== 'all' && e.equip !== exFilter) return false;
-      if (!q) return true;
-      return (e.name + ' ' + (e.alias || '')).toLowerCase().indexOf(q) >= 0;
-    });
-    var d = dayBy(activeKey);
-    var has = {};
-    (d.items || []).forEach(function (it) { has[it.id] = true; });
-    $('exList').innerHTML = list.map(function (e) {
-      return '<li><span class="grow"><b>' + esc(e.name) + '</b>' +
-        '<span class="sub"> ' + esc(e.muscle) + ' · ' + esc(e.sets) + '×' + esc(e.reps) + '</span></span>' +
-        '<button type="button" class="btn mini" data-add="' + esc(e.id) + '"' +
-        (has[e.id] ? ' disabled' : '') + '>+</button></li>';
-    }).join('') || '<li class="note" style="padding:10px">没有匹配的动作</li>';
-    $('exList').querySelectorAll('button[data-add]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var e = BYID[b.getAttribute('data-add')];
-        if (!e) return;
-        if (!d.items) d.items = [];
-        var item = { id: e.id, reps: e.reps };
-        if (d.setsHint == null && e.sets) item.sets = e.sets;
-        d.items.push(item);
-        markDirty(); renderWeek(); renderEdit();
-      });
-    });
-  }
-  var searchTimer = null;
-  $('exSearch').addEventListener('input', function () {
-    var v = this.value.trim();
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () {
-      ui.set('exQuery', v);
-      renderPicker();
-    }, 120);
-  });
-
-  /* ── 方案改动：改即自动存本机（按预设分开） ── */
-  function markDirty() {
-    EDITS.days = clone(days);
-    writeEdits();
-    $('panelNote').textContent = '已自动保存到本机';
-  }
-  function saveLocal(silent) {
-    if (!cur) return false;
-    EDITS.days = clone(days);
-    writeEdits();
-    if (!silent) {
-      showToast('已保存到本机');
-      $('panelNote').textContent = '已保存到本机 · ' + new Date().toLocaleTimeString();
-    }
-    return true;
-  }
-  $('btnSavePlan').addEventListener('click', function () { saveLocal(false); });
-  $('btnResetDay').addEventListener('click', function () {
-    var d = dayBy(activeKey);
-    for (var i = 0; i < DEFAULTS.length; i++) {
-      if (DEFAULTS[i].key === d.key) {
-        var fresh = clone(DEFAULTS[i]);
-        Object.keys(d).forEach(function (k) { if (!(k in fresh)) delete d[k]; });
-        Object.keys(fresh).forEach(function (k) { d[k] = fresh[k]; });
-        break;
-      }
-    }
-    markDirty(); renderWeek(); renderEdit();
-  });
-  $('btnLoadDefault').addEventListener('click', function () {
-    if (!confirm('还原成「' + cur.label + '」的默认七天方案？本机保存的改动会丢。')) return;
-    days = clone(DEFAULTS);
-    delete EDITS.days;
-    writeEdits();
-    renderWeek(); renderEdit();
-    $('panelNote').textContent = '已还原默认方案';
-    showToast('已还原默认方案');
-  });
-  $('btnClearMemory').addEventListener('click', function () {
-    if (!confirm('清空本机的配色、视图、筛选、打卡与方案改动？页面会重新加载。')) return;
-    ui.clear();
-    try { localStorage.removeItem(EDITS_KEY); localStorage.removeItem(LEGACY_EDITS); } catch (e) {}
-    location.reload();
-  });
-
-  /* ── 分享编码 v3：v3|预设|天号=主题!时长!动作表（动作 = 库内序号*sets~reps，sets 可空）
-     解码兼容 v1（只带动作）/ v2（主题!时长!动作） */
-  /* v1.7（SCRIPT-MINER-CL389）：分享码 codec 抽到 src/codec.js（window.SlimdownPlan.codec）
-     —— 本页只做「当前状态 ↔ codec」的适配；v1/v2 兼容、未知 id 跳过、不 eval 的语义不变。
-     agent 侧可直接用 window.SlimdownPlan.codec.parse(hash) 做纯结构解析。 */
-  var CODEC = window.SlimdownPlan && window.SlimdownPlan.codec;
+  /* ── 分享（codec 契约保留：老链接仍可解析；页面不再展示七日方案） ── */
   function encodePlan() {
-    if (!CODEC) throw new Error('codec 未加载（src/codec.js 未注入）');
-    return CODEC.encode(days, DEFAULTS, cur.id);
+    if (!CODEC) return '';
+    return CODEC.encode(PRESET.days || [], PRESET.days || [], PRESET.id);
   }
-  function decodePlan(str) {
-    if (!CODEC) return null;
-    return CODEC.decode(str, { days: days, knownIds: BYID });
-  }
-  function buildShareUrl() {
-    return location.href.split('#')[0] + '#p=' + encodePlan();
-  }
+  function buildShareUrl() { return location.href.split('#')[0] + '#p=' + encodePlan(); }
   function planText() {
-    var L = ['【' + (PLAN.title || '训练方案') + ' · ' + cur.label + '】', ''];
-    days.forEach(function (d) {
-      L.push(d.label + ' · ' + d.theme + '（' + d.duration + '）');
-      if (d.rest) (d.recover || []).forEach(function (t) { L.push('  · ' + t); });
-      (d.items || []).forEach(function (it, i) {
-        var e = exName(it);
-        var cn = e.name_cn || e.name, en = e.name_en || '';
-        L.push('  ' + (i + 1) + '. ' + cn + (en ? ' ' + en : '') + ' ' +
-          (it.sets ? it.sets + '×' : '') + it.reps);
+    var L = ['【' + (PLAN.title || '训练方案') + ' · 主题跟练】', ''];
+    LAYOUTS.forEach(function (t, i) {
+      L.push((i + 1) + '. ' + t.name + '（' + t.tag + '）· ' + t.time + ' · 建议 ' + t.sets + ' 组');
+      (t.items || []).forEach(function (it, k) {
+        L.push('   ' + (k + 1) + '. ' + it.cn + (it.en ? ' ' + it.en : '') + ' — ' + it.m);
       });
+      if (t.video && t.video.url) L.push('   视频: ' + t.video.url);
       L.push('');
     });
-    if (cur.slogan) L.push(cur.slogan);
     return L.join('\n');
   }
-
-  $('btnShare').addEventListener('click', function () {
-    var url = buildShareUrl();
-    $('shareUrl').value = url;
-    $('shareLen').textContent = url.length + ' 字符';
-    $('shareMask').classList.add('open');
-    setTimeout(function () { $('shareUrl').select(); }, 50);
-  });
-  $('btnCloseShare').addEventListener('click', function () { $('shareMask').classList.remove('open'); });
-  $('shareMask').addEventListener('click', function (e) {
-    if (e.target === this) this.classList.remove('open');
-  });
-  $('btnCopyUrl').addEventListener('click', function () { copyText(buildShareUrl(), '链接已复制'); });
-  $('btnCopyText').addEventListener('click', function () { copyText(planText(), '方案文本已复制'); });
-
-  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
-  function copyText(text, okMsg, failMsg, onOk) {
-    var _toast = (typeof showToast === 'function') ? showToast
-      : (typeof showKwToast === 'function') ? showKwToast
-      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
-    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
-    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+  function copyText(text, okMsg, failMsg) {
+    var done = function () { if (okMsg) showToast(okMsg); };
+    var fail = function () { showToast(failMsg || '复制失败，请手动选中文本复制'); };
     var fallback = function () {
       var ta = document.createElement('textarea');
       ta.value = text;
@@ -1710,380 +1673,62 @@ window.SB = window.SB || {};
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       document.body.removeChild(ta);
-      if (ok) { done(); } else { fail(); }
+      ok ? done() : fail();
     };
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done).catch(fallback);
+      navigator.clipboard.writeText(text).then(done, fallback);
     } else {
-      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+      fallback();                       /* 非安全上下文 ⇒ 直接回退，不得依赖 catch */
     }
   }
-  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
 
-  /* ── 出图卡（深色，与页面同主题） ── */
-  function dateLine() {
-    var d = new Date();
-    var wk = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
-    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' +
-      String(d.getDate()).padStart(2, '0') + ' ' + wk;
-  }
-  function cardRows(d) {
-    var rows = (d.items || []).map(function (it, i) {
-      var e = exName(it);
-      var cn = e.name_cn || e.name, en = e.name_en || '';
-      var muscle = it.muscle || e.muscle || '';
-      return '<div class="c-row"><span class="i">' + (i + 1) + '.</span>' +
-        '<span class="n" title="' + esc(cn + (en ? ' · ' + en : '')) + '">' +
-          '<span class="cn">' + esc(cn) + '</span>' +
-          (muscle ? '<span class="en">' + esc(muscle) + '</span>' : '') +
-        '</span>' +
-        (it.sets ? '<span class="s">' + esc(it.sets) + ' 组</span>' : '') +
-        '<span class="b">' + esc(it.reps) + '</span></div>';
-    }).join('');
-    if (!rows && d.rest) {
-      rows = (d.recover || []).map(function (t, i) {
-        return '<div class="c-row"><span class="i">' + (i + 1) + '.</span>' +
-          '<span class="n"><span class="cn">' + esc(t) + '</span></span></div>';
-      }).join('');
-    }
-    return rows || '<div class="c-row"><span class="n" style="color:var(--faint)">这一天没有安排</span></div>';
-  }
-  function buildDayCard(key) {
-    var d = dayBy(key);
-    var meta = d.rest
-      ? '全天休息 · ' + (d.recover || []).length + ' 条恢复建议'
-      : (esc(d.duration) + ' · ' + (d.items || []).length + ' 个动作' +
-         (d.setsHint ? ' · 建议 ' + esc(d.setsHint) + ' 组' : ' · 共 ' + sumSets(d) + ' 组'));
-    return '<div class="card" id="shareCard">' +
-      '<div class="c-banner">' +
-        '<div class="k">SLIMDOWN · ' + esc(d.label) + '</div>' +
-        '<h2>' + esc(d.theme) + '</h2>' +
-        '<div class="m">' + meta + '</div>' +
-      '</div>' +
-      '<div class="c-body">' + cardRows(d) + '</div>' +
-      '<div class="c-foot"><span class="sl">' + esc(sloganOf(d)) + '</span>' +
-      '<span class="dt">' + esc(dateLine()) + '</span></div>' +
-      '</div>';
-  }
-  function buildWeekCard() {
-    var body = days.map(function (d) {
-      return '<div class="c-row"><span class="i">' + esc(d.short || '') + '</span>' +
-        '<span class="n"><b>' + esc(d.theme) + '</b>　' + esc(d.rest
-          ? (d.recover || []).join(' · ')
-          : (d.items || []).map(function (it) {
-              var e = exName(it);
-              return (e.name_cn || e.name) + ' ' + (it.sets ? it.sets + '×' : '') + it.reps;
-            }).join(' · ')) + '</span>' +
-        '<span class="b">' + esc(d.duration) + '</span></div>';
-    }).join('');
-    return '<div class="card" id="shareCard">' +
-      '<div class="c-banner"><div class="k">SLIMDOWN · 7-DAY</div>' +
-      '<h2>' + esc(PLAN.title || '训练方案') + '</h2>' +
-      '<div class="m">' + esc(cur.label + ' · ' + (cur.slogan || '')) + '</div></div>' +
-      '<div class="c-body">' + body + '</div>' +
-      '<div class="c-foot"><span class="sl">' + esc(cur.slogan || '') + '</span>' +
-      '<span class="dt">' + esc(dateLine()) + '</span></div>' +
-      '</div>';
-  }
-  function buildThemeCard(t) {
-    return '<div class="card tcard">' +
-      '<div class="c-banner"><div class="k">HOME WORKOUT · ' + esc(t.tag) + '</div>' +
-      '<h2>' + esc(t.name) + '</h2>' +
-      '<div class="m">' + esc(t.time) + ' · 建议 ' + esc(t.sets) + ' 组 · ' + esc(t.pace) + '</div></div>' +
-      '<div class="c-body">' + (t.items || []).map(function (it, i) {
-        return '<div class="c-row"><span class="i">' + (i + 1) + '.</span>' +
-          '<span class="n"><span class="cn">' + esc(it.cn) + '</span>' +
-          '<span class="en">' + esc(it.en) + '</span>' +
-          (it.note ? '<span class="note">' + esc(it.note) + '</span>' : '') + '</span>' +
-          '<span class="mb">' + esc(it.m) + '</span></div>';
-      }).join('') + '</div>' +
-      '<div class="c-foot"><span class="sl">' + esc(t.video ? t.video.title : '跟练视频待补充') + '</span>' +
-      '<span class="dt">' + esc(dateLine()) + '</span></div>' +
-      '</div>';
-  }
-  /* ── 下载面板：左方案列表 + 右预览（预览 = 下载物），单张下载 ── */
-  function shotItems() {
-    if (panelState.scope === 'theme') {
-      return LAYOUTS.map(function (t, i) {
-        return { key: 't' + i, title: t.name,
-                 meta: t.time + ' · ' + (t.items || []).length + ' 项 · 建议 ' + t.sets + ' 组',
-                 build: (function (x) { return function () { return buildThemeCard(x); }; })(t) };
-      });
-    }
-    var items = [{ key: 'week', title: '本周速览', meta: cur.label + ' · 七日一览', build: buildWeekCard }];
-    days.forEach(function (d) {
-      items.push({ key: d.key, title: d.label + ' · ' + d.theme,
-                   meta: d.rest ? '恢复日 · ' + (d.recover || []).length + ' 条建议'
-                                : d.duration + ' · ' + (d.items || []).length + ' 项',
-                   build: (function (k) { return function () { return buildDayCard(k); }; })(d.key) });
+  function bindShare() {
+    var mask = $('shareMask');
+    if (!mask) return;
+    $('btnShare').addEventListener('click', function () {
+      var url = buildShareUrl();
+      $('shareUrl').value = url;
+      $('shareLen').textContent = url.length + ' 字符';
+      mask.classList.add('open');
+      setTimeout(function () { $('shareUrl').select(); }, 50);
     });
-    return items;
-  }
-  function shotIndex() {
-    var items = shotItems();
-    if (panelState.scope === 'theme') {
-      var i = parseInt(ui.get('shotTheme'), 10) || 0;
-      return Math.min(Math.max(i, 0), items.length - 1);
-    }
-    var want = ui.get('shotWeek') || activeKey || todayKey();
-    for (var j = 0; j < items.length; j++) if (items[j].key === want) return j;
-    return 0;
-  }
-  function renderShot() {
-    var items = shotItems(), idx = shotIndex();
-    $('shotList').innerHTML = items.map(function (it, i) {
-      return '<li class="' + (i === idx ? 'on' : '') + '" data-i="' + i + '" tabindex="0"' +
-        ' aria-selected="' + (i === idx) + '"><b>' + esc(it.title) + '</b>' +
-        '<span class="meta">' + esc(it.meta) + '</span></li>';
-    }).join('');
-    $('shotList').querySelectorAll('li').forEach(function (li) {
-      li.addEventListener('click', function () { selectShot(+li.getAttribute('data-i')); });
-    });
-    $('previewHost').innerHTML = items[idx].build();
-  }
-  function selectShot(i) {
-    var items = shotItems();
-    if (i < 0 || i >= items.length) return;
-    if (panelState.scope === 'theme') ui.set('shotTheme', i);
-    else ui.set('shotWeek', items[i].key);
-    renderShot();
-    $('panelNote').textContent = '预览：' + items[i].title;
-  }
-  function previewNode() {
-    var items = shotItems(), idx = shotIndex();
-    return shotHost(items[idx].build());
+    $('btnCloseShare').addEventListener('click', function () { mask.classList.remove('open'); });
+    mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('open'); });
+    $('btnCopyUrl').addEventListener('click', function () { copyText(buildShareUrl(), '链接已复制'); });
+    $('btnCopyText').addEventListener('click', function () { copyText(planText(), '方案文本已复制'); });
+    var pr = $('btnPrint');
+    if (pr) pr.addEventListener('click', function () { window.print(); });
   }
 
-  function shotHost(html) {
-    var host = $('shotHost');
-    host.innerHTML = html;
-    return host.firstElementChild;
-  }
-  function pngName(tag) {
-    return 'slimdown-' + tag + '-' + shot.stamp() + '.png';
-  }
-  /* 单张下载：下载的就是右栏预览的那张（合并长图 / 逐张已按 v1.4 裁定撤除） */
-  $('btnDownloadImg').addEventListener('click', function () {
-    var items = shotItems(), idx = shotIndex(), node = previewNode();
-    if (!node) return;
-    $('panelNote').textContent = '生成中…';
-    shot.nodeToBlob(node, { maxH: 6000 }).then(function (r) {
-      shot.download(r.blob, pngName(items[idx].key || 'plan'));
-      $('panelNote').textContent = '已下载 ' + r.w + '×' + r.h + ' · ' + items[idx].title;
-      shotHost('');
-    }).catch(function (e) {
-      $('panelNote').textContent = '导出失败：' + e.message;
-      shotHost('');
-    });
-  });
-  $('btnCopyImg').addEventListener('click', function () {
-    var items = shotItems(), idx = shotIndex(), node = previewNode();
-    if (!node) return;
-    $('panelNote').textContent = '生成中…';
-    shot.nodeToBlob(node, { maxH: 6000 }).then(function (r) {
-      var blob = r.blob, size = r.w + '×' + r.h;
-      if (window.isSecureContext && navigator.clipboard && window.ClipboardItem) {
-        return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-          .then(function () { $('panelNote').textContent = '已复制 · ' + size + ' · ' + items[idx].title; })
-          .catch(function () {
-            shot.download(blob, pngName(items[idx].key || 'plan'));
-            $('panelNote').textContent = '复制被拒绝，已下载 ' + size;
-          });
-      }
-      shot.download(blob, pngName(items[idx].key || 'plan'));
-      $('panelNote').textContent = '当前环境不支持复制图片，已下载 PNG ' + size;
-    }).catch(function (e) {
-      $('panelNote').textContent = '导出失败：' + e.message + '（可改用截图）';
-    });
-  });
-  var btnPrint = $('btnPrint');
-  if (btnPrint) btnPrint.addEventListener('click', function () { window.print(); });
-
-  /* ── 卡片模式（?card=day|week|theme[&d=mon|&t=1]）：只留卡本身，方便截图 ── */
-  function cardMode() {
-    var q = new URLSearchParams(location.search);
-    var kind = q.get('card');
-    if (!kind) return false;
-    document.body.classList.add('cardonly');
-    var host = document.createElement('div');
-    host.id = 'standalone';
-    var k = q.get('d') || ui.get('day') || todayKey();
-    if (kind === 'week') host.innerHTML = buildWeekCard();
-    else if (kind === 'theme') {
-      var idx = Math.max(0, (parseInt(q.get('t'), 10) || 1) - 1);
-      host.innerHTML = buildThemeCard(LAYOUTS[idx] || LAYOUTS[0]);
-    } else host.innerHTML = buildDayCard(k);
-    document.body.appendChild(host);
-    document.title = (kind === 'week' ? '七日方案' : kind === 'theme' ? '主题跟练' : dayBy(k).label) + ' · slimdown';
-    return true;
-  }
-
-  /* ── CL406 移动/平板：页内配色点 + 🤖（取代固定 .theme-bar，保持不浮动不遮挡） ── */
-  function initMobileTools() {
-    var host = $('mTools');
-    if (!host) return;
-    host.innerHTML = SKINS.map(function (t) {
-      return '<button class="sw" type="button" data-skin="' + t.id + '" aria-label="配色：' +
-             esc(t.label) + '" title="' + esc(t.label) + '"></button>';
-    }).join('') +
-      '<button class="m-ai" id="btnAgentBriefM" type="button" aria-label="复制给 AI" ' +
-      'title="复制 Prompt + 数据契约 + 本方案 JSON（给 agent 复用）">🤖</button>';
-    function marks() {
-      var cur = document.documentElement.getAttribute('data-theme');
-      host.querySelectorAll('[data-skin]').forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-skin') === cur);
-      });
-    }
-    host.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-skin]');
-      if (!b) return;
-      var t = applySkin(b.getAttribute('data-skin'));
-      marks();
-      showToast('配色：' + t.label);
-    });
-    marks();
-    var sel = $('themeSel');                    /* 桌面上用下拉切换时同步色点 */
-    if (sel) sel.addEventListener('change', marks);
-  }
-
-  /* ── CL406 滑动引导：两侧渐隐 + 左右箭头 + 页码点 + 首用提示（只对横向滚动行生效） ── */
-  function initSwipeAffordance() {
-    var pairs = [['weekRow', 'shellWeek'], ['themeRow', 'shellTheme']];
-    var dots = $('rowDots'), hint = $('swipeHint');
-    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-    function hideHint() {
-      if (hint && !ui.get('hint')) { ui.set('hint', 1); hint.classList.add('off'); }
-    }
-    if (hint && ui.get('hint')) hint.classList.add('off');
-
-    pairs.forEach(function (pair) {
-      var row = $(pair[0]), shell = $(pair[1]);
-      if (!row || !shell) return;
-      var prev = shell.querySelector('.nav-arrow.prev');
-      var next = shell.querySelector('.nav-arrow.next');
-      var tid = null;
-
-      function cards() { return Array.prototype.slice.call(row.children); }
-      function step() {
-        var c = cards()[0];
-        return c ? Math.round(c.getBoundingClientRect().width + 10)
-                 : Math.round(row.clientWidth * 0.9);
-      }
-      /* paint(x)：按「给定滚动位置」上色（页码点 / 渐隐端 / 箭头可用性），供 sync 与点击即时反馈复用 */
-      function paint(x) {
-        var max = Math.max(0, row.scrollWidth - row.clientWidth);
-        var can = !row.hidden && max > 2;
-        shell.classList.toggle('is-scrollable', can);
-        shell.classList.toggle('at-start', x <= 2);
-        shell.classList.toggle('at-end', x >= max - 2);
-        if (prev) prev.disabled = x <= 2;
-        if (next) next.disabled = x >= max - 2;
-        if (row.hidden) return;
-        if (!can) { dots.hidden = true; return; }
-        var cs = cards();
-        var i = Math.min(cs.length - 1, Math.max(0, Math.round(x / Math.max(1, step()))));
-        dots.innerHTML = cs.map(function (_, k) {
-          return '<span class="dot' + (k === i ? ' on' : '') + '"></span>';
-        }).join('');
-        dots.hidden = cs.length < 2;
-      }
-      function sync() { shell.hidden = row.hidden; paint(row.scrollLeft); }
-      function go(dir) {
-        var from = row.scrollLeft;
-        var max = Math.max(0, row.scrollWidth - row.clientWidth);
-        var target = Math.max(0, Math.min(max, from + dir * step()));
-        hideHint();
-        paint(target);                                    /* 即时反馈，不等平滑滚动结束 */
-        row.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
-        /* 兜底：无合成器的环境里 scrollBy 会静默不动；这类环境也不派发 scroll 事件，故补一次 sync */
-        setTimeout(function () {
-          if (Math.abs(row.scrollLeft - from) < 2 && target !== from) row.scrollLeft = target;
-          sync();
-        }, 300);
-      }
-      function onScroll() {
-        hideHint();
-        clearTimeout(tid);
-        tid = setTimeout(sync, 90);
-      }
-      if (prev) prev.addEventListener('click', function () { go(-1); });
-      if (next) next.addEventListener('click', function () { go(1); });
-      row.addEventListener('scroll', onScroll, { passive: true });
-      row.addEventListener('keydown', function (ev) {
-        if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); }
-        if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); }
-      });
-      if (window.MutationObserver) {
-        /* hidden 翻转 + 卡片重渲染（childList）都要重算：先渲染后量宽才不会把 scrollWidth 读成 0 */
-        new MutationObserver(sync).observe(row, { attributes: true, attributeFilter: ['hidden'], childList: true });
-      }
-      row.setAttribute('tabindex', '0');
-      sync();
-      requestAnimationFrame(function () { requestAnimationFrame(sync); });
-      window.addEventListener('resize', function () { clearTimeout(tid); tid = setTimeout(sync, 150); });
-    });
-  }
-
-  /* ── 启动 ── */
-  function applyHash() {
-    var m = /#p=(.+)$/.exec(location.hash || '');
-    if (!m) return false;
-    var res = decodePlan(m[1]);
-    if (!res || !res.days.length) { showToast('分享链接已损坏，已按本机方案显示'); return false; }
-    if (res.preset && res.preset !== cur.id) {
-      showToast('链接里的「' + res.preset + '」预设已下线，按当前方案显示');
-    }
-    res.days.forEach(function (sd) {
-      var d = dayBy(sd.key);
-      if (!d) return;
-      d.items = sd.items;
-      if (sd.theme) d.theme = sd.theme;
-      if (sd.duration) d.duration = sd.duration;
-    });
-    shared = true;
-    if (res.unknown) showToast('已忽略 ' + res.unknown + ' 个未知动作');
-    return true;
-  }
-  $('btnUnshare').addEventListener('click', function () {
-    days = clone(EDITS.days || DEFAULTS);
-    shared = false;
-    $('sharedBar').hidden = true;
-    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
-    setPageView(ui.get('view'), { silent: true });   /* 回到本机记忆的视图（分享期间被强制星期） */
-    renderWeek();
-    showToast('已恢复我的方案');
-  });
-
-  initSkins();
-  initMobileTools();
-  initSwipeAffordance();
-  loadPlan();
-  applyHash();
-  activeKey = ui.get('day') || todayKey();
-  setPageView(ui.get('view'));
-  if (shared) setPageView('week', { silent: true });  /* 分享的是七日方案 ⇒ 强制星期视图，不动本机记忆 */
-  $('sharedBar').hidden = !shared;
-  if (!cardMode()) {
-    var animate = shouldAnimate();
-    if (animate) document.documentElement.classList.add('anim-in');
-    renderWeek();
+  function boot() {
+    initSkins();
     renderThemes();
-    startReveal(animate);
+    bindCardActions();
+    bindShare();
+    window.SB.swipe.attach({
+      shell: 'shellTheme', row: 'themeRow', dots: 'rowDots', hint: 'swipeHint',
+      get: ui.get, set: ui.set
+    });
   }
+
+  window.SlimdownPlan = window.SlimdownPlan || {};
+  window.SlimdownPlan.page = { layouts: LAYOUTS, planText: planText, buildShareUrl: buildShareUrl };
+
+  boot();
 })();
 
-/* slimdown · agent 复用面（SCRIPT-MINER-CL389）
+/* slimdown · agent 复用面（SCRIPT-MINER-CL389 / CL426 改为「对话 AI」弹窗）
  *
  * 一个按钮 = 一段自包含的口令：数据契约 + schema + 库内 id 约束 + 分享码说明 + 本方案完整 JSON。
  * 目标：agent 只拿到这段文本，就能在别的会话里产出同 schema 的方案，或按需求改这份方案。
+ * 交互：点击弹窗展示全文 → 默认全选 → 自动写入系统剪切板 → 标题处提示「已拷贝至系统剪切板」。
  */
 (function () {
   'use strict';
 
-  var btns = ['btnAgentBrief', 'btnAgentBriefM']
+  var btns = ['btnAgentBrief']
     .map(function (id) { return document.getElementById(id); })
-    .filter(Boolean);          /* CL406：桌面固定条 + 移动页内 🤖 共用同一段口令 */
+    .filter(Boolean);          /* CL428：页头只有一处「对话AI」（移动端隐藏），不再另造页内按钮 */
   if (!btns.length) return;
 
   function payload() {
@@ -2098,7 +1743,7 @@ window.SB = window.SB || {};
       '页面: https://tools.cli.jaden.tech/training-plan.html',
       '数据直链: https://tools.cli.jaden.tech/slimdown-data.json',
       '动作库: https://tools.cli.jaden.tech/exercise-library.html',
-      '机器面: 本页 ?format=json 或上面的直链；截图面: ?card=day|week|theme（&d=mon / &t=1）',
+      '机器面: 本页 ?format=json 或上面的直链（页面形态：只展示 themes[] 四张跟练卡）',
       '',
       '任务：我给你 (a) 一张训练需求/一张现有计划图，或 (b) 一句改动要求。请只输出符合下面 schema 的 JSON，不要改页面代码。',
       '',
@@ -2115,38 +1760,17 @@ window.SB = window.SB || {};
       '3. themes[] 是只读跟练卡（动作序列与视频绑死），不挂 exercises id。',
       '4. 分享码: #p=v3|<preset>|<天号>=<主题>!<时长>!<动作表>，动作 = 库内序号*sets~encodeURI(reps)。',
       '   页面暴露纯函数 window.SlimdownPlan.codec.{encode,decode,parse}，可直接在控制台试。',
-      '5. 配色/视图/打卡是本机记忆（localStorage slimdown:ui:v2 / slimdown:edits:v2），不进分享链接、不进 JSON 契约。',
+      '5. 配色是本机记忆（localStorage slimdown:ui:v2），不进分享链接、不进 JSON 契约。',
+      '6. page 1.12 起页面只渲染 themes[]（1.11 起不再渲染 presets[].days）；days 仍保留在契约里，勿删。',
       '',
       '【当前方案完整数据（可直接改这份，或作为新方案的样板）】',
       JSON.stringify(d, null, 2)
     ].join('\n');
   }
 
-  function copyText(text, done) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else {
-      fallback();
-    }
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      done();
-    }
-  }
-
   btns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var old = btn.textContent;
-      copyText(brief(), function () {
-        btn.textContent = '已复制 ✓';
-        setTimeout(function () { btn.textContent = old; }, 1500);
-      });
+      window.SB.aiDialog.open({ title: '对话 AI · 训练方案', text: brief() });
     });
   });
 })();
@@ -2160,7 +1784,7 @@ window.SB = window.SB || {};
     var pre = document.createElement('pre');
     pre.id = 'slimdownJsonView';
     pre.style.cssText = 'margin:0;padding:16px;font:12px/1.6 ui-monospace,Menlo,monospace;' +
-      'white-space:pre-wrap;word-break:break-all;color:#f5ece4;background:#0b0a09;min-height:100vh;';
+      'white-space:pre-wrap;word-break:break-all;color:#f3f3f5;background:#08080a;min-height:100vh;';
     pre.textContent = JSON.stringify(d, null, 2);
     document.body.innerHTML = '';
     document.body.appendChild(pre);
@@ -2168,6 +1792,6 @@ window.SB = window.SB || {};
   } catch (e) { /* 格式视图失败不影响正常页面 */ }
 })();
 </script>
-<!-- build: training-plan @ script-miner db3b5eb1 2026-12-04 12:26 -->
+<!-- build: training-plan @ script-miner 4ac8a4d3 2026-12-04 17:29 -->
 </body>
 </html>
