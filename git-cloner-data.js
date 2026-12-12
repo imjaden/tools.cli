@@ -1,5 +1,5 @@
 // git-cloner 数据文件 —— 生成物，勿手改（页面 git-cloner.html 为源码框架）
-// 生成: git-cloner browser --cache (v1.29)
+// 生成: git-cloner browser --cache (v1.35)
 // 口径: 等价 `git-cloner list --json --range=all`（页面口径 --limit=1000）
 window.GIT_CLONER_DATA = {
   "items": [
@@ -11,7 +11,7 @@ window.GIT_CLONER_DATA = {
       "time": "2026-12-02T18:41",
       "tags": [],
       "articles_count": 0,
-      "stars": 0,
+      "stars": 39,
       "hot": "",
       "hot_per_day": 0
     },
@@ -25,9 +25,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 23512,
+      "stars": 23566,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 7.7
     },
     {
       "label": "anomalyco-opencode",
@@ -36,12 +36,14 @@ window.GIT_CLONER_DATA = {
       "size": "5552KB",
       "time": "2026-11-21T11:00",
       "tags": [
-        "agent-runtime"
+        "agent-runtime",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 230081,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 231567,
+      "hot": "🔥 月热",
+      "hot_per_day": 212.3
     },
     {
       "label": "humanlayer-skills",
@@ -53,9 +55,9 @@ window.GIT_CLONER_DATA = {
         "ai-skills"
       ],
       "articles_count": 0,
-      "stars": 6003,
+      "stars": 6075,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 10.3
     },
     {
       "label": "julienXX-terminal-notifier",
@@ -67,9 +69,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 7389,
+      "stars": 7393,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.6
     },
     {
       "label": "bojieli-ai-agent-book",
@@ -78,12 +80,14 @@ window.GIT_CLONER_DATA = {
       "size": "11238KB",
       "time": "2026-09-26T12:00",
       "tags": [
-        "ref-learning"
+        "ref-learning",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 1,
-      "stars": 60336,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 60979,
+      "hot": "🔥 月热",
+      "hot_per_day": 91.9
     },
     {
       "label": "rlaope-oh-my-hermes",
@@ -92,12 +96,13 @@ window.GIT_CLONER_DATA = {
       "size": "2648KB",
       "time": "2026-09-23T16:09",
       "tags": [
-        "agent-runtime"
+        "agent-runtime",
+        "hot-week"
       ],
       "articles_count": 0,
-      "stars": 6215,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 6445,
+      "hot": "🔥 周热",
+      "hot_per_day": 32.9
     },
     {
       "label": "f-prompts.chat",
@@ -106,12 +111,14 @@ window.GIT_CLONER_DATA = {
       "size": "1529KB",
       "time": "2026-09-14T10:50",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 178903,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 179412,
+      "hot": "🔥 月热",
+      "hot_per_day": 72.7
     },
     {
       "label": "nidhinjs-prompt-master",
@@ -120,12 +127,13 @@ window.GIT_CLONER_DATA = {
       "size": "8KB",
       "time": "2026-09-13T21:23",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week"
       ],
       "articles_count": 0,
-      "stars": 16459,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 16688,
+      "hot": "🔥 周热",
+      "hot_per_day": 32.7
     },
     {
       "label": "chinese-poetry-chinese-poetry",
@@ -137,9 +145,9 @@ window.GIT_CLONER_DATA = {
         "ref-learning"
       ],
       "articles_count": 0,
-      "stars": 54615,
+      "stars": 54703,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 12.6
     },
     {
       "label": "mattpocock-skills",
@@ -148,12 +156,14 @@ window.GIT_CLONER_DATA = {
       "size": "161KB",
       "time": "2026-08-20T16:36",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 335828,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 341735,
+      "hot": "🔥 月热",
+      "hot_per_day": 843.9
     },
     {
       "label": "PrefectHQ-fastmcp",
@@ -165,9 +175,9 @@ window.GIT_CLONER_DATA = {
         "agent-runtime"
       ],
       "articles_count": 0,
-      "stars": 28814,
+      "stars": 28888,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 10.6
     },
     {
       "label": "Joooook-12306-mcp",
@@ -179,9 +189,9 @@ window.GIT_CLONER_DATA = {
         "agent-runtime"
       ],
       "articles_count": 0,
-      "stars": 2482,
+      "stars": 2526,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 6.3
     },
     {
       "label": "Joooook-12306-skill",
@@ -195,7 +205,7 @@ window.GIT_CLONER_DATA = {
       "articles_count": 0,
       "stars": 63,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "zhaoxuya520-reverse-skill",
@@ -204,12 +214,14 @@ window.GIT_CLONER_DATA = {
       "size": "550KB",
       "time": "2026-08-11T19:03",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 45471,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 45881,
+      "hot": "🔥 月热",
+      "hot_per_day": 58.6
     },
     {
       "label": "webtorrent-webtorrent-cli",
@@ -221,9 +233,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 1393,
+      "stars": 1395,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.3
     },
     {
       "label": "steipete-summarize",
@@ -235,9 +247,9 @@ window.GIT_CLONER_DATA = {
         "ai-skills"
       ],
       "articles_count": 0,
-      "stars": 6888,
+      "stars": 6898,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 1.4
     },
     {
       "label": "DanMcInerney-architect-loop",
@@ -249,9 +261,9 @@ window.GIT_CLONER_DATA = {
         "agent-runtime"
       ],
       "articles_count": 0,
-      "stars": 630,
+      "stars": 629,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "zarazhangrui-beautiful-html-templates",
@@ -263,9 +275,9 @@ window.GIT_CLONER_DATA = {
         "data-viz"
       ],
       "articles_count": 0,
-      "stars": 5090,
+      "stars": 5153,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 9.0
     },
     {
       "label": "SeleniumHQ-selenium",
@@ -277,9 +289,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 34622,
+      "stars": 34624,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.3
     },
     {
       "label": "CharlesPikachu-videodl",
@@ -291,9 +303,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 3327,
+      "stars": 3379,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 7.4
     },
     {
       "label": "nexu-io-html-anything",
@@ -302,12 +314,14 @@ window.GIT_CLONER_DATA = {
       "size": "365KB",
       "time": "2026-07-01T21:31",
       "tags": [
-        "dev-tool"
+        "dev-tool",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 17685,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 19048,
+      "hot": "🔥 月热",
+      "hot_per_day": 194.7
     },
     {
       "label": "RICHQAQ-PasteMD",
@@ -319,9 +333,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 5464,
+      "stars": 5469,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.7
     },
     {
       "label": "alchaincyf-huashu-md-html",
@@ -333,9 +347,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 953,
+      "stars": 954,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.1
     },
     {
       "label": "santifer-career-ops",
@@ -344,12 +358,14 @@ window.GIT_CLONER_DATA = {
       "size": "353KB",
       "time": "2026-07-01T21:14",
       "tags": [
-        "agent-runtime"
+        "agent-runtime",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 85594,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 87086,
+      "hot": "🔥 月热",
+      "hot_per_day": 213.1
     },
     {
       "label": "nexu-io-open-design",
@@ -358,12 +374,14 @@ window.GIT_CLONER_DATA = {
       "size": "10516KB",
       "time": "2026-07-01T21:13",
       "tags": [
-        "agent-runtime"
+        "agent-runtime",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 110276,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 111394,
+      "hot": "🔥 月热",
+      "hot_per_day": 159.7
     },
     {
       "label": "vercel-labs-portless",
@@ -375,9 +393,9 @@ window.GIT_CLONER_DATA = {
         "infra"
       ],
       "articles_count": 0,
-      "stars": 12981,
+      "stars": 13009,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 4.0
     },
     {
       "label": "DietrichGebert-ponytail",
@@ -386,12 +404,14 @@ window.GIT_CLONER_DATA = {
       "size": "102KB",
       "time": "2026-06-17T14:23",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 201699,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 206376,
+      "hot": "🔥 月热",
+      "hot_per_day": 668.1
     },
     {
       "label": "chaitin-SafeLine",
@@ -403,9 +423,9 @@ window.GIT_CLONER_DATA = {
         "infra"
       ],
       "articles_count": 0,
-      "stars": 23490,
+      "stars": 23554,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 9.1
     },
     {
       "label": "territoryLiu-skill-usage",
@@ -419,7 +439,7 @@ window.GIT_CLONER_DATA = {
       "articles_count": 0,
       "stars": 12,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "harry0703-MoneyPrinterTurbo",
@@ -428,12 +448,14 @@ window.GIT_CLONER_DATA = {
       "size": "131KB",
       "time": "2026-06-11T17:31",
       "tags": [
-        "dev-tool"
+        "dev-tool",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 146694,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 148196,
+      "hot": "🔥 月热",
+      "hot_per_day": 214.6
     },
     {
       "label": "mvanhorn-last30days-skill",
@@ -442,12 +464,14 @@ window.GIT_CLONER_DATA = {
       "size": "229KB",
       "time": "2026-06-11T17:11",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 77737,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 81752,
+      "hot": "🔥 月热",
+      "hot_per_day": 573.6
     },
     {
       "label": "kunchenguid-gnhf",
@@ -459,9 +483,9 @@ window.GIT_CLONER_DATA = {
         "agent-runtime"
       ],
       "articles_count": 0,
-      "stars": 4332,
+      "stars": 4345,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 1.9
     },
     {
       "label": "http-party-http-server",
@@ -473,9 +497,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 14244,
+      "stars": 14248,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.6
     },
     {
       "label": "Leonxlnx-taste-skill",
@@ -484,12 +508,14 @@ window.GIT_CLONER_DATA = {
       "size": "37KB",
       "time": "2026-06-10T18:21",
       "tags": [
-        "ai-skills"
+        "ai-skills",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 123242,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 126649,
+      "hot": "🔥 月热",
+      "hot_per_day": 486.7
     },
     {
       "label": "NousResearch-hermes-agent",
@@ -498,12 +524,14 @@ window.GIT_CLONER_DATA = {
       "size": "4620KB",
       "time": "2026-06-03T17:06",
       "tags": [
-        "agent-runtime"
+        "agent-runtime",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 267098,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 268919,
+      "hot": "🔥 月热",
+      "hot_per_day": 260.1
     },
     {
       "label": "steipete-steipete",
@@ -517,7 +545,7 @@ window.GIT_CLONER_DATA = {
       "articles_count": 0,
       "stars": 146,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "vincentkoc-vincentkoc",
@@ -531,7 +559,7 @@ window.GIT_CLONER_DATA = {
       "articles_count": 0,
       "stars": 13,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "openclaw-docs",
@@ -543,9 +571,9 @@ window.GIT_CLONER_DATA = {
         "ref-learning"
       ],
       "articles_count": 0,
-      "stars": 76,
+      "stars": 78,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.3
     },
     {
       "label": "openclaw-openclaw",
@@ -554,12 +582,13 @@ window.GIT_CLONER_DATA = {
       "size": "19562KB",
       "time": "2026-06-02T19:29",
       "tags": [
-        "agent-runtime"
+        "agent-runtime",
+        "hot-week"
       ],
       "articles_count": 0,
-      "stars": 395448,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 395777,
+      "hot": "🔥 周热",
+      "hot_per_day": 47.0
     },
     {
       "label": "MoonshotAI-kimi-cli",
@@ -571,9 +600,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 11393,
+      "stars": 11382,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "JoshKale-jobs",
@@ -587,7 +616,7 @@ window.GIT_CLONER_DATA = {
       "articles_count": 0,
       "stars": 361,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "MistySun19-ai-jobs-cn",
@@ -601,7 +630,7 @@ window.GIT_CLONER_DATA = {
       "articles_count": 0,
       "stars": 37,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.0
     },
     {
       "label": "xdevplatform-xurl",
@@ -613,9 +642,9 @@ window.GIT_CLONER_DATA = {
         "dev-tool"
       ],
       "articles_count": 0,
-      "stars": 1387,
+      "stars": 1401,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 2.0
     },
     {
       "label": "byoungd-English-level-up-tips",
@@ -624,12 +653,13 @@ window.GIT_CLONER_DATA = {
       "size": "106KB",
       "time": "2026-05-31T11:17",
       "tags": [
-        "ref-learning"
+        "ref-learning",
+        "hot-week"
       ],
       "articles_count": 0,
-      "stars": 71110,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 71254,
+      "hot": "🔥 周热",
+      "hot_per_day": 20.6
     },
     {
       "label": "Lum1104-Understand-Anything",
@@ -638,12 +668,14 @@ window.GIT_CLONER_DATA = {
       "size": "400KB",
       "time": "2026-05-31T11:15",
       "tags": [
-        "data-viz"
+        "data-viz",
+        "hot-week",
+        "hot-month"
       ],
       "articles_count": 0,
-      "stars": 94942,
-      "hot": "",
-      "hot_per_day": 0
+      "stars": 95747,
+      "hot": "🔥 月热",
+      "hot_per_day": 115.0
     },
     {
       "label": "steipete-birdclaw",
@@ -655,9 +687,9 @@ window.GIT_CLONER_DATA = {
         "agent-runtime"
       ],
       "articles_count": 0,
-      "stars": 1681,
+      "stars": 1686,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.7
     },
     {
       "label": "steipete-agent-scripts",
@@ -669,9 +701,9 @@ window.GIT_CLONER_DATA = {
         "ai-skills"
       ],
       "articles_count": 0,
-      "stars": 7574,
+      "stars": 7588,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 2.0
     },
     {
       "label": "hexiecs-talk-normal",
@@ -683,9 +715,9 @@ window.GIT_CLONER_DATA = {
         "ai-skills"
       ],
       "articles_count": 0,
-      "stars": 1891,
+      "stars": 1897,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 0.9
     },
     {
       "label": "cheahjs-free-llm-api-resources",
@@ -711,13 +743,13 @@ window.GIT_CLONER_DATA = {
         "ref-learning"
       ],
       "articles_count": 0,
-      "stars": 7808,
+      "stars": 7860,
       "hot": "",
-      "hot_per_day": 0
+      "hot_per_day": 7.4
     }
   ],
   "stats": {
     "total": 51,
-    "updated_at": "2026-12-05 10:26:02"
+    "updated_at": "2026-12-12 10:00:29"
   }
 };
