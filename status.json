@@ -3,12 +3,12 @@
   "service": "tools-cli",
   "sample_health": {
     "day": "2026-12-12",
-    "total": 2,
+    "total": 3,
     "valid": 2,
-    "excluded": 0
+    "excluded": 1
   },
   "status": "degraded",
-  "updated_at": "2026-12-12T21:48:31+08:00",
+  "updated_at": "2026-12-12T23:05:13+08:00",
   "components": [
     {
       "id": "gh-pages",
@@ -45,21 +45,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 5696,
+          "ttfb_ms": 5957,
           "bytes": 136550,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "96c8a5b32706ac9f",
+          "sha256_16": "cd5afcea33c44bc9",
           "tls_days": 62,
           "attempt": 1,
           "state": "operational",
-          "note": "响应偏慢 5696ms（未超阈值）"
+          "note": "响应偏慢 5957ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -78,20 +78,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2024,
+          "ttfb_ms": 4178,
           "bytes": 59641,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "ddfd1990f141a280",
+          "sha256_16": "3080938607b9944e",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational"
+          "state": "operational",
+          "note": "响应偏慢 4178ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 120,
           "state": "operational"
         }
@@ -101,7 +102,7 @@
       "id": "page:english-translator",
       "name": "句型翻译",
       "group": "工具页面",
-      "status": "degraded",
+      "status": "operational",
       "desc": "英语句型与时态转换对照工具，覆盖常见语法的正误示例。",
       "url": "https://tools.cli.jaden.tech/english-translator.html",
       "uptime_30d": 0.961,
@@ -110,21 +111,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 6090,
+          "ttfb_ms": 3134,
           "bytes": 19153,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "58976fcde12e0af5",
+          "sha256_16": "b3076b13002f19e6",
           "tls_days": 62,
           "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 6090ms"
+          "state": "operational",
+          "note": "响应偏慢 3134ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 180,
           "state": "operational"
         }
@@ -143,20 +144,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2452,
+          "ttfb_ms": 3103,
           "bytes": 43552,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "003da5697c165fec",
+          "sha256_16": "45a741eaf1492a61",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational"
+          "state": "operational",
+          "note": "响应偏慢 3103ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 180,
           "state": "operational"
         }
@@ -175,20 +177,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2238,
+          "ttfb_ms": 3274,
           "bytes": 25730,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "e940c8096b6958a2",
+          "sha256_16": "db252f2843ac78c9",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational"
+          "state": "operational",
+          "note": "响应偏慢 3274ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -207,21 +210,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3696,
+          "ttfb_ms": 3574,
           "bytes": 31436,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "b3abc7a5616e996a",
+          "sha256_16": "ed13903459cbe394",
           "tls_days": 62,
           "attempt": 1,
           "state": "operational",
-          "note": "响应偏慢 3696ms（未超阈值）"
+          "note": "响应偏慢 3574ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -240,20 +243,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2839,
+          "ttfb_ms": 3353,
           "bytes": 61729,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "101f61f4e3420ad3",
+          "sha256_16": "590d194bdbf7adb7",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational"
+          "state": "operational",
+          "note": "响应偏慢 3353ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-12-04T17:28:12+08:00",
-          "age_h": 196.3,
+          "age_h": 197.6,
           "budget_d": 30,
           "state": "operational"
         }
@@ -272,21 +276,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 4596,
+          "ttfb_ms": 3740,
           "bytes": 116166,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "a7dbe1aef37ab880",
+          "sha256_16": "4aa65173d3a50942",
           "tls_days": 62,
           "attempt": 1,
           "state": "operational",
-          "note": "响应偏慢 4596ms（未超阈值）"
+          "note": "响应偏慢 3740ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-12-04T17:29:21+08:00",
-          "age_h": 196.3,
+          "age_h": 197.6,
           "budget_d": 30,
           "state": "operational"
         }
@@ -305,20 +309,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2572,
+          "ttfb_ms": 5229,
           "bytes": 136693,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "62d7eb56739564b7",
+          "sha256_16": "171861db9ea46aa8",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational"
+          "state": "operational",
+          "note": "响应偏慢 5229ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -328,7 +333,7 @@
       "id": "page:training-archive",
       "name": "训练档案",
       "group": "工具页面",
-      "status": "operational",
+      "status": "degraded",
       "desc": "训练档案：基线（本机填写）/ 营养 / SOP / FAQ，与方案页同一套主题色。",
       "url": "https://tools.cli.jaden.tech/training-archive.html",
       "uptime_30d": 0.9722,
@@ -337,21 +342,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 5335,
+          "ttfb_ms": 12837,
           "bytes": 30537,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "03f41b73fece86e4",
+          "sha256_16": "03c3fbbd77b11783",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 5335ms（未超阈值）"
+          "state": "degraded",
+          "note": "响应偏慢 12837ms"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-12-04T17:18:42+08:00",
-          "age_h": 196.5,
+          "age_h": 197.8,
           "budget_d": 30,
           "state": "operational"
         }
@@ -361,7 +366,7 @@
       "id": "page:daily-poetry",
       "name": "每日诗词",
       "group": "工具页面",
-      "status": "operational",
+      "status": "degraded",
       "desc": "每日一首诗：原文、注释与赏析，随构建快照发布。",
       "url": "https://tools.cli.jaden.tech/daily-poetry.html",
       "uptime_30d": 0.974,
@@ -369,22 +374,22 @@
       "samples": 77,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 4899,
-          "bytes": 38716,
+          "http": 0,
+          "ttfb_ms": 4284,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "f1c7a961e8059898",
+          "server": "",
+          "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>",
+          "sha256_16": "",
           "tls_days": 62,
           "attempt": 2,
-          "state": "operational",
-          "note": "响应偏慢 4899ms（未超阈值）"
+          "state": "outage",
+          "note": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-12-04T12:26:05+08:00",
-          "age_h": 201.4,
+          "age_h": 202.6,
           "budget_d": 30,
           "state": "operational"
         }
@@ -403,21 +408,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3604,
+          "ttfb_ms": 3894,
           "bytes": 156584,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "1a88955710151e69",
+          "sha256_16": "0b27727981450229",
           "tls_days": 62,
           "attempt": 1,
           "state": "operational",
-          "note": "响应偏慢 3604ms（未超阈值）"
+          "note": "响应偏慢 3894ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-30T17:14:08+08:00",
-          "age_h": 292.6,
+          "age_h": 293.8,
           "budget_d": 30,
           "state": "operational"
         }
@@ -427,7 +432,7 @@
       "id": "page:web2md",
       "name": "微信转 MD",
       "group": "工具页面",
-      "status": "operational",
+      "status": "degraded",
       "desc": "微信文章转 Markdown 的本地台账：已处理清单、标签与关联计数、分栏原文预览。",
       "url": "https://tools.cli.jaden.tech/web2md.html",
       "uptime_30d": 0.9351,
@@ -436,21 +441,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3773,
+          "ttfb_ms": 11171,
           "bytes": 146012,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "1261764a1b6293a7",
+          "sha256_16": "c7700dfc783f4667",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3773ms（未超阈值）"
+          "state": "degraded",
+          "note": "响应偏慢 11171ms"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.5,
           "budget_d": 30,
           "state": "operational"
         }
@@ -469,12 +474,12 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2865,
+          "ttfb_ms": 1813,
           "bytes": 16237,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "03a6fce15cc626de",
+          "sha256_16": "62bbbe4635d21f39",
           "tls_days": 62,
           "attempt": 1,
           "state": "operational"
@@ -482,7 +487,7 @@
         "freshness": {
           "anchor": "git",
           "at": "2026-11-29T13:37:22+08:00",
-          "age_h": 320.2,
+          "age_h": 321.5,
           "budget_d": 120,
           "state": "operational"
         }
@@ -492,7 +497,7 @@
       "id": "page:site-docs",
       "name": "关于本站",
       "group": "工具页面",
-      "status": "degraded",
+      "status": "operational",
       "desc": "本站定位、页面清单、URL 规范、发布流程与公开面纪律，随构建快照发布。",
       "url": "https://tools.cli.jaden.tech/site-docs.html",
       "uptime_30d": 0.9351,
@@ -501,21 +506,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 8178,
-          "bytes": 55023,
+          "ttfb_ms": 3814,
+          "bytes": 55525,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "99459e09f5eb6e6d",
+          "sha256_16": "a3d5b8ad1b48b98f",
           "tls_days": 62,
           "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 8178ms"
+          "state": "operational",
+          "note": "响应偏慢 3814ms（未超阈值）"
         },
         "freshness": {
           "anchor": "git",
           "at": "2026-12-04T12:39:57+08:00",
-          "age_h": 201.1,
+          "age_h": 202.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -535,8 +540,8 @@
         "reach": null,
         "freshness": {
           "state": "operational",
-          "note": "水印 90862e06",
-          "age_h": 12.5
+          "note": "水印 2cee2c68",
+          "age_h": 1.3
         }
       }
     },
@@ -572,8 +577,8 @@
         "reach": null,
         "freshness": {
           "state": "operational",
-          "note": "产物仓最近发布 0.5 天前",
-          "age_h": 12.5,
+          "note": "产物仓最近发布 0.1 天前",
+          "age_h": 1.3,
           "budget_d": 7
         }
       }
@@ -754,7 +759,7 @@
       "started_at": "2026-12-12",
       "severity": "warn",
       "state_label": "降级",
-      "summary": "探测异常：句型翻译、关于本站",
+      "summary": "探测异常：句型翻译、训练档案、每日诗词、微信转 MD…",
       "source": "auto"
     }
   ],
