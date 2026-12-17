@@ -10,7 +10,7 @@
   <script src="/assets/js/tailwindcss@3.4.17.js"></script>
   <link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet">
   <!-- 引入锁屏插件 -->
-  <script src="/lock-screen-plugin@1.4.js"></script>
+  <script src="/lock-screen-plugin@1.5.js"></script>
   <!-- 引入每日诗词数据（供锁屏今日信息展示，file:// 可用） -->
   <script src="/today-poetry.json.js"></script>
   <style>
@@ -111,7 +111,7 @@
 &lt;link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet"&gt;
 
 &lt;!-- 引入锁屏插件 --&gt;
-&lt;script src="/lock-screen-plugin@1.4.js"&gt;&lt;/script&gt;
+&lt;script src="/lock-screen-plugin@1.5.js"&gt;&lt;/script&gt;
 &lt;!-- 今日诗词数据（供悬浮面板展示，file:// 可用；不引入则 todayInfo 为空、面板不渲染） --&gt;
 &lt;script src="/today-poetry.json.js"&gt;&lt;/script&gt;
 </code></pre>
@@ -123,8 +123,11 @@
           <p class="mb-2 text-gray-600">插件会自动初始化，您可以通过全局实例控制锁屏功能：</p>
           <div class="code-block mb-4">
             <button class="copy-btn" onclick="copyCode(this)">复制</button>
-            <pre><code>// 锁定屏幕
-window.lockScreenInstance.lock();
+            <pre><code>// 锁定屏幕（主动锁屏：传 revokeValidity 吊销有效期令牌，刷新后需重输 PIN；不传则保留令牌）
+window.lockScreenInstance.lock(null, { revokeValidity: true });
+
+// 仅吊销有效期令牌（不弹锁屏）
+window.lockScreenInstance.revokeValidity();
 
 // 检查当前是否处于锁定状态
 console.log(window.lockScreenInstance.getIsLocked()); // true/false</code></pre>
@@ -143,7 +146,9 @@ if (window.lockScreenInstance) {
 
 // 自定义配置初始化
 window.lockScreenInstance = new LockScreen({
-  lockDuration: 15 * 60 * 1000, // 15分钟自动锁定
+  lockDuration: 15 * 60 * 1000, // 15分钟会话超时自动锁定
+  unlockValidity: 24 * 60 * 60 * 1000, // 解屏有效期（默认 24 小时，重开页面免 PIN）
+  longUnlockValidity: 7 * 24 * 60 * 60 * 1000, // 勾选「确认解屏有效期为 7 天」后的有效期
   pinLength: 6, // PIN码长度
   title: '请输入密码解锁', // 自定义标题
   // 今日信息（农历/节气 + 推荐诗词），传 null 则诗词面板不渲染
@@ -172,8 +177,8 @@ window.lockScreenInstance = new LockScreen({
 &lt;!-- 按钮事件绑定 --&gt;
 &lt;script&gt;
   document.getElementById('lock-btn').addEventListener('click', function() {
-    // 调用锁屏方法
-    window.lockScreenInstance.lock();
+    // 主动锁屏：传 revokeValidity 同时吊销有效期令牌，刷新后需重新输 PIN
+    window.lockScreenInstance.lock(null, { revokeValidity: true });
   });
 &lt;/script&gt;</code></pre>
           </div>
@@ -203,12 +208,12 @@ window.lockScreenInstance = new LockScreen({
 });
 
 // 方法2: 调用时传递回调函数
-// 锁定屏幕时添加回调
+// 锁定屏幕时添加回调（传 revokeValidity 吊销有效期令牌）
 document.getElementById('lock-btn').addEventListener('click', function() {
   window.lockScreenInstance.lock(function() {
     console.log('屏幕已锁定');
     // 可以在这里添加锁定后的额外操作，如发送统计信息等
-  });
+  }, { revokeValidity: true });
 });
 
 // 解锁成功回调：仅支持 onUnlock 配置项或 unlock(cb) 方法参数两种方式
@@ -223,11 +228,13 @@ document.getElementById('lock-btn').addEventListener('click', function() {
         <div class="mb-8">
           <h3 class="text-xl font-medium mb-3 text-gray-700">6. 功能特点</h3>
           <ul class="list-disc pl-6 text-gray-600 space-y-2">
-            <li>支持屏幕自动锁定（默认30分钟无操作）</li>
+            <li>支持屏幕会话超时自动锁定（默认30分钟）</li>
             <li>支持物理键盘输入数字和删除</li>
             <li>支持屏幕键盘输入</li>
             <li>自动生成基于当前时间的PIN码（mmddHH格式）</li>
-            <li>解锁状态本地存储，页面刷新后保持</li>
+            <li>解锁状态本地存储，页面刷新后保持（有效期固定，刷新不续期）</li>
+            <li>解屏有效期：默认 24 小时，重开页面免 PIN；锁屏底部勾选「确认解屏有效期为 7 天」后本次解屏生效 7 天（默认不勾选、不持久化）</li>
+            <li>主动锁屏吊销：<code class="bg-gray-200 px-1 py-0.5 rounded">lock(cb, { revokeValidity: true })</code> 或 <code class="bg-gray-200 px-1 py-0.5 rounded">revokeValidity()</code> 清掉有效期令牌，刷新需重输 PIN；30 分钟会话超时锁定不吊销</li>
             <li>右上角悬浮「今日诗词」面板：展示完整诗词，标题栏可折叠、默认展开</li>
             <li>诗词面板层级高于锁屏层，锁屏/解锁状态均可见，位于右上角不遮挡居中 PIN 键盘</li>
             <li>成套主题色：内置 4 套预设（紫蓝星辰 / 深蓝夜空 / 墨绿 / 暖橙），锁屏界面左上角下拉切换，刷新后保持</li>
@@ -351,11 +358,11 @@ document.getElementById('lock-btn').addEventListener('click', function() {
       }
     });
 
-    // 演示按钮事件绑定（添加了回调函数示例）
+    // 演示按钮事件绑定（主动锁屏：同时吊销解屏有效期令牌）
     document.getElementById('demo-lock-btn').addEventListener('click', function() {
         window.lockScreenInstance.lock(function() {
           // showPopover('屏幕已锁定', '演示：屏幕已锁定');
-        });
+        }, { revokeValidity: true });
     });
     
     // 代码复制功能
@@ -397,6 +404,6 @@ document.getElementById('lock-btn').addEventListener('click', function() {
         return ok;
     }
   </script>
-<!-- build: lock-screen @ script-miner 61495daa 2026-12-17 09:20 -->
+<!-- build: lock-screen @ script-miner 94a0833d 2026-12-17 22:12 -->
 </body>
 </html>

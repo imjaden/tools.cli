@@ -1,4 +1,16 @@
-// lock-screen-plugin@1.4.js
+// lock-screen-plugin@1.5.js
+// v1.5(2026-12-17): 解屏有效期 N 天
+//   - 新增 config.unlockValidity（默认 24 小时）：解屏后 N 天内重开页面免 PIN
+//   - 新增 config.longUnlockValidity（默认 7 天）：勾选锁屏底部 checkbox 后本次解屏生效 7 天
+//   - 新增 config.validityOption { enabled, label, hint }：checkbox 与提示文案（默认启用，
+//     label「确认解屏有效期为 7 天」，每次锁屏 / 解屏后重置为不勾选，不持久化）
+//   - 有效期落 localStorage[config.storageKey]（默认 lockScreenUnlockUntil，存到期时间戳）；
+//     v1.4 的 lastUnlockTime 不再读写（@1.5 页面首次加载需输一次 PIN）
+//   - 修被动恢复续期：checkLockStatus 命中有到期只恢复解屏态（restoreUnlocked），不重写到期时间
+//     （v1.4 每次加载走 unlock() 重写 lastUnlockTime，等于刷新即续满一窗）
+//   - lockDuration 语义收窄为会话超时自动锁屏（默认 30 分钟，无活动监听），与解屏有效期分离
+//   - 主动锁屏吊销：lock(callback, { revokeValidity: true }) 或 revokeValidity() 清掉有效期令牌
+//     （默认 lock() 与会话超时锁定不吊销 —— 有效期语义是「重开页面免 PIN」；demo 锁屏按钮传 true）
 // v1.4(2026-09-09): 成套主题色系统
 //   - 锁屏界面散落的硬编码颜色统一抽取为 CSS 变量（背景渐变 / 强调色 / 文字 / 错误 /
 //     PIN 边框 / 键盘按钮 / 诗词面板标题渐变 等），保证视觉成套
@@ -39,7 +51,15 @@ class LockScreen {
   constructor(options = {}) {
     // 默认配置
     this.config = {
-      lockDuration: 30 * 60 * 1000, // 30分钟自动锁定
+      lockDuration: 30 * 60 * 1000, // 30分钟会话超时自动锁定（无活动监听）
+      unlockValidity: 24 * 60 * 60 * 1000, // 解屏有效期（默认 24 小时，重开页面免 PIN）
+      longUnlockValidity: 7 * 24 * 60 * 60 * 1000, // 勾选 checkbox 后的解屏有效期（默认 7 天）
+      validityOption: {
+        enabled: true,
+        label: '确认解屏有效期为 7 天',
+        hint: '解锁后 7 天内本页免 PIN（公用 / 共享设备请勿勾选）'
+      },
+      storageKey: 'lockScreenUnlockUntil', // localStorage 到期时间戳键名
       pinLength: 6, // PIN码长度
       containerId: 'lock-screen-container',
       title: '请输入PIN码',
@@ -83,6 +103,7 @@ class LockScreen {
     this.errorMessage = document.getElementById('lock-error-message');
     this.deleteBtn = document.getElementById('pin-delete-btn');
     this.timestampEl = document.getElementById('lock-timestamp');
+    this.validityCheckbox = document.getElementById('lock-validity-checkbox');
 
     // 绑定事件
     this.bindEvents();
@@ -216,6 +237,22 @@ class LockScreen {
     });
   }
 
+  // 解屏有效期选项（validityOption.enabled !== false 时渲染；默认不勾选）
+  buildValidityOptionHTML() {
+    const vopt = Object.assign(
+      { enabled: true, label: '确认解屏有效期为 7 天', hint: '解锁后 7 天内本页免 PIN（公用 / 共享设备请勿勾选）' },
+      this.config.validityOption || {}
+    );
+    if (vopt.enabled === false) return '';
+    return `
+        <label class="lock-validity-option" id="lock-validity-option">
+          <input type="checkbox" id="lock-validity-checkbox">
+          <span>${vopt.label}</span>
+        </label>
+        <div class="lock-validity-hint" id="lock-validity-hint">${vopt.hint}</div>
+    `;
+  }
+
   // 创建锁屏所需的DOM元素
   createLockScreenDOM() {
     // 检查元素是否已存在
@@ -257,6 +294,7 @@ class LockScreen {
         <div class="mt-8 text-sm hidden" id="lock-error-message">
           PIN码错误，请重试
         </div>
+        ${this.buildValidityOptionHTML()}
       </div>
     `;
 
@@ -370,6 +408,27 @@ class LockScreen {
       }
       .text-primary {
         color: var(--lock-accent);
+      }
+      .lock-validity-option {
+        margin-top: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--lock-text);
+        cursor: pointer;
+        user-select: none;
+      }
+      .lock-validity-option input[type="checkbox"] {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--lock-accent);
+        cursor: pointer;
+      }
+      .lock-validity-hint {
+        margin-top: 0.375rem;
+        font-size: 0.75rem;
+        color: var(--lock-text-muted);
       }
       .hidden {
         display: none !important;
@@ -491,11 +550,21 @@ class LockScreen {
     }
   }
 
-  // 锁定屏幕，新增回调函数参数
-  lock(callback) {
+  // 吊销解屏有效期令牌（主动锁屏时用；清掉后刷新页面需重新输 PIN）
+  revokeValidity() {
+    localStorage.removeItem(this.config.storageKey);
+  }
+
+  // 锁定屏幕；options.revokeValidity === true 时同时吊销有效期令牌。
+  // 默认不吊销：会话超时锁定不吊销（重开页面在有效期内仍免 PIN）；主动锁屏建议传 true。
+  lock(callback, options = {}) {
     this.lockScreen.classList.remove('hidden');
     this.currentPin = [];
     this.updatePinInputs();
+    this.resetValidityOption();
+    if (options && options.revokeValidity === true) {
+      this.revokeValidity();
+    }
     this.isLocked = true;
     this.clearLockTimer();
 
@@ -506,7 +575,21 @@ class LockScreen {
     }
   }
 
-  // 解锁屏幕，新增回调函数参数
+  // 本次解屏应生效的有效期：勾选且启用选项时 = longUnlockValidity，否则 unlockValidity
+  resolveValidityMs() {
+    const vopt = this.config.validityOption || {};
+    if (vopt.enabled !== false && this.validityCheckbox && this.validityCheckbox.checked) {
+      return this.config.longUnlockValidity;
+    }
+    return this.config.unlockValidity;
+  }
+
+  // 重置勾选态（每次锁屏 / 解屏后回到默认不勾选，不持久化）
+  resetValidityOption() {
+    if (this.validityCheckbox) this.validityCheckbox.checked = false;
+  }
+
+  // 解锁屏幕：写到期时间戳 + 启动会话超时自动锁屏 + 回调
   unlock(callback) {
     this.lockScreen.classList.add('hidden');
     this.errorMessage.classList.add('hidden');
@@ -514,10 +597,12 @@ class LockScreen {
     this.updatePinInputs();
     this.isLocked = false;
 
-    // 记录解锁时间
-    localStorage.setItem('lastUnlockTime', Date.now().toString());
+    // 记录解屏有效期到期时间戳（勾选 7 天则取 longUnlockValidity，否则 unlockValidity）
+    const expiresAt = Date.now() + this.resolveValidityMs();
+    localStorage.setItem(this.config.storageKey, expiresAt.toString());
+    this.resetValidityOption();
 
-    // 启动锁定定时器
+    // 启动会话超时自动锁屏定时器
     this.startLockTimer();
 
     // 执行回调函数 - 优先使用方法参数，其次使用配置中的回调
@@ -527,23 +612,36 @@ class LockScreen {
     }
   }
 
-  // 检查锁定状态
+  // 被动恢复已解屏态（有效期未过；不重写到期时间，避免刷新即续期）
+  restoreUnlocked() {
+    this.lockScreen.classList.add('hidden');
+    this.errorMessage.classList.add('hidden');
+    this.currentPin = [];
+    this.updatePinInputs();
+    this.isLocked = false;
+    this.resetValidityOption();
+    this.startLockTimer();
+    const unlockCallback = this.config.onUnlock;
+    if (typeof unlockCallback === 'function') {
+      unlockCallback();
+    }
+  }
+
+  // 检查锁定状态：localStorage 到期时间戳未过 ⇒ 恢复解屏；否则锁屏
   checkLockStatus() {
-    const lastUnlockTime = localStorage.getItem('lastUnlockTime');
-    if (lastUnlockTime && (Date.now() - parseInt(lastUnlockTime) < this.config.lockDuration)) {
-      // 未过期，保持解锁状态
-      this.unlock();
+    const expiresAt = parseInt(localStorage.getItem(this.config.storageKey) || '0', 10);
+    if (expiresAt && Date.now() < expiresAt) {
+      this.restoreUnlocked();
     } else {
-      // 已过期，锁定屏幕
       this.lock();
     }
   }
 
-  // 启动锁定定时器
+  // 启动会话超时自动锁屏定时器（超时锁定不吊销有效期令牌）
   startLockTimer() {
     this.clearLockTimer();
     this.lockTimer = setTimeout(() => {
-      this.lock();
+      this.lock(null, { revokeValidity: false });
     }, this.config.lockDuration);
   }
 

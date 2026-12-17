@@ -254,6 +254,9 @@ a:hover{text-decoration:underline;}
 .k-table th{color:var(--gold);font-weight:700;font-size:11.5px;white-space:nowrap;}
 .k-table tr:last-child td{border-bottom:none;}
 .k-table td.nowrap,.k-table th.nowrap{white-space:nowrap;}
+/* CL539：truncateCols → 单行省略（须配 table-layout:fixed，故有 trunc 列时表格挂 .k-table--trunc） */
+.k-table--trunc{table-layout:fixed;}
+.k-table td.trunc,.k-table th.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .k-star{color:var(--gold);margin-right:2px;}
 .k-badge{display:inline-block;margin-left:4px;font-size:9.5px;color:var(--gold);
   border:1px solid var(--gold-soft);border-radius:5px;padding:0 4px;}
@@ -307,11 +310,12 @@ a:hover{text-decoration:underline;}
 .kc-ed-btn{border:1px solid var(--edge,#3d3128);background:var(--card-2,#131110);color:var(--ink,#f5ece4);
   border-radius:9px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;}
 .kc-ed-btn:hover{border-color:var(--gold,#e8b86a);color:var(--gold,#e8b86a);}
-.kc-ed-cols{display:flex;gap:12px;min-height:0;flex:1;align-items:stretch;}
-.kc-ed-json{flex:1 1 50%;min-width:0;min-height:280px;resize:none;border-radius:10px;padding:10px 12px;
+.kc-ed-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0;flex:1;align-items:stretch;}
+/* CL539：编辑区与预览区各占 50%（此前 772 vs 334；用 grid 等分避免 flex 下滚动条/替换元素吃宽度） */
+.kc-ed-json{min-width:0;min-height:280px;resize:none;border-radius:10px;padding:10px 12px;
   background:var(--card-2,#131110);color:var(--ink,#f5ece4);border:1px solid var(--edge-soft,#2e2620);
   font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto;}
-.kc-ed-preview{flex:0 0 auto;width:334px;max-width:42%;display:flex;justify-content:center;align-items:flex-start;overflow:auto;}
+.kc-ed-preview{min-width:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;}
 .kc-ed-preview .k-card{width:334px;max-width:100%;}
 .kc-ed-preview .card-actions{display:none;}   /* 预览只看卡面，不给点按钮 */
 .kc-ed-preview .k-card:hover{transform:none;}
@@ -322,8 +326,8 @@ a:hover{text-decoration:underline;}
 .kc-ed-hint{font-size:11.5px;color:var(--muted,#b9a89c);line-height:1.6;}
 .kc-ed-hint code{font-size:11.5px;color:var(--gold,#e8b86a);}
 @media (max-width:760px){
-  .kc-ed-cols{flex-direction:column;}
-  .kc-ed-json{flex:0 0 auto;height:34vh;min-height:180px;}
+  .kc-ed-cols{grid-template-columns:1fr;}
+  .kc-ed-json{height:34vh;min-height:180px;}
   .kc-ed-preview{width:100%;max-width:100%;}
 }
 
@@ -366,11 +370,11 @@ a:hover{text-decoration:underline;}
 <div class="row-dots" id="rowDots" aria-hidden="true"></div>
 
 <footer class="foot">
-  <span>知识卡片 · 1.10 · 2026-12-16</span>
+  <span>知识卡片 · 1.11 · 2026-12-17</span>
   <span><a href="https://tools.cli.jaden.tech/">tools.cli</a> · <a href="?format=json">数据契约</a></span>
 </footer>
 
-<script type="application/json" id="kc-data">{"schema_version":"1.1","version":"1.10","updated":"2026-12-16","module":{"title":"知识卡片 · Knowledge Card","subtitle":"一页知识库：卡片式陈列，每张卡可对话 AI、可存图","link":{"label":"knowledge-card","href":"https://tools.cli.jaden.tech/knowledge-card.html"},"w5h2":{"what":"一页知识点卡片库：每条知识压成一张 9:16 竖卡，含标题、标签、简介、可选图片与结构化表格，卡片可单独存成图片。","why":"零散知识散在收藏夹/聊天记录里，看完就忘；压成固定版式的卡片能一眼扫完、能截图分享、能整段喂给 AI 继续加工。","who":"面向自己长期积累（买牛奶、训练计划、传统历法这类「会反复用到的小知识」），也适合分享给家人朋友。","when":"需要查一条具体知识时打开；要把某条知识交给 AI 深挖时点卡片右上角「对话 AI」。","where":"手机通勤时横向滑卡浏览；桌面端一屏看全四张卡；需要留档时存成 PNG 发到相册/群聊。","how":"每条知识在 data/knowledge.json 里是一张卡：title/tags/desc/tableRows(+可选 image、link、w5h2)。改数据 → 重建 → 上站；花束识花这类已有结构的实例由构建时投影生成，不复制数据。","howMuch":"维护成本≈一条知识 10 行 JSON；构建零依赖（标准库），构建 < 1 秒；页面离线自包含、无外链脚本。"},"phrases":["烟火向星辰","向阳而生","拾阶而上","心有山海","步履不停","风物长宜","沉心蓄力","追风赶月","循光而行","自在生长","厚积薄发","笃行不怠","素心向暖","行而不辍","云程发轫","静水流深","日拱一卒","清欢自洽","向光而行","稳步前行","守心自暖","沐光而行","安然自持","知止不殆"]},"cards":[{"id":"milk","source":"builtin","title":"选购牛奶 · 火眼金睛","tags":["食品选购","减脂推荐"],"desc":"面向减脂人群按推荐优先级排序，标星为优选；配料表第一位应为生牛乳。","tableHeader":["类型","执行标准","说明"],"nowrapCols":[0,1],"tableRows":[["鲜牛奶","GB 19645","巴氏杀菌，活性营养好，减脂首选",{"star":true}],["纯牛奶","GB 25190","仅生牛乳，选低脂 / 脱脂更佳",{"star":true}],["调制乳","GB 25191","可含糖及强化成分，看配料表",{}],["含乳饮料","GB 21732","乳含量低、糖高，不建议",{}]],"detail":["GB 19645（巴氏杀菌乳 / 鲜牛奶）：生牛乳经低温巴氏杀菌，需冷藏、保质期短，风味与活性物质保留更好，是减脂期的优先选择。","GB 25190（灭菌乳 / 纯牛奶）：原料只能是生牛乳，常温可长期保存；减脂人群可优先选择低脂或脱脂版本，控制饱和脂肪摄入。","GB 25191（调制乳）：以不低于 80% 的生牛乳为主料，可加入坚果、谷物、维生素或糖等成分，选购时务必查看配料表与营养成分表。","GB 21732（含乳饮料）：本质是饮料，牛奶含量往往仅 30% 左右，配料表中水常排第一，糖分较高，不宜当作牛奶饮用。","减脂选购要点：配料表第一位应为生牛乳；关注蛋白质含量与碳水（糖）含量；配料越短越纯粹；尽量避开含乳饮料与风味调制乳。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"hiit","source":"builtin","title":"暴力减脂 · 居家 HIIT","tags":["居家健身","HIIT"],"desc":"无需器械，16 个动作居家循环；每个动作 30–40 秒，间歇 10–20 秒，建议完成 3 轮。","tableHeader":["序号","动作","数量","肌肉群"],"nowrapCols":[0,2],"tableRows":[["1","开合跳","30 次","全身有氧"],["2","高抬腿跳","30 次","核心·股四"],["3","波比跳","15 次","全身"],["4","深蹲跳","20 次","股四·臀"],["5","俯身登山者","30 次","核心·肩"],["6","箭步蹲","每侧 15 次","股四·臀"],["7","平板支撑","40 秒","核心"],["8","胯下击掌","30 次","核心·腹斜"],["9","内侧毽子踢","每侧 20 次","内收·臀"],["10","外侧毽子踢","每侧 20 次","臀·髋外展"],["11","提膝下压","30 次","核心·股四"],["12","后踢腿跳","30 次","臀·腘绳"],["13","肘膝触碰","每侧 20 次","腹斜·核心"],["14","相扑深蹲","20 次","臀·内收"],["15","马步左右触地","30 次","股四·臀"],["16","对侧提膝","30 次","腹斜·核心"]],"detail":["HIIT（高强度间歇训练）通过短时间全力输出与短暂休息交替，提升后燃效应（EPOC），训练结束后仍持续消耗热量，适合时间紧张的居家场景。","训练结构：热身 5 分钟后进入主体循环，16 个动作依次完成；每完成一轮休息 60 秒，补水调整呼吸，再进入下一轮；结束后拉伸放松 8 分钟。","强度把控：动作过程中保持呼吸节奏，无法完成标准动作时可降低幅度，不要憋气；膝盖、腰部不适时立即停止。","饮食配合：建议遵循 16:8 轻断食，训练前后补充优质蛋白与复合碳水，避免空腹高强度训练引发低血糖。","注意事项：穿防滑运动鞋，地面铺瑜伽垫；动作质量优先于速度；生理期、术后或关节损伤人群请遵医嘱调整强度。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"shichen","source":"builtin","title":"十二时辰 · 人定二更","tags":["传统文化","时辰历法"],"desc":"十二时辰对应十二地支与现代二十四小时，附传统别称，便于作息与养生对照。","tableHeader":["时辰","地支","时间段","别称"],"nowrapCols":[0,1,2],"tableRows":[["子时","子","23:00–01:00","夜半（三更）"],["丑时","丑","01:00–03:00","鸡鸣（四更）"],["寅时","寅","03:00–05:00","平旦（五更）"],["卯时","卯","05:00–07:00","日出"],["辰时","辰","07:00–09:00","食时"],["巳时","巳","09:00–11:00","隅中"],["午时","午","11:00–13:00","日中"],["未时","未","13:00–15:00","日昳"],["申时","申","15:00–17:00","晡时"],["酉时","酉","17:00–19:00","日入"],["戌时","戌","19:00–21:00","黄昏（一更）"],["亥时","亥","21:00–23:00","人定（二更）"]],"detail":["古代把一昼夜划分为十二段，每段为一个时辰，合今 2 小时；十二时辰与十二地支一一对应，以子时为夜半起点。","更鼓制度：夜五更，一更对应戌时（19:00–21:00），二更亥时（21:00–23:00），三更子时（23:00–01:00），四更丑时（01:00–03:00），五更寅时（03:00–05:00）。","养生对照：子时宜熟睡养阴，午时宜小憩养心，辰时胃经当令宜进食早餐，酉后宜减少进食、安静休养。","别称含义：日出、日中、日入描述太阳位置；食时为用餐时段；隅中、日昳、晡时为时段天色；夜半、鸡鸣、平旦、黄昏、人定为晨昏与作息意象。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"six-maxims","title":"六科铁律 · 决策备忘","tags":["法谚","决策原则"],"desc":"六个学科各一条铁律，原文照录。","tableHeader":["学科","原则"],"nowrapCols":[0],"tableRows":[["财富","沉没成本，不参与重大决策！"],["经济法","承兑附有条件，视为拒绝承兑！"],["审计","保持怀疑，独立性高于一切！"],["法学","一切皆有可能，但要怀疑一切！"],["民法","利益之所在，风险之所在！"],["论法的精神","权力只对权力来源负责！"]],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"source":"builtin","detail":[]},{"id":"ming-emperors","title":"明十六帝 · 趣识","desc":"明朝十六帝趣味标签与简要史实对照","tags":["明史","明代帝王"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"tableHeader":["序号","帝王","内容"],"nowrapCols":[0,1],"tableRows":[["1","朱元璋","高皇帝 · 洪武 · 1368 · 30年5月 · 开局一个碗，铁腕治国"],["2","朱允炆","惠宗 · 建文 · 1398 · 4年 · 削藩急了点，就被说成把皇位作没"],["3","朱棣","文皇帝 · 永乐 · 1402 · 22年 · 明明干了大事，却总被贴抢皇位标签"],["4","朱高炽","昭皇帝 · 洪熙 · 1424 · 10月 · 不就是胖点爱吃，也能被编成梗"],["5","朱瞻基","章皇帝 · 宣德 · 1425 · 9年7月 · 爱斗蟋蟀，治国成绩直接靠边站"],["6","朱祁镇","睿皇帝 · 正统/天顺 · 1435 · 21年8月 · 一个土木堡，能被反复骂到现在"],["7","朱祁钰","戾皇帝 · 景泰 · 1449 · 7年5月 · 临危守住京城，最后还被拿出来玩"],["8","朱见深","纯皇帝 · 成化 · 1464 · 23年6月 · 宠万贵妃，就被说得像不务正业"],["9","朱祐樘","敬皇帝 · 弘治 · 1487 · 17年9月 · 一夫一妻！也有人说这是被吹过头"],["10","朱厚照","毅皇帝 · 正德 · 1505 · 15年10月 · 豹房和自封大将军，怎么夸张怎么来"],["11","朱厚熜","肃皇帝 · 嘉靖 · 1521 · 45年8月 · 炼丹梗满天飞，权谋手段反而没人讲"],["12","朱载坖","庄皇帝 · 隆庆 · 1566 · 5年5月 · 隆庆开关这么大的事，热度还不如梗"],["13","朱翊钧","显皇帝 · 万历 · 1572 · 48年1月 · 不上朝就等于摸鱼！真当他不管事"],["14","朱常洛","贞皇帝 · 泰昌 · 1620 · 29天 · 在位时间短，也被做成了名梗"],["15","朱由校","悊皇帝 · 天启 · 1620 · 7年 · 木工梗最火，治国责任全被盖住"],["16","朱由检","烈皇帝 · 崇祯 · 1627 · 16年7月 · 拼命勤政也被嘲，亡国全算他头上"]],"brand":"血脉国运 · 生生不息","link":{"label":"📚 以剧读史 · 以史明智","href":"https://html-gen.cli.jaden.tech/demos/drama.html?group=%E5%A4%A7%E6%98%8E%E7%8E%8B%E6%9C%9D1566%EF%BC%882007%EF%BC%89&item=%E6%97%B6%E9%97%B4%E8%BD%B4"},"colWidths":["20px","40px","auto"],"source":"builtin","detail":[]},{"id":"bouquet","source":"projects/single-pages/bouquet-data.json","title":"花束识花 · 香槟花束","tags":["专一温柔","大花头","耐养","热情活力"],"desc":"香槟玫瑰与橙色多头玫瑰为主花，白色洋桔梗与绿色康乃馨配花，圆叶尤加利与配草收边","image":{"src":"bouquet-600.jpg","alt":"香槟玫瑰与橙色多头玫瑰为主花，白色洋桔梗与绿色康乃馨配花，圆叶尤加利与配草收边"},"tableHeader":["品类","花语","数量"],"nowrapCols":[0,2],"tableRows":[["香槟玫瑰","只钟情你一人、温柔长久的爱、优雅含蓄、珍惜眼前人。","12 朵"],["橙色多头玫瑰","热情活力、青春气息、信赖与羁绊、甜蜜思念。","12 朵"],["白色洋桔梗","永恒的爱、真诚不变、纯洁与始终如一。","5 朵"],["绿色康乃馨","健康、活力、青春常驻、生机与希望；常寓早日康复、长辈康健。","3 朵"],["向日葵","阳光活力、忠诚爱慕、勇敢追梦、沉默的爱。","1 朵"],["圆叶尤加利","恩赐、回忆、清新自然、协调高级感。","约 7 枝"],["配草","朦胧、轻盈、点缀浪漫。","若干束"]],"detail":["count_num 为目测支数；仅 counts_in_bloom=true 的花材计入占比分母（本束 33 朵）","用户拍摄（2026-11-27，原图 3000×4000，页面用 1400px 压缩版）"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"link":{"label":"Bouquet Flower Identification","href":"https://tools.cli.jaden.tech/bouquet.html"}}]}</script>
+<script type="application/json" id="kc-data">{"schema_version":"1.2","version":"1.11","updated":"2026-12-17","module":{"title":"知识卡片 · Knowledge Card","subtitle":"一页知识库：卡片式陈列，每张卡可对话 AI、可存图","link":{"label":"knowledge-card","href":"https://tools.cli.jaden.tech/knowledge-card.html"},"w5h2":{"what":"一页知识点卡片库：每条知识压成一张 9:16 竖卡，含标题、标签、简介、可选图片与结构化表格，卡片可单独存成图片。","why":"零散知识散在收藏夹/聊天记录里，看完就忘；压成固定版式的卡片能一眼扫完、能截图分享、能整段喂给 AI 继续加工。","who":"面向自己长期积累（买牛奶、训练计划、传统历法这类「会反复用到的小知识」），也适合分享给家人朋友。","when":"需要查一条具体知识时打开；要把某条知识交给 AI 深挖时点卡片右上角「对话 AI」。","where":"手机通勤时横向滑卡浏览；桌面端一屏看全四张卡；需要留档时存成 PNG 发到相册/群聊。","how":"每条知识在 data/knowledge.json 里是一张卡：title/tags/desc/tableRows(+可选 image、link、w5h2)。改数据 → 重建 → 上站；花束识花这类已有结构的实例由构建时投影生成，不复制数据。","howMuch":"维护成本≈一条知识 10 行 JSON；构建零依赖（标准库），构建 < 1 秒；页面离线自包含、无外链脚本。"},"phrases":["烟火向星辰","向阳而生","拾阶而上","心有山海","步履不停","风物长宜","沉心蓄力","追风赶月","循光而行","自在生长","厚积薄发","笃行不怠","素心向暖","行而不辍","云程发轫","静水流深","日拱一卒","清欢自洽","向光而行","稳步前行","守心自暖","沐光而行","安然自持","知止不殆"]},"cards":[{"id":"milk","source":"builtin","title":"选购牛奶 · 火眼金睛","tags":["食品选购","减脂推荐"],"desc":"面向减脂人群按推荐优先级排序，标星为优选；配料表第一位应为生牛乳。","tableHeader":["类型","执行标准","说明"],"nowrapCols":[0,1],"tableRows":[["鲜牛奶","GB 19645","巴氏杀菌，活性营养好，减脂首选",{"star":true}],["纯牛奶","GB 25190","仅生牛乳，选低脂 / 脱脂更佳",{"star":true}],["调制乳","GB 25191","可含糖及强化成分，看配料表",{}],["含乳饮料","GB 21732","乳含量低、糖高，不建议",{}]],"detail":["GB 19645（巴氏杀菌乳 / 鲜牛奶）：生牛乳经低温巴氏杀菌，需冷藏、保质期短，风味与活性物质保留更好，是减脂期的优先选择。","GB 25190（灭菌乳 / 纯牛奶）：原料只能是生牛乳，常温可长期保存；减脂人群可优先选择低脂或脱脂版本，控制饱和脂肪摄入。","GB 25191（调制乳）：以不低于 80% 的生牛乳为主料，可加入坚果、谷物、维生素或糖等成分，选购时务必查看配料表与营养成分表。","GB 21732（含乳饮料）：本质是饮料，牛奶含量往往仅 30% 左右，配料表中水常排第一，糖分较高，不宜当作牛奶饮用。","减脂选购要点：配料表第一位应为生牛乳；关注蛋白质含量与碳水（糖）含量；配料越短越纯粹；尽量避开含乳饮料与风味调制乳。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"hiit","source":"builtin","title":"暴力减脂 · 居家 HIIT","tags":["居家健身","HIIT"],"desc":"无需器械，16 个动作居家循环；每个动作 30–40 秒，间歇 10–20 秒，建议完成 3 轮。","tableHeader":["序号","动作","数量","肌肉群"],"nowrapCols":[0,2],"tableRows":[["1","开合跳","30 次","全身有氧"],["2","高抬腿跳","30 次","核心·股四"],["3","波比跳","15 次","全身"],["4","深蹲跳","20 次","股四·臀"],["5","俯身登山者","30 次","核心·肩"],["6","箭步蹲","每侧 15 次","股四·臀"],["7","平板支撑","40 秒","核心"],["8","胯下击掌","30 次","核心·腹斜"],["9","内侧毽子踢","每侧 20 次","内收·臀"],["10","外侧毽子踢","每侧 20 次","臀·髋外展"],["11","提膝下压","30 次","核心·股四"],["12","后踢腿跳","30 次","臀·腘绳"],["13","肘膝触碰","每侧 20 次","腹斜·核心"],["14","相扑深蹲","20 次","臀·内收"],["15","马步左右触地","30 次","股四·臀"],["16","对侧提膝","30 次","腹斜·核心"]],"detail":["HIIT（高强度间歇训练）通过短时间全力输出与短暂休息交替，提升后燃效应（EPOC），训练结束后仍持续消耗热量，适合时间紧张的居家场景。","训练结构：热身 5 分钟后进入主体循环，16 个动作依次完成；每完成一轮休息 60 秒，补水调整呼吸，再进入下一轮；结束后拉伸放松 8 分钟。","强度把控：动作过程中保持呼吸节奏，无法完成标准动作时可降低幅度，不要憋气；膝盖、腰部不适时立即停止。","饮食配合：建议遵循 16:8 轻断食，训练前后补充优质蛋白与复合碳水，避免空腹高强度训练引发低血糖。","注意事项：穿防滑运动鞋，地面铺瑜伽垫；动作质量优先于速度；生理期、术后或关节损伤人群请遵医嘱调整强度。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"shichen","source":"builtin","title":"十二时辰 · 人定二更","tags":["传统文化","时辰历法"],"desc":"十二时辰对应十二地支与现代二十四小时，附传统别称，便于作息与养生对照。","tableHeader":["时辰","地支","时间段","别称"],"nowrapCols":[0,1,2],"tableRows":[["子时","子","23:00–01:00","夜半（三更）"],["丑时","丑","01:00–03:00","鸡鸣（四更）"],["寅时","寅","03:00–05:00","平旦（五更）"],["卯时","卯","05:00–07:00","日出"],["辰时","辰","07:00–09:00","食时"],["巳时","巳","09:00–11:00","隅中"],["午时","午","11:00–13:00","日中"],["未时","未","13:00–15:00","日昳"],["申时","申","15:00–17:00","晡时"],["酉时","酉","17:00–19:00","日入"],["戌时","戌","19:00–21:00","黄昏（一更）"],["亥时","亥","21:00–23:00","人定（二更）"]],"detail":["古代把一昼夜划分为十二段，每段为一个时辰，合今 2 小时；十二时辰与十二地支一一对应，以子时为夜半起点。","更鼓制度：夜五更，一更对应戌时（19:00–21:00），二更亥时（21:00–23:00），三更子时（23:00–01:00），四更丑时（01:00–03:00），五更寅时（03:00–05:00）。","养生对照：子时宜熟睡养阴，午时宜小憩养心，辰时胃经当令宜进食早餐，酉后宜减少进食、安静休养。","别称含义：日出、日中、日入描述太阳位置；食时为用餐时段；隅中、日昳、晡时为时段天色；夜半、鸡鸣、平旦、黄昏、人定为晨昏与作息意象。"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""}},{"id":"six-maxims","title":"六科铁律 · 决策备忘","tags":["法谚","决策原则"],"desc":"六个学科各一条铁律，原文照录。","tableHeader":["学科","原则"],"nowrapCols":[0],"tableRows":[["财富","沉没成本，不参与重大决策！"],["经济法","承兑附有条件，视为拒绝承兑！"],["审计","保持怀疑，独立性高于一切！"],["法学","一切皆有可能，但要怀疑一切！"],["民法","利益之所在，风险之所在！"],["论法的精神","权力只对权力来源负责！"]],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"source":"builtin","detail":[]},{"id":"ming-emperors","title":"明十六帝 · 趣识","desc":"明朝十六帝趣味标签与简要史实对照","tags":["明史","明代帝王"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"tableHeader":["序号","帝王","内容"],"nowrapCols":[0,1],"truncateCols":[2],"tableRows":[["1","朱元璋","高皇帝 · 洪武 · 1368 · 30年5月 · 开局一个碗，铁腕治国"],["2","朱允炆","惠宗 · 建文 · 1398 · 4年 · 削藩急了点，就被说成把皇位作没"],["3","朱棣","文皇帝 · 永乐 · 1402 · 22年 · 明明干了大事，却总被贴抢皇位标签"],["4","朱高炽","昭皇帝 · 洪熙 · 1424 · 10月 · 不就是胖点爱吃，也能被编成梗"],["5","朱瞻基","章皇帝 · 宣德 · 1425 · 9年7月 · 爱斗蟋蟀，治国成绩直接靠边站"],["6","朱祁镇","睿皇帝 · 正统/天顺 · 1435 · 21年8月 · 一个土木堡，能被反复骂到现在"],["7","朱祁钰","戾皇帝 · 景泰 · 1449 · 7年5月 · 临危守住京城，最后还被拿出来玩"],["8","朱见深","纯皇帝 · 成化 · 1464 · 23年6月 · 宠万贵妃，就被说得像不务正业"],["9","朱祐樘","敬皇帝 · 弘治 · 1487 · 17年9月 · 一夫一妻！也有人说这是被吹过头"],["10","朱厚照","毅皇帝 · 正德 · 1505 · 15年10月 · 豹房和自封大将军，怎么夸张怎么来"],["11","朱厚熜","肃皇帝 · 嘉靖 · 1521 · 45年8月 · 炼丹梗满天飞，权谋手段反而没人讲"],["12","朱载坖","庄皇帝 · 隆庆 · 1566 · 5年5月 · 隆庆开关这么大的事，热度还不如梗"],["13","朱翊钧","显皇帝 · 万历 · 1572 · 48年1月 · 不上朝就等于摸鱼！真当他不管事"],["14","朱常洛","贞皇帝 · 泰昌 · 1620 · 29天 · 在位时间短，也被做成了名梗"],["15","朱由校","悊皇帝 · 天启 · 1620 · 7年 · 木工梗最火，治国责任全被盖住"],["16","朱由检","烈皇帝 · 崇祯 · 1627 · 16年7月 · 拼命勤政也被嘲，亡国全算他头上"]],"brand":"血脉国运 · 生生不息","link":{"label":"📚 以剧读史 · 以史明智","href":"https://html-gen.cli.jaden.tech/demos/drama.html?group=%E5%A4%A7%E6%98%8E%E7%8E%8B%E6%9C%9D1566%EF%BC%882007%EF%BC%89&item=%E6%97%B6%E9%97%B4%E8%BD%B4"},"colWidths":["28px","56px","auto"],"source":"builtin","detail":[]},{"id":"bouquet","source":"projects/single-pages/bouquet-data.json","title":"花束识花 · 香槟花束","tags":["专一温柔","大花头","耐养","热情活力"],"desc":"香槟玫瑰与橙色多头玫瑰为主花，白色洋桔梗与绿色康乃馨配花，圆叶尤加利与配草收边","image":{"src":"bouquet-600.jpg","alt":"香槟玫瑰与橙色多头玫瑰为主花，白色洋桔梗与绿色康乃馨配花，圆叶尤加利与配草收边"},"tableHeader":["品类","花语","数量"],"nowrapCols":[0,2],"tableRows":[["香槟玫瑰","只钟情你一人、温柔长久的爱、优雅含蓄、珍惜眼前人。","12 朵"],["橙色多头玫瑰","热情活力、青春气息、信赖与羁绊、甜蜜思念。","12 朵"],["白色洋桔梗","永恒的爱、真诚不变、纯洁与始终如一。","5 朵"],["绿色康乃馨","健康、活力、青春常驻、生机与希望；常寓早日康复、长辈康健。","3 朵"],["向日葵","阳光活力、忠诚爱慕、勇敢追梦、沉默的爱。","1 朵"],["圆叶尤加利","恩赐、回忆、清新自然、协调高级感。","约 7 枝"],["配草","朦胧、轻盈、点缀浪漫。","若干束"]],"detail":["count_num 为目测支数；仅 counts_in_bloom=true 的花材计入占比分母（本束 33 朵）","用户拍摄（2026-11-27，原图 3000×4000，页面用 1400px 压缩版）"],"w5h2":{"what":"","why":"","who":"","when":"","where":"","how":"","howMuch":""},"link":{"label":"Bouquet Flower Identification","href":"https://tools.cli.jaden.tech/bouquet.html"}}]}</script>
 <script>
 /* 数据单源：页内 JSON 为准；window.KNOWLEDGE 只是页面逻辑的读取口 */
 window.KNOWLEDGE = JSON.parse(document.getElementById('kc-data').textContent);
@@ -571,7 +575,11 @@ window.SB = window.SB || {};
  * 用法：
  *   SB.aiDialog.open({ title: '对话 AI', text: promptText });      // 打开即全选 + 拷贝 + 标题处提示
  *   SB.aiDialog.open({ title: '对话 AI', text: t, copy: false });  // 只要展示
+ *   SB.aiDialog.open({ ..., closeOnMask: false, closeOnEsc: false }); // 仅右上角 × 可关闭（CL539）
  *   SB.aiDialog.format5w2h(w)                                      // 5W2H 七行（空串留冒号）
+ *
+ * 关闭口径：默认 右上角 × / 点击遮罩 / Esc 三条路（兼容既有页面）；
+ * 传 closeOnMask:false / closeOnEsc:false 可逐页关闭遮罩点击与 Esc（知识卡片页用）。
  *
  * 剪贴板：优先 navigator.clipboard（需 https / localhost），否则 textarea + execCommand 兜底；
  * 两者都失败时标题提示改为「请手动复制（Ctrl/⌘+C）」，不静默。
@@ -584,6 +592,7 @@ window.SB = window.SB || {};
   var BADGE_OK = '已拷贝至系统剪切板';
   var BADGE_FAIL = '请手动复制（Ctrl/⌘+C）';
   var injected = false;
+  var OPEN_OPTS = {};   /* CL539：当前打开态的关闭口径（closeOnMask / closeOnEsc，默认允许） */
 
   var CSS = [
     '.sbai-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);',
@@ -656,13 +665,15 @@ window.SB = window.SB || {};
       '</div>'
     ].join('');
     document.body.appendChild(mask);
-    mask.addEventListener('click', function (ev) { if (ev.target === mask) close(); });
+    mask.addEventListener('click', function (ev) {
+      if (ev.target === mask && OPEN_OPTS.closeOnMask !== false) close();
+    });
     mask.querySelector('.sbai-x').addEventListener('click', close);
     mask.querySelector('#sbaiCopy').addEventListener('click', function () {
       copy(mask.querySelector('#sbaiText').value).then(function (ok) { badge(ok); });
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && mask.classList.contains('open')) close();
+      if (ev.key === 'Escape' && mask.classList.contains('open') && OPEN_OPTS.closeOnEsc !== false) close();
     });
     return mask;
   }
@@ -762,6 +773,7 @@ window.SB = window.SB || {};
 
   function open(o) {
     o = o || {};
+    OPEN_OPTS = { closeOnMask: o.closeOnMask, closeOnEsc: o.closeOnEsc };
     var mask = ensure();
     var ta = mask.querySelector('#sbaiText');
     var title = mask.querySelector('#sbaiTitle');
@@ -1009,22 +1021,34 @@ window.SB = window.SB || {};
 
   function tableHtml(card) {
     var nowrap = card.nowrapCols || [];
+    var trunc = card.truncateCols || [];
+    /* CL539：truncateCols = 单行省略（配 .k-table--trunc 的 fixed 布局才生效） */
+    function colCls(i) {
+      var c = '';
+      if (nowrap.indexOf(i) >= 0) c += 'nowrap';
+      if (trunc.indexOf(i) >= 0) c += (c ? ' ' : '') + 'trunc';
+      return c;
+    }
+    function tdCls(i) {
+      var c = colCls(i);
+      return c ? ' class="' + c + '"' : '';
+    }
     var head = '<thead><tr>' + card.tableHeader.map(function (h, i) {
-      return '<th class="' + (nowrap.indexOf(i) >= 0 ? 'nowrap' : '') + '">' + esc(h) + '</th>';
+      return '<th class="' + colCls(i) + '">' + esc(h) + '</th>';
     }).join('') + '</tr></thead>';
     var body = '<tbody>' + card.tableRows.map(function (row) {
       var rows = row.slice();
       var flag = (rows.length && typeof rows[rows.length - 1] === 'object') ? rows.pop() : {};
       return '<tr>' + rows.map(function (cell, i) {
-        var cls = nowrap.indexOf(i) >= 0 ? ' class="nowrap"' : '';
         if (flag && flag.star && i === 0) {
-          return '<td' + cls + '><span class="k-star">★</span>' + esc(cell) +
+          return '<td' + tdCls(i) + '><span class="k-star">★</span>' + esc(cell) +
             '<span class="k-badge">优选</span></td>';
         }
-        return '<td' + cls + '>' + esc(cell) + '</td>';
+        return '<td' + tdCls(i) + '>' + esc(cell) + '</td>';
       }).join('') + '</tr>';
     }).join('') + '</tbody>';
-    return '<table class="k-table">' + colgroupHtml(card) + head + body + '</table>';
+    var tcls = 'k-table' + (trunc.length ? ' k-table--trunc' : '');
+    return '<table class="' + tcls + '">' + colgroupHtml(card) + head + body + '</table>';
   }
 
   function cardHtml(card) {
@@ -1044,7 +1068,8 @@ window.SB = window.SB || {};
       '  <div class="k-tags">' + (card.tags || []).map(function (t) {
         return '<span class="k-tag">' + esc(t) + '</span>';
       }).join('') + '</div>',
-      '  <p class="k-desc">' + esc(card.desc) + '</p>',
+      /* CL539：desc 可缺省/空串 —— 为空时整段不渲染（不占 .k-inner 的 gap 高度） */
+      card.desc ? '  <p class="k-desc">' + esc(card.desc) + '</p>' : '',
       fig,
       '  <div class="k-body">' + tableHtml(card) + '</div>',
       '  <div class="k-foot">',
@@ -1105,7 +1130,7 @@ window.SB = window.SB || {};
       SB.aiDialog.format5w2h(MODULE.w5h2).join('\n'),
       '',
       '卡片 schema（data/knowledge.json → cards[]）:',
-      '{id, source, title, tags[], desc, image?{src,alt}, tableHeader[], nowrapCols[]?, colWidths[]?,',
+      '{id, source, title, tags[], desc?, image?{src,alt}, tableHeader[], nowrapCols[]?, truncateCols[]?, colWidths[]?,',
       ' tableRows[][], detail[]?, link?{label,href}, brand?, w5h2{what,why,who,when,where,how,howMuch}}',
       '',
       '硬约束：',
@@ -1113,7 +1138,8 @@ window.SB = window.SB || {};
       '2. w5h2 七个键必须存在；当前全部为空串占位，页面按 What→Why→Who→When→Where→How→How much 顺序渲染，',
       '   空值只留冒号（不写 N/A），便于直接续写。',
       '3. link 缺省取模块级默认链接；实例可覆写（花束卡指向 bouquet.html）；brand 覆写左下角「知识卡片 · 」后的文字；',
-      '   colWidths 与表头同长（px / % / fr / auto）控制列宽。',
+      '   colWidths 与表头同长（px / % / fr / auto）控制列宽；truncateCols 指定单行省略列（配 fixed 布局与 colWidths 最佳）；',
+      '   desc 可缺省或空串（空则卡面不渲染该行，不占高度）。',
       '4. 页面禁外链脚本；出图用本地零依赖 shot.js（foreignObject），不用 html2canvas。',
       '',
       '现有卡片 ' + CARDS.length + ' 张：' +
@@ -1174,11 +1200,11 @@ window.SB = window.SB || {};
       '2. 短句成组用「标签 | 内容」两列；表头至少 2 列（导入器硬要求），正文列只留原句。',
       '3. tableRows 每行列数 = tableHeader 长度；行末 {"star":true} 表示优选（不计入列数）。',
       '4. id：小写字母/数字/连字符，2–20 位，全库唯一。',
-      '5. title / desc / tags 由你按输入设计：title「主名 · 副名」≤14 字；desc ≤60 字；tags ≤4 个 × ≤6 字；',
+      '5. title / desc / tags 由你按输入设计：title「主名 · 副名」≤14 字；desc ≤60 字（可空串或省略，空则卡面不渲染该行）；tags ≤4 个 × ≤6 字；',
       '   设计字段只写元信息，不得拿正文改写充数。',
       '6. w5h2 七键都要在；原文没说的写空串 ""（短句语录通常七键全空）。',
       '7. 表格只放输入原句；detail 只放输入里已有的补充句，没有就省略。',
-      '8. 不放宽的列（序号 / 数量 / 标准号）把列索引写进 nowrapCols。',
+      '8. 不放宽的列（序号 / 数量 / 标准号）把列索引写进 nowrapCols；要单行省略（超出显示 …）的列把索引写进 truncateCols（建议同列写 colWidths）。',
       '9. 只有本目录真有图才写 image{src,alt}：image.src 只能是同目录图片文件名，不写路径、不写外链。',
       '',
       '已有 id（勿撞）：' + ids,
@@ -1238,11 +1264,13 @@ window.SB = window.SB || {};
   function editorValidate(card) {
     var errs = [], warns = [];
     if (!card || typeof card !== 'object' || Array.isArray(card)) return { errors: ['卡片必须是 JSON 对象'], warns: warns };
-    ['id', 'title', 'tags', 'desc', 'tableHeader', 'tableRows', 'w5h2'].forEach(function (k) {
+    // CL539：desc 可缺省 / 空串（空则卡面不渲染该行）；其余必填
+    ['id', 'title', 'tags', 'tableHeader', 'tableRows', 'w5h2'].forEach(function (k) {
       if (!(k in card) || card[k] == null ||
         ((typeof card[k] === 'string' || Array.isArray(card[k])) && card[k].length === 0)) errs.push('缺字段 ' + k);
     });
     if (errs.length) return { errors: errs, warns: warns };
+    if ('desc' in card && card.desc != null && typeof card.desc !== 'string') errs.push('desc 必须是字符串');
     if (!/^[a-z0-9][a-z0-9-]{1,19}$/.test(String(card.id))) errs.push('id 不合法：小写字母/数字/连字符，2–20 字符');
     if (!Array.isArray(card.tableHeader) || card.tableHeader.length < 2) {
       errs.push('tableHeader 至少 2 列');
@@ -1273,12 +1301,19 @@ window.SB = window.SB || {};
       });
     }
     if (String(card.title).length > 14) warns.push('标题 ' + String(card.title).length + ' 字（建议 ≤14，单行会省略）');
-    if (String(card.desc).length > 60) warns.push('简介 ' + String(card.desc).length + ' 字（建议 ≤60，卡面 3 行）');
+    if (card.desc && String(card.desc).length > 60) warns.push('简介 ' + String(card.desc).length + ' 字（建议 ≤60，卡面 3 行）');
     if (Array.isArray(card.tags) && card.tags.length > 4) warns.push('标签 ' + card.tags.length + ' 个（建议 ≤4）');
     if (Array.isArray(card.nowrapCols) && Array.isArray(card.tableHeader)) {
       card.nowrapCols.forEach(function (i) {
         if (typeof i !== 'number' || i < 0 || i >= card.tableHeader.length) errs.push('nowrapCols 越界：' + i);
       });
+    }
+    if (Array.isArray(card.truncateCols) && Array.isArray(card.tableHeader)) {
+      card.truncateCols.forEach(function (i) {
+        if (typeof i !== 'number' || i < 0 || i >= card.tableHeader.length) errs.push('truncateCols 越界：' + i);
+      });
+    } else if ('truncateCols' in card && card.truncateCols != null && !Array.isArray(card.truncateCols)) {
+      errs.push('truncateCols 必须是列索引数组');
     }
     if (Array.isArray(card.colWidths) && Array.isArray(card.tableHeader) && card.colWidths.length !== card.tableHeader.length) {
       errs.push('colWidths 长度 ' + card.colWidths.length + ' ≠ 表头 ' + card.tableHeader.length + ' 列');
@@ -1394,15 +1429,16 @@ window.SB = window.SB || {};
   }
 
   function bindActions() {
+    /* CL539：弹窗只留右上角 × 关闭（关掉遮罩点击 + Esc，防误触丢编辑上下文） */
     $('btnAiModule').addEventListener('click', function () {
-      SB.aiDialog.open({ title: '对话 AI · 知识卡片',
+      SB.aiDialog.open({ title: '对话 AI · 知识卡片', closeOnMask: false, closeOnEsc: false,
         tabs: moduleTabs().concat([editorTab('new', null)]) });
     });
     $('cardList').addEventListener('click', function (ev) {
       var ai = ev.target.closest('[data-ai]');
       if (ai) {
         var c = cardById(ai.getAttribute('data-ai'));
-        if (c) SB.aiDialog.open({ title: '对话 AI · ' + c.title,
+        if (c) SB.aiDialog.open({ title: '对话 AI · ' + c.title, closeOnMask: false, closeOnEsc: false,
           tabs: [{ label: '对话 AI', text: cardPrompt(c) }, editorTab('card', c)] });
         return;
       }
@@ -1479,6 +1515,6 @@ window.SB = window.SB || {};
   } catch (e) { /* 格式视图失败不影响正常页面 */ }
 })();
 </script>
-<!-- build: knowledge-card @ script-miner 61495daa 2026-12-17 09:20 -->
+<!-- build: knowledge-card @ script-miner 94a0833d 2026-12-17 22:12 -->
 </body>
 </html>

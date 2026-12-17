@@ -4,7 +4,7 @@
   "title": "知识卡片（单卡）",
   "description": "知识卡片库的一张卡。真源 projects/knowledge-card/data/knowledge.json → cards[]；本文件是给模型/第三方校验用的机器面（与 build-knowledge-card.py 的 validate() 同口径）。列数一致性无法用 JSON Schema 表达，由导入器校验：tableRows 每行（去掉末位 {star} 标记后）列数必须等于 tableHeader 长度。",
   "type": "object",
-  "required": ["id", "title", "tags", "desc", "tableHeader", "tableRows", "w5h2"],
+  "required": ["id", "title", "tags", "tableHeader", "tableRows", "w5h2"],
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -31,7 +31,7 @@
     "desc": {
       "type": "string",
       "maxLength": 160,
-      "description": "建议 ≤60 字：卡面最多 3 行"
+      "description": "建议 ≤60 字：卡面最多 3 行；可缺省或空串（空则卡面不渲染该行，不占高度）"
     },
     "tableHeader": {
       "type": "array",
@@ -44,6 +44,11 @@
       "type": "array",
       "items": {"type": "integer", "minimum": 0},
       "description": "不允许折行的列索引（序号 / 数量 / 标准号这类短值列）"
+    },
+    "truncateCols": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 0},
+      "description": "单行省略（超出显示 …）的列索引；有该字段时表格切 table-layout:fixed，建议同列写 colWidths 指定宽度"
     },
     "colWidths": {
       "type": "array",
