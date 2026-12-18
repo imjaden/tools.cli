@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>锁屏小组件</title>
+  <title>锁屏组件 · v1.6 · 20261218</title>
     <meta name="description" content="iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。">
     <meta property="og:title" content="锁屏小组件示例">
     <meta property="og:description" content="iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。">
   <script src="/assets/js/tailwindcss@3.4.17.js"></script>
   <link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet">
   <!-- 引入锁屏插件 -->
-  <script src="/lock-screen-plugin@1.5.js"></script>
+  <script src="/lock-screen-plugin@1.6.js"></script>
   <!-- 引入每日诗词数据（供锁屏今日信息展示，file:// 可用） -->
   <script src="/today-poetry.json.js"></script>
   <style>
@@ -111,7 +111,7 @@
 &lt;link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet"&gt;
 
 &lt;!-- 引入锁屏插件 --&gt;
-&lt;script src="/lock-screen-plugin@1.5.js"&gt;&lt;/script&gt;
+&lt;script src="/lock-screen-plugin@1.6.js"&gt;&lt;/script&gt;
 &lt;!-- 今日诗词数据（供悬浮面板展示，file:// 可用；不引入则 todayInfo 为空、面板不渲染） --&gt;
 &lt;script src="/today-poetry.json.js"&gt;&lt;/script&gt;
 </code></pre>
@@ -148,9 +148,9 @@ if (window.lockScreenInstance) {
 window.lockScreenInstance = new LockScreen({
   lockDuration: 15 * 60 * 1000, // 15分钟会话超时自动锁定
   unlockValidity: 24 * 60 * 60 * 1000, // 解屏有效期（默认 24 小时，重开页面免 PIN）
-  longUnlockValidity: 7 * 24 * 60 * 60 * 1000, // 勾选「确认解屏有效期为 7 天」后的有效期
+  longUnlockValidity: 7 * 24 * 60 * 60 * 1000, // 勾选「确认有效期为 7 天」后的有效期
   pinLength: 6, // PIN码长度
-  title: '请输入密码解锁', // 自定义标题
+  // title: 默认随浏览器语言（中文「请输入密码」/ 英文「Enter Passcode」），传 title 可覆写
   // 今日信息（农历/节气 + 推荐诗词），传 null 则诗词面板不渲染
   todayInfo: {
     dateLine: '丙午年（马）七月十七 · 白露',
@@ -158,8 +158,8 @@ window.lockScreenInstance = new LockScreen({
     poemAuthor: '杜甫',
     poemParagraphs: ['戍鼓断人行，秋边一雁声。', '露从今夜白，月是故乡明。']
   },
-  // 右上角悬浮诗词面板：enabled 开关、defaultOpen 是否默认展开
-  poetryPanel: { enabled: true, defaultOpen: true }
+  // 右上角悬浮诗词面板：enabled 开关、defaultOpen 是否默认展开（默认折叠）
+  poetryPanel: { enabled: true, defaultOpen: false }
 });</code></pre>
           </div>
         </div>
@@ -197,7 +197,7 @@ if (window.lockScreenInstance) {
 window.lockScreenInstance = new LockScreen({
   lockDuration: 15 * 60 * 1000,
   pinLength: 6,
-  title: '请输入密码解锁',
+  title: '请输入密码', // 覆写标题（默认按浏览器语言：请输入密码 / Enter Passcode）
   onLock: function() {
     console.log('屏幕已锁定（默认回调）');
   },
@@ -233,9 +233,10 @@ document.getElementById('lock-btn').addEventListener('click', function() {
             <li>支持屏幕键盘输入</li>
             <li>自动生成基于当前时间的PIN码（mmddHH格式）</li>
             <li>解锁状态本地存储，页面刷新后保持（有效期固定，刷新不续期）</li>
-            <li>解屏有效期：默认 24 小时，重开页面免 PIN；锁屏底部勾选「确认解屏有效期为 7 天」后本次解屏生效 7 天（默认不勾选、不持久化）</li>
+            <li>解屏有效期：默认 24 小时，重开页面免 PIN；锁屏底部勾选「确认有效期为 7 天」（公用/共享设备请勿勾选）后本次解屏生效 7 天（默认不勾选、不持久化）</li>
             <li>主动锁屏吊销：<code class="bg-gray-200 px-1 py-0.5 rounded">lock(cb, { revokeValidity: true })</code> 或 <code class="bg-gray-200 px-1 py-0.5 rounded">revokeValidity()</code> 清掉有效期令牌，刷新需重输 PIN；30 分钟会话超时锁定不吊销</li>
-            <li>右上角悬浮「今日诗词」面板：展示完整诗词，标题栏可折叠、默认展开</li>
+            <li>默认标题「请输入密码」；浏览器语言首项为英语时组件文案自动切英文（Enter Passcode / Today's Poem / 主题名等），其余语言中文</li>
+            <li>右上角悬浮「今日诗词」面板：展示完整诗词，标题栏可折叠、<strong>默认折叠</strong></li>
             <li>诗词面板层级高于锁屏层，锁屏/解锁状态均可见，位于右上角不遮挡居中 PIN 键盘</li>
             <li>成套主题色：内置 4 套预设（紫蓝星辰 / 深蓝夜空 / 墨绿 / 暖橙），锁屏界面左上角下拉切换，刷新后保持</li>
             <li>响应式设计，适配各种屏幕尺寸</li>
@@ -282,6 +283,7 @@ document.getElementById('lock-btn').addEventListener('click', function() {
 
     <footer class="mt-16 text-center text-gray-500 text-sm">
       <p>LockScreen 插件演示 &copy; 2025</p>
+      <p id="lock-version-line" class="mt-1">LockScreen 插件 v1.6 · 2026-12-18</p>
     </footer>
   </div>
 
@@ -338,10 +340,17 @@ document.getElementById('lock-btn').addEventListener('click', function() {
       delete window.lockScreenInstance;
     }
 
+    // 页面 title 随浏览器语言：中文「锁屏组件 · v1.6 · 20261218」/ 英文「LockScreen · v1.6 · 20261218」
+    // 版本与日期取 LockScreen.VERSION 单一真源，避免与插件脱节
+    (function syncTitle() {
+      const v = LockScreen.VERSION;
+      document.title = (LockScreen.detectLang() === 'en' ? 'LockScreen' : '锁屏组件') +
+        ' · v' + v.version + ' · ' + v.date.replace(/-/g, '');
+    })();
+
     window.lockScreenInstance = new LockScreen({
       lockDuration: 15 * 60 * 1000,
       pinLength: 6,
-      title: '请输入密码解锁',
       todayInfo: buildTodayInfo(),
       // 主题：默认主题 + 锁屏界面主题下拉开关 + 切换回调
       defaultTheme: 'violet-star',
@@ -404,6 +413,6 @@ document.getElementById('lock-btn').addEventListener('click', function() {
         return ok;
     }
   </script>
-<!-- build: lock-screen @ script-miner 94a0833d 2026-12-17 22:12 -->
+<!-- build: lock-screen @ script-miner 819edf3f 2026-12-18 21:53 -->
 </body>
 </html>

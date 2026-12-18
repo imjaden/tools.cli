@@ -1,0 +1,55 @@
+/* 统一页内骨架 · 底部栏（SCRIPT-MINER-CL549）
+   口径 = hermes-manager CL088 C4a「统一页内骨架（公共骨架单点化）」：
+     四段骨架：.tabs-row（左页内 Tab / 右 .tabs-actions 的 ⇔ #ratioBtn 与 ⚙ #colToggleBtn）
+               → .table-desc → .data-table → .wc-footer（内含 #wc-meta-bar 数据时效条 + .wc-footer-brand）
+   页面引用（相对路径按页面所在目录算）：
+     <link rel="stylesheet" href="<rel>/tools/assets/css/wc-skeleton.css">
+     <script src="<rel>/tools/assets/js/wc-skeleton.js"></script>
+   颜色用各页既有的 CSS 变量（--text-faint / --border-soft）并带兜底值，避免与主题两套配色。 */
+
+.wc-footer {
+  padding: 14px;
+  color: var(--text-faint, #6b7280);
+  font-size: 0.72rem;
+  text-align: center;
+  border-top: 1px solid var(--border-soft, #2a2a3e);
+  margin-top: 18px;
+}
+
+#wc-meta-bar {
+  padding: 6px 16px;
+  color: var(--text-faint, #6b7280);
+  font-size: 0.72rem;
+  border-bottom: 1px solid var(--border-soft, #1f1f2e);
+  margin-bottom: 6px;
+}
+
+#wc-meta-bar:empty { display: none; }
+
+#wc-meta-bar .wc-sep { margin: 0 6px; color: var(--text-faint, #4b5563); }
+
+#wc-meta-bar .wc-stale { color: #fca5a5; }
+
+/* 页面自有补充段（extra_el）常带的语义色：与各页 .table-stats 同色，落在时效条里同样可用 */
+#wc-meta-bar .sync-ok { color: #34d399; }
+
+#wc-meta-bar .sync-warn { color: var(--accent-400, #fbbf24); }
+
+#wc-meta-bar code { font-family: var(--font-mono, monospace); font-size: 0.72rem; }
+
+.wc-footer-note {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--text-faint, #6b7280);
+}
+
+.wc-footer-version {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-faint, #6b7280);
+}
+
+.wc-footer-brand {
+  font-size: 0.72rem;
+  color: var(--text-faint, #6b7280);
+}

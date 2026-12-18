@@ -1,4 +1,12 @@
-// lock-screen-plugin@1.5.js
+// lock-screen-plugin@1.6.js
+// v1.6(2026-12-18): 国际化 + 文案/默认态调整
+//   - 标题默认改「请输入密码」（英文 locale =「Enter Passcode」）；宿主传 config.title 仍优先
+//   - 有效期选项文案：label「确认有效期为 7 天」、hint「公用/共享设备请勿勾选」（英文见 STRINGS.en）
+//   - poetryPanel.defaultOpen 默认改 false（今日诗词面板默认折叠，点标题栏展开）
+//   - 浏览器语言识别：navigator.languages/language 首项以 en 开头 ⇒ 英文，其余中文；
+//     i18n 覆盖默认标题 / 错误提示 / 有效期 label+hint / 诗词面板头 / 4 套预设主题名 / 时间戳 locale
+//   - 导出 LockScreen.VERSION = { version:'1.6', date:'2026-12-18' }（demo 页 title / footer 引用单一真源）
+//   - 行为（有效期/主题/面板/回调）与 v1.5 完全一致，仅默认值与文案层变化
 // v1.5(2026-12-17): 解屏有效期 N 天
 //   - 新增 config.unlockValidity（默认 24 小时）：解屏后 N 天内重开页面免 PIN
 //   - 新增 config.longUnlockValidity（默认 7 天）：勾选锁屏底部 checkbox 后本次解屏生效 7 天
@@ -40,6 +48,58 @@
 //   }
 // v1.1: 基础锁屏（PIN=mmddHH、自动锁定、键盘输入、本地存储解锁状态）
 class LockScreen {
+  // 版本单一真源（demo 页 title / footer / 契约用例均引用此处）
+  static VERSION = { version: '1.6', date: '2026-12-18' };
+
+  // 多语言文案（zh 默认；en 当浏览器语言首项以 en 开头）
+  static STRINGS = {
+    zh: {
+      title: '请输入密码',
+      error: 'PIN码错误，请重试',
+      validityLabel: '确认有效期为 7 天',
+      validityHint: '公用/共享设备请勿勾选',
+      poetryHead: '📜 今日诗词',
+      locale: 'zh-CN',
+      themes: {
+        'violet-star': '紫蓝星辰',
+        'midnight-blue': '深蓝夜空',
+        'forest-green': '墨绿',
+        'sunset-amber': '暖橙'
+      }
+    },
+    en: {
+      title: 'Enter Passcode',
+      error: 'Incorrect PIN, try again',
+      validityLabel: 'Keep this page unlocked for 7 days',
+      validityHint: 'Do not check on shared devices',
+      poetryHead: "📜 Today's Poem",
+      locale: 'en-US',
+      themes: {
+        'violet-star': 'Violet Star',
+        'midnight-blue': 'Midnight Blue',
+        'forest-green': 'Forest Green',
+        'sunset-amber': 'Sunset Amber'
+      }
+    }
+  };
+
+  // 识别浏览器语言：navigator.languages 首项（或 navigator.language）以 en 开头 ⇒ 'en'，其余 'zh'
+  static detectLang() {
+    const nav = (typeof navigator !== 'undefined') ? navigator : null;
+    if (!nav) return 'zh';
+    const list = (nav.languages && nav.languages.length) ? nav.languages : [nav.language];
+    const first = list && list.length ? String(list[0] || '') : '';
+    return first.toLowerCase().startsWith('en') ? 'en' : 'zh';
+  }
+
+  // 预设主题的本地化名称（locale -> id -> label）；自定义主题沿用 config.themes[id].label
+  static themeLabel(id, lang) {
+    const t = (LockScreen.STRINGS[lang] || LockScreen.STRINGS.zh).themes || {};
+    if (t[id]) return t[id];
+    const preset = LockScreen.THEME_PRESETS[id];
+    return (preset && preset.label) || id;
+  }
+
   // 内置预设主题（id -> 中文标签）；CSS 变量块在 addStyles() 注入
   static THEME_PRESETS = {
     'violet-star':   { label: '紫蓝星辰' },
@@ -49,6 +109,10 @@ class LockScreen {
   };
 
   constructor(options = {}) {
+    // 浏览器语言（en ⇒ 英文文案；其余中文）
+    this.lang = LockScreen.detectLang();
+    this.strings = LockScreen.STRINGS[this.lang] || LockScreen.STRINGS.zh;
+
     // 默认配置
     this.config = {
       lockDuration: 30 * 60 * 1000, // 30分钟会话超时自动锁定（无活动监听）
@@ -56,15 +120,15 @@ class LockScreen {
       longUnlockValidity: 7 * 24 * 60 * 60 * 1000, // 勾选 checkbox 后的解屏有效期（默认 7 天）
       validityOption: {
         enabled: true,
-        label: '确认解屏有效期为 7 天',
-        hint: '解锁后 7 天内本页免 PIN（公用 / 共享设备请勿勾选）'
+        label: this.strings.validityLabel,
+        hint: this.strings.validityHint
       },
       storageKey: 'lockScreenUnlockUntil', // localStorage 到期时间戳键名
       pinLength: 6, // PIN码长度
       containerId: 'lock-screen-container',
-      title: '请输入PIN码',
+      title: this.strings.title,
       todayInfo: null, // 今日信息（农历/节气/推荐诗词），null 不渲染
-      poetryPanel: { enabled: true, defaultOpen: true }, // 右上角悬浮诗词面板
+      poetryPanel: { enabled: true, defaultOpen: false }, // 右上角悬浮诗词面板（默认折叠）
       defaultTheme: 'violet-star', // 默认主题名
       themes: null, // 自定义主题（对象），覆盖/扩展预设
       themeSwitcher: { enabled: true }, // 锁屏界面主题下拉开关
@@ -147,6 +211,16 @@ class LockScreen {
     }
   }
 
+  // 主题下拉显示名：自定义主题用其 label，预设用当前语言 STRINGS（zh/en）
+  themeLabel(id) {
+    const custom = this.config.themes && this.config.themes[id];
+    if (custom && custom.label) return custom.label;
+    const fromStrings = (this.strings.themes || {})[id];
+    if (fromStrings) return fromStrings;
+    const t = this.themes[id];
+    return (t && t.label) || id;
+  }
+
   // 渲染锁屏界面主题下拉（themeSwitcher.enabled !== false 且 themes>1 时渲染）
   renderThemeSwitcher() {
     const sw = this.config.themeSwitcher || {};
@@ -166,7 +240,7 @@ class LockScreen {
     Object.keys(this.themes).forEach(id => {
       const opt = document.createElement('option');
       opt.value = id;
-      opt.textContent = this.themes[id].label || id;
+      opt.textContent = this.themeLabel(id);
       sel.appendChild(opt);
     });
     sel.value = this.activeTheme;
@@ -203,7 +277,7 @@ class LockScreen {
     return `
       <div id="lock-poetry-panel" style="position:fixed;top:20px;right:20px;z-index:140;width:340px;max-width:calc(100vw - 40px);max-height:70vh;display:flex;flex-direction:column;background:#ffffff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.15);overflow:hidden;">
         <div id="lock-poetry-panel-head" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;background:var(--lock-panel-header-gradient);color:#ffffff;font-weight:600;font-size:14px;user-select:none;">
-          <span>📜 今日诗词${dateLine}</span>
+          <span>${this.strings.poetryHead}${dateLine}</span>
           <span id="lock-poetry-toggle" style="font-size:12px;line-height:1;margin-left:8px;">▾</span>
         </div>
         <div id="lock-poetry-panel-body" style="padding:14px 16px;overflow:auto;">
@@ -240,7 +314,7 @@ class LockScreen {
   // 解屏有效期选项（validityOption.enabled !== false 时渲染；默认不勾选）
   buildValidityOptionHTML() {
     const vopt = Object.assign(
-      { enabled: true, label: '确认解屏有效期为 7 天', hint: '解锁后 7 天内本页免 PIN（公用 / 共享设备请勿勾选）' },
+      { enabled: true, label: this.strings.validityLabel, hint: this.strings.validityHint },
       this.config.validityOption || {}
     );
     if (vopt.enabled === false) return '';
@@ -292,7 +366,7 @@ class LockScreen {
         </div>
 
         <div class="mt-8 text-sm hidden" id="lock-error-message">
-          PIN码错误，请重试
+          ${this.strings.error}
         </div>
         ${this.buildValidityOptionHTML()}
       </div>
@@ -507,7 +581,7 @@ class LockScreen {
   // 更新时间戳
   updateTimestamp() {
     const now = new Date();
-    this.timestampEl.textContent = now.toLocaleString('zh-CN', {
+    this.timestampEl.textContent = now.toLocaleString(this.strings.locale, {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',

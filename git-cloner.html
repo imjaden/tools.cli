@@ -1,4 +1,6 @@
 <!--
+版本说明：v3.7.0@2026-12-18
+变更（SCRIPT-MINER-CL549 统一页内骨架）：① 底部 `.wc-footer` + `#wc-meta-bar` 数据时效条（原 `#gcStats` 退场：静态通道取 stats，API 通道取 count+range）；② ▦/⚙ 控件迁 `.tabs-actions`（`.tabs-actions` 由 display:none 改 flex，原 share 按钮一直不可见）；③ 共享 `tools/assets/css/wc-skeleton.css` + `tools/assets/js/wc-skeleton.js`；④ 骨架顺序 `.tabs-row` → `.table-desc` → `.data-table` → `.wc-footer`。
 版本说明：v3.6.1@2026-11-30
 基线 v3.0.0（套用 html-gen table runtime，从案例 countries-table.html 抽取；COLUMNS/OPTIONS 配置真正被消费）。
 v3.1.0 修正（按 html-gen table 规范核查结论，探针 scripts/git-cloner-table-spec-audit.py）：
@@ -315,7 +317,7 @@ pre code { background: none; padding: 0; }
 .tabs-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
 .table-tabs { display:flex; gap:4px; overflow-x:auto; flex-wrap:nowrap; flex:1; min-width:0; }
 .table-tabs:empty { display:none; }
-.tabs-actions { display:none; align-items:center; gap:6px; flex-shrink:0; }
+.tabs-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }  /* CL549: 与 .tabs-actions:empty 一致（旧失效规则 display:none 使 ▦/⚙ 不可见） */
 .tabs-actions:empty { display:none; }
 /* 居右分享/Home 按钮（CL005）: 同尺寸 36px 圆角深底, 图标 emoji 全尺寸 font-size 1rem */
 .home-link, .share-link { display:flex; align-items:center; justify-content:center; width:36px; height:36px;
@@ -673,6 +675,8 @@ pre code { background: none; padding: 0; }
 .table-stats code { font-family:var(--font-mono); font-size:0.72rem; }
 @media print { .tagfilter-bar { display:none !important; } }
 </style>
+<link rel="stylesheet" href="../tools/assets/css/wc-skeleton.css"><!-- CL549：统一页内骨架底部栏 -->
+<script src="../tools/assets/js/wc-skeleton.js"></script>
 
 <body>
 
@@ -697,6 +701,15 @@ pre code { background: none; padding: 0; }
   <div class="table-tabs" id="tabsBar"></div>
   <div class="tabs-actions">
     <button class="share-link" id="shareBtn" onclick="shareLink()" title="拷贝分享链接">↗️</button>
+    <!-- CL549：统一页内骨架 —— ▦/⚙ 控件落 .tabs-actions（口径 = hermes-manager CL088 C4a M11） -->
+    <div class="ratio-wrap">
+      <button class="fs-btn" id="ratioBtn" onclick="toggleRatioDropdown()" title="分栏比例">▦</button>
+      <div class="ratio-dropdown" id="ratioDropdown"></div>
+    </div>
+    <div class="col-toggle-wrap">
+      <button class="btn btn-ghost btn-sm" id="colToggleBtn" title="设置">⚙️</button>
+      <div class="col-toggle-dropdown" id="colToggleDropdown"></div>
+    </div>
   </div>
 </div>
 
@@ -719,18 +732,8 @@ pre code { background: none; padding: 0; }
 
   <button class="btn btn-ghost btn-sm" id="exportBtn" title="导出 CSV" style="display:none">📥</button>
   <button class="fs-btn" id="fsBtn" onclick="toggleFullscreen()" title="全屏 (F)">⛶</button>
-  <div class="ratio-wrap">
-    <button class="fs-btn" id="ratioBtn" onclick="toggleRatioDropdown()" title="分栏比例">▦</button>
-    <div class="ratio-dropdown" id="ratioDropdown"></div>
-  </div>
-  <div class="col-toggle-wrap">
-    <button class="btn btn-ghost btn-sm" id="colToggleBtn" title="设置">⚙️</button>
-    <div class="col-toggle-dropdown" id="colToggleDropdown"></div>
-  </div>
 </div>
 <div class="table-desc">本仓克隆的外部项目。点项目名打开分栏详情（含 info API 七字段）；⚙️ 面板可开启默认收起的「本地路径」列；CMD+F 即时搜索。</div>
-<!-- v3.3.0: 数据文件统计（js 驱动；无数据 js 时不显示） -->
-<div class="gc-stats" id="gcStats" style="display:none"></div>
 
 <div class="table-wrap">
   <table class="data-table">
@@ -750,6 +753,11 @@ pre code { background: none; padding: 0; }
 </div>
 
 <div class="toast" id="toast"></div>
+
+<footer class="wc-footer">
+  <div id="wc-meta-bar"></div>
+  <div class="wc-footer-brand">script-miner · Git Cloner（efficiency/git-cloner）</div>
+</footer>
 
 </div><!-- /wrapper -->
 
@@ -2831,15 +2839,28 @@ pre code { background: none; padding: 0; }
     window.tableRestoreTagState();
   }
 
-  // 数据文件统计行（D4 A: stats.{total,updated_at} 由 js 提供，页面渲染）
+  // 数据文件统计（CL549：改落统一页内骨架底部时效条 #wc-meta-bar；静态通道用 stats）
   function gcRenderStats() {
-    var box = document.getElementById('gcStats');
-    if (!box) return;
+    if (!window.WCSkeleton) return;
     var d = window.GIT_CLONER_DATA;
-    if (!d || !d.stats) { box.style.display = 'none'; box.textContent = ''; return; }
-    box.textContent = '📦 数据文件: ' + (d.stats.total === undefined ? '?' : d.stats.total) +
-                      ' 个项目 · 生成于 ' + (d.stats.updated_at || '未知');
-    box.style.display = 'block';
+    if (!d || !d.stats) { WCSkeleton.setMeta({empty: '数据时效不可用（无 stats）'}); return; }
+    WCSkeleton.setMeta({
+      total: (d.stats.total === undefined ? '?' : d.stats.total),
+      total_unit: ' 个项目',
+      generated_at: (d.stats.updated_at || '未知'),
+      extra: '数据源：git-cloner 数据文件'
+    });
+  }
+
+  // 服务通道（API 响应只有 count/range，无生成时间）→ 时效条给总数 + range
+  function gcRenderStatsApi(data) {
+    if (!window.WCSkeleton) return;
+    var n = (data && data.count !== undefined) ? data.count : ((data && data.items) || []).length;
+    WCSkeleton.setMeta({
+      total: n,
+      total_unit: ' 个项目',
+      extra: '数据源：API（range=' + ((data && data.range) || window.gcRange || '-') + '）· 无时效字段'
+    });
   }
   // window.gcRenderStats = gcRenderStats;
 
@@ -2870,7 +2891,7 @@ pre code { background: none; padding: 0; }
       return false;
     }
     window.gcChannel = 'static';
-    // gcRenderStats();
+    gcRenderStats();
     showToast('离线数据（git-cloner-data.js）: ' + items.length + ' 条' + (why ? ' · ' + why : ''));
     gcRestoreUrlSplit();               // 数据到位 → 补做 ?split 恢复
     return true;
@@ -2895,6 +2916,7 @@ pre code { background: none; padding: 0; }
         var items = (d.data && d.data.items) || [];
         window.gcChannel = 'api';
         gcRenderItems(items);
+        gcRenderStatsApi(d.data);
         gcRestoreUrlSplit();               // 数据到位 → 补做 ?split 恢复
       })
       .catch(function(e) {
@@ -3045,6 +3067,6 @@ window.selectRange = function(range) {
   }
 };
 </script>
-<!-- build: git-cloner @ script-miner 94a0833d 2026-12-17 22:12 -->
+<!-- build: git-cloner @ script-miner 819edf3f 2026-12-18 21:53 -->
 </body>
 </html>

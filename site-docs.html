@@ -4,7 +4,7 @@
 <meta name="generator" content="html-gen v3.15+tpl79925cdd">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>tools.cli.jaden.tech 站点主题文档（两仓一源 · 页面发布 · 公开面纪律）</title>
+<title>关于本站</title>
 <style>
 /* ═══════════════════════════════════════════
    style-guide.css
@@ -508,7 +508,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   </aside>
   <div class="doc-main" id="docMain">
     <div class="doc-header">
-      <h1>tools.cli.jaden.tech 站点主题文档（两仓一源 · 页面发布 · 公开面纪律）</h1>
+      <h1>关于本站</h1>
       <div class="meta">字数: 2,700 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>tools-cli-site-handbook-v1.1-20261121.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote>一句话：tools.cli.jaden.tech 是「个人工具集」的公开门面，内容全部由私有仓 script-miner 的构建器</blockquote>
@@ -524,7 +524,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </tr>
 <tr>
 <td>产物仓</td>
-<td><code>imjaden/tools.cli</code>（公开，<code>main</code> 分支）—— 本地副本在 <code>cache/pages-publish/tools.cli</code></td>
+<td><code>imjaden/tools.cli</code>（公开，<code>main</code> 分支）—— 本地副本在 <code>产物仓本地副本</code></td>
 </tr>
 <tr>
 <td>源仓</td>
@@ -744,7 +744,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>站点档案抽屉</strong>：页脚版本行 <code>工具集 · v1.3(20261117)</code> 点开（§2-17：面板固定 60vw×90vh、</li>
 </ul>
 <p>  内容区独立滚动、数据内联禁 fetch、Esc / 遮罩 / ✕ 三路关闭）——三 tab：📜 发布记录（真源</p>
-<p>  <code>data/site-releases.yaml</code>） / 📋 页面清单（按分组） / ℹ️ 本站信息（版本 · 统计 · 形态分布 · 构建器）。</p>
+<p>  <code>发布记录数据</code>） / 📋 页面清单（按分组） / ℹ️ 本站信息（版本 · 统计 · 形态分布 · 构建器）。</p>
 <ul>
 <li><strong>无 JS 降级</strong>：页名保留真实 href；版本行 <code>&lt;noscript&gt;</code> 显示纯文本版本号。</li>
 </ul>
@@ -807,7 +807,7 @@ git push origin main</code></pre>
 <p>changelog / features / 测试 / 文档 / 其它 CLI → 只进源仓。</p>
 <h2 id="9-幂等与三道闸门">9. 幂等与三道闸门</h2>
 <ul>
-<li><strong>幂等红线</strong>：dist 不得含 HEAD 派生字段；站点发布记录手写（<code>data/site-releases.yaml</code>），不从产物仓</li>
+<li><strong>幂等红线</strong>：dist 不得含 HEAD 派生字段；站点发布记录手写（<code>发布记录数据</code>），不从产物仓</li>
 </ul>
 <p>  <code>git log</code> 派生 —— 否则每次 publish 都新增提交 ⇒ 产物内容变化 ⇒ publish 自激成提交循环。</p>
 <ul>
@@ -815,16 +815,16 @@ git push origin main</code></pre>
 </ul>
 <p>  ② 发布记录最新版本 == <code>site.version</code>；③ publish 成功后自动 localnav。</p>
 <h2 id="10-验收与回滚">10. 验收与回滚</h2>
-<pre><code class="language-bash">grep -o 'build: index @ script-miner [0-9a-f]*' cache/pages-dist/index.html
-git -C cache/pages-publish/tools.cli log --oneline -1     # site@build: N 页 ← script-miner@&lt;同 SHA&gt;
+<pre><code class="language-bash">grep -o 'build: index @ script-miner [0-9a-f]*' 构建产物目录/index.html
+git -C 产物仓本地副本 log --oneline -1     # site@build: N 页 ← script-miner@&lt;同 SHA&gt;
 curl -sS https://tools.cli.jaden.tech/ | grep -o 'build: index @ script-miner [0-9a-f]*'
 curl -sS -o /dev/null -w '%{http_code}\n' https://tools.cli.jaden.tech/pages-manager.html   # 期望 404</code></pre>
 <p>GitHub Pages 构建耗时 60–90 s：publish 成功 ≠ 线上立刻更新，等水印到位再断言。</p>
 <p>回滚 = 产物仓 <code>git revert &lt;site@build 提交&gt;</code> 后 push；源仓若也 revert，必须重新 build + publish，否则源与产物重新漂移。</p>
 <h2 id="11-治理关联">11. 治理关联</h2>
 <ul>
-<li>本仓规范：<code>documents/solutions/pages-spec-v1.2-20261116.md</code>（§9 发布流程 / §10.1–10.5 门户与本地导航）</li>
-<li>上游真源：<code>~/CodeSpace/hermes-manager/skills-governance/cli-args-reference.md</code></li>
+<li>本仓规范：<code>发布规范</code>（§9 发布流程 / §10.1–10.5 门户与本地导航）</li>
+<li>上游真源：<code>上游治理规范 cli-args-reference</code></li>
 </ul>
 <p>  §2-17（版本行入口 + 同页抽屉 + 内联数据）、§2-17a（运行时事实不固化）、§8（help 打印）、</p>
 <p>  §9（版本串）、§11（中断收敛）</p>
@@ -837,7 +837,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://tools.cli.jaden.tech/pages-man
 <li><strong>某页打不开？</strong> 可能在 denylist 或 <code>visibility: private</code>（永不发布）。</li>
 <li><strong>在产物仓手动改了文案？</strong> 下次 publish 会被整段覆盖 —— 必须回源仓改。</li>
 <li><strong>发布被拒「落后于页面源」？</strong> 顺序错了：先 commit 页面源 → 再 build → 再 publish。</li>
-<li><strong>发布被拒「版本不一致」？</strong> bump 了 <code>site.version</code> 却没在 <code>data/site-releases.yaml</code> 补对应条目。</li>
+<li><strong>发布被拒「版本不一致」？</strong> bump 了 <code>site.version</code> 却没在 <code>发布记录数据</code> 补对应条目。</li>
 <li><strong>本地导航显示「落后」？</strong> 页面源提交后没重跑 build / publish；跑一次 <code>publish --push</code> 即可（会自动重生成）。</li>
 </ul>
 <h2 id="13-版本">13. 版本</h2>
@@ -1129,6 +1129,6 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://tools.cli.jaden.tech/pages-man
   })();
 })();
 </script>
-<!-- build: site-docs @ script-miner 94a0833d 2026-12-17 22:12 -->
+<!-- build: site-docs @ script-miner 819edf3f 2026-12-18 21:53 -->
 </body>
 </html>

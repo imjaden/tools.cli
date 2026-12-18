@@ -1,5 +1,6 @@
 <!--
-web2md 文章列表页 —— 源码框架（v3.0.1, 2026-11-29）
+web2md 文章列表页 —— 源码框架（v3.1.0, 2026-12-18）
+统一页内骨架（SCRIPT-MINER-CL549）：底部 `.wc-footer` + `#wc-meta-bar`（原 `#w2mStats` 退场：总数/生成时间/同步状态落时效条）+ ▦/⚙ 迁 `.tabs-actions` + 共享 `tools/assets` 骨架 css/js。
 标题统一（SCRIPT-MINER-CL394）：<title>「Web2MD 文章列表」→「微信转 MD」；页面逻辑零变更
 闭环: SCRIPT-MINER-CL036（web2md × git-cloner 关联联动 + 标签体系 + Supabase 同步 · 页面批）
 设计: documents/solutions/web2md-gitcloner-linkage-tags-plugin-sync-design-v1.0-20260925.md
@@ -284,7 +285,7 @@ pre code { background: none; padding: 0; }
 .tabs-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
 .table-tabs { display:flex; gap:4px; overflow-x:auto; flex-wrap:nowrap; flex:1; min-width:0; }
 .table-tabs:empty { display:none; }
-.tabs-actions { display:none; align-items:center; gap:6px; flex-shrink:0; }
+.tabs-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }  /* CL549: 与 .tabs-actions:empty 一致（旧失效规则 display:none 使 ▦/⚙ 不可见） */
 .tabs-actions:empty { display:none; }
 /* 居右分享/Home 按钮（CL005）: 同尺寸 36px 圆角深底, 图标 emoji 全尺寸 font-size 1rem */
 .home-link, .share-link { display:flex; align-items:center; justify-content:center; width:36px; height:36px;
@@ -601,6 +602,8 @@ pre code { background: none; padding: 0; }
 .w2m-toast.show { opacity: 1; }
 .split-preview-header .sp-tools { display:inline-flex; align-items:center; gap:4px; }
 </style>
+<link rel="stylesheet" href="../../tools/assets/css/wc-skeleton.css"><!-- CL549：统一页内骨架底部栏 -->
+<script src="../../tools/assets/js/wc-skeleton.js"></script>
 
 <body>
 
@@ -625,6 +628,15 @@ pre code { background: none; padding: 0; }
   <div class="table-tabs" id="tabsBar"></div>
   <div class="tabs-actions">
     <button class="share-link" id="shareBtn" onclick="shareLink()" title="拷贝分享链接">↗️</button>
+    <!-- CL549：统一页内骨架 —— ▦/⚙ 控件落 .tabs-actions（口径 = hermes-manager CL088 C4a M11） -->
+    <div class="ratio-wrap">
+      <button class="fs-btn" id="ratioBtn" onclick="toggleRatioDropdown()" title="分栏比例">▦</button>
+      <div class="ratio-dropdown" id="ratioDropdown"></div>
+    </div>
+    <div class="col-toggle-wrap">
+      <button class="btn btn-ghost btn-sm" id="colToggleBtn" title="设置">⚙️</button>
+      <div class="col-toggle-dropdown" id="colToggleDropdown"></div>
+    </div>
   </div>
 </div>
 
@@ -647,18 +659,9 @@ pre code { background: none; padding: 0; }
 
   <button class="btn btn-ghost btn-sm" id="exportBtn" title="导出 CSV" style="display:none">📥</button>
   <button class="fs-btn" id="fsBtn" onclick="toggleFullscreen()" title="全屏 (F)">⛶</button>
-  <div class="ratio-wrap">
-    <button class="fs-btn" id="ratioBtn" onclick="toggleRatioDropdown()" title="分栏比例">▦</button>
-    <div class="ratio-dropdown" id="ratioDropdown"></div>
-  </div>
-  <div class="col-toggle-wrap">
-    <button class="btn btn-ghost btn-sm" id="colToggleBtn" title="设置">⚙️</button>
-    <div class="col-toggle-dropdown" id="colToggleDropdown"></div>
-  </div>
 </div>
 <div class="table-desc">本地已处理文章（数据源 web2md-data.js，file:// 直开可用）。点标题/关联计数打开分栏详情；🏷 标签列点 pill 或顶部筛选条可按标签筛选（组内并集 · 多标签交集）；actions 提供 `web2md info` 命令、`--ai` 上下文块、命令行句柄与原文链接；⚙️ 面板开列与密度；CMD+F 即时搜索。</div>
-<!-- 数据文件统计 + 同步状态行（契约 stats.{total,updated_at,remote_max_id,fetched_at,unfetched}；缺字段整行不显示） -->
-<div class="table-stats" id="w2mStats" style="display:none"></div>
+<!-- CL549：数据统计 + 同步状态已迁至统一页内骨架底部时效条 #wc-meta-bar（原 #w2mStats 退场） -->
 
 <div class="table-wrap">
   <table class="data-table">
@@ -678,6 +681,11 @@ pre code { background: none; padding: 0; }
 </div>
 
 <div class="toast" id="toast"></div>
+
+<footer class="wc-footer">
+  <div id="wc-meta-bar"></div>
+  <div class="wc-footer-brand">script-miner · Web2MD（projects/web2md）</div>
+</footer>
 
 </div><!-- /wrapper -->
 
@@ -2619,33 +2627,43 @@ pre code { background: none; padding: 0; }
     w2mRenderStats();
   }
 
-  // 统计行：数据文件统计 + 同步状态（stats.remote_max_id/fetched_at/unfetched）
-  //   缺全部三个字段 → 整行不显示；unfetched 缺失但水位存在 → 只报水位，不臆断「齐平」
+  // 统计 + 同步状态（CL549：改落统一页内骨架底部时效条 #wc-meta-bar）
+  //   缺全部三个字段 → 只给总数/生成时间；unfetched 缺失但水位存在 → 只报水位，不臆断「齐平」
   function w2mRenderStats() {
-    var box = document.getElementById('w2mStats');
-    if (!box) return;
+    if (!window.WCSkeleton) return;
     var d = window.WEB2MD_DATA;
-    if (!d || !d.stats) { box.style.display = 'none'; box.textContent = ''; return; }
+    if (!d || !d.stats) { WCSkeleton.setMeta({empty: '数据时效不可用（无 stats）'}); return; }
     var s = d.stats;
     var has = function(v) { return v !== undefined && v !== null && v !== ''; };
-    var parts = [];
-    parts.push('📦 数据文件: ' + (has(s.total) ? Number(s.total).toLocaleString('en-US') : '?') +
-               ' 篇 · 生成于 ' + escapeHtml(String(s.updated_at || '未知')));
+    var extra = null;
     if (has(s.unfetched) || has(s.remote_max_id) || has(s.fetched_at)) {
-      var stamp = has(s.fetched_at) ? '（截至 ' + escapeHtml(String(s.fetched_at)) + '）' : '';
+      extra = document.createElement('span');
+      var stamp = has(s.fetched_at) ? '（截至 ' + String(s.fetched_at) + '）' : '';
       var n = parseInt(s.unfetched, 10);
       if (has(s.unfetched) && !isNaN(n)) {
-        parts.push(n > 0
-          ? '<span class="sync-warn">⚠️ 远端新增 ' + Number(n).toLocaleString('en-US') +
-            ' 条未拉齐 → 运行 <code>web2md sync</code></span>'
-          : '<span class="sync-ok">✅ 与 Supabase 齐平' + stamp + '</span>');
+        if (n > 0) {
+          extra.className = 'sync-warn';
+          extra.textContent = '⚠️ 远端新增 ' + Number(n).toLocaleString('en-US') + ' 条未拉齐 → 运行 ';
+          var code = document.createElement('code');
+          code.textContent = 'web2md sync';
+          extra.appendChild(code);
+        } else {
+          extra.className = 'sync-ok';
+          extra.textContent = '✅ 与 Supabase 齐平' + stamp;
+        }
       } else if (has(s.remote_max_id)) {
-        parts.push('🔄 同步水位: remote max id ' + escapeHtml(String(s.remote_max_id)) + stamp +
-                   '（stats.unfetched 缺失 → 不判定拉齐态）');
+        extra.textContent = '🔄 同步水位: remote max id ' + String(s.remote_max_id) + stamp +
+                            '（stats.unfetched 缺失 → 不判定拉齐态）';
+      } else {
+        extra = null;
       }
     }
-    box.innerHTML = parts.join('<span class="stat-sep">·</span>');
-    box.style.display = 'block';
+    WCSkeleton.setMeta({
+      total: has(s.total) ? Number(s.total).toLocaleString('en-US') : '?',
+      total_unit: ' 篇',
+      generated_at: String(s.updated_at || '未知'),
+      extra_el: extra
+    });
   }
 
   // 分栏：数据到位后补做 ?split 恢复（runtime init() 时 DATA 仍为空 → 越界忽略）
@@ -2856,6 +2874,6 @@ window.selectRange = function(range) {
   }
 };
 </script>
-<!-- build: web2md @ script-miner 94a0833d 2026-12-17 22:12 -->
+<!-- build: web2md @ script-miner 819edf3f 2026-12-18 21:53 -->
 </body>
 </html>

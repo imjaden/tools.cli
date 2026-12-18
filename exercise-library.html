@@ -531,6 +531,8 @@ pre code { background: none; padding: 0; }
   
 
 </style>
+<link rel="stylesheet" href="../../tools/assets/css/wc-skeleton.css"><!-- CL549：统一页内骨架底部栏（相对路径 = 产物 projects/slimdown/exercises.html） -->
+<script src="../../tools/assets/js/wc-skeleton.js"></script>
 
     <link rel="canonical" href="https://tools.cli.jaden.tech/exercise-library.html">
     <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png">
@@ -546,7 +548,15 @@ pre code { background: none; padding: 0; }
 <div class="tabs-row">
   <div class="table-tabs" id="tabsBar"></div>
   <div class="tabs-actions">
-    <!-- 跨仓 normalize_skeleton 会把 ▦/⚙ 控件搬进本容器；本模板自身不再往这里放按钮（CL036） -->
+    <!-- CL036: 跨仓 normalize_skeleton 会把 ▦/⚙ 控件搬进本容器；CL549: 本页已按统一页内骨架把 ▦/⚙ 落在本容器 -->
+    <div class="ratio-wrap">
+      <button class="fs-btn" id="ratioBtn" onclick="toggleRatioDropdown()" title="分栏比例">▦</button>
+      <div class="ratio-dropdown" id="ratioDropdown"></div>
+    </div>
+    <div class="col-toggle-wrap">
+      <button class="btn btn-ghost btn-sm" id="colToggleBtn" title="设置">⚙️</button>
+      <div class="col-toggle-dropdown" id="colToggleDropdown"></div>
+    </div>
   </div>
 </div>
 
@@ -572,14 +582,6 @@ pre code { background: none; padding: 0; }
   
   <button class="btn btn-ghost btn-sm" id="exportBtn" title="导出 CSV" style="display:none">📥</button>
   <button class="fs-btn" id="fsBtn" onclick="toggleFullscreen()" title="全屏 (F)">⛶</button>
-  <div class="ratio-wrap">
-    <button class="fs-btn" id="ratioBtn" onclick="toggleRatioDropdown()" title="分栏比例">▦</button>
-    <div class="ratio-dropdown" id="ratioDropdown"></div>
-  </div>
-  <div class="col-toggle-wrap">
-    <button class="btn btn-ghost btn-sm" id="colToggleBtn" title="设置">⚙️</button>
-    <div class="col-toggle-dropdown" id="colToggleDropdown"></div>
-  </div>
 </div>
 <div class="table-desc">80 个动作 · 11 个主题 · 点任意行看详情，可搜索、筛选、导出 CSV</div>
 
@@ -601,6 +603,11 @@ pre code { background: none; padding: 0; }
 </div>
 
 <div class="toast" id="toast"></div>
+
+<footer class="wc-footer">
+  <div id="wc-meta-bar"></div>
+  <div class="wc-footer-brand">script-miner · 训练动作库（slimdown exercises）</div>
+</footer>
 
 </div><!-- /wrapper -->
 
@@ -1194,6 +1201,11 @@ pre code { background: none; padding: 0; }
   /* ── Stats ── */
   function updateStats() {
     document.getElementById('statTotal').textContent = DATA.length;
+    // CL549：统一页内骨架 —— 底部时效条（本页数据无时效字段，给总数 + 数据源说明）
+    if (window.WCSkeleton) {
+      WCSkeleton.setMeta({total: DATA.length, total_unit: ' 个动作',
+                          extra: '数据源：slimdown 构建产物（无时效字段）'});
+    }
     var fp = document.getElementById('statFilteredPill');
     if (filtered.length !== DATA.length || quickFilter) {
       fp.style.display = 'inline-flex';
@@ -2355,6 +2367,6 @@ pre code { background: none; padding: 0; }
 
 })();
 </script>
-<!-- build: exercise-library @ script-miner 94a0833d 2026-12-17 22:12 -->
+<!-- build: exercise-library @ script-miner 819edf3f 2026-12-18 21:53 -->
 </body>
 </html>
