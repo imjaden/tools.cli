@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>锁屏组件 · v1.6 · 20261218</title>
+  <title>锁屏组件 · v2.1 · 20261219</title>
     <meta name="description" content="iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。">
     <meta property="og:title" content="锁屏小组件示例">
     <meta property="og:description" content="iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。">
   <script src="/assets/js/tailwindcss@3.4.17.js"></script>
   <link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet">
   <!-- 引入锁屏插件 -->
-  <script src="/lock-screen-plugin@1.6.js"></script>
+  <script src="/lock-screen-plugin@2.1.js"></script>
   <!-- 引入每日诗词数据（供锁屏今日信息展示，file:// 可用） -->
   <script src="/today-poetry.json.js"></script>
   <style>
@@ -111,7 +111,7 @@
 &lt;link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet"&gt;
 
 &lt;!-- 引入锁屏插件 --&gt;
-&lt;script src="/lock-screen-plugin@1.6.js"&gt;&lt;/script&gt;
+&lt;script src="/lock-screen-plugin@2.1.js"&gt;&lt;/script&gt;
 &lt;!-- 今日诗词数据（供悬浮面板展示，file:// 可用；不引入则 todayInfo 为空、面板不渲染） --&gt;
 &lt;script src="/today-poetry.json.js"&gt;&lt;/script&gt;
 </code></pre>
@@ -150,7 +150,8 @@ window.lockScreenInstance = new LockScreen({
   unlockValidity: 24 * 60 * 60 * 1000, // 解屏有效期（默认 24 小时，重开页面免 PIN）
   longUnlockValidity: 7 * 24 * 60 * 60 * 1000, // 勾选「确认有效期为 7 天」后的有效期
   pinLength: 6, // PIN码长度
-  // title: 默认随浏览器语言（中文「请输入密码」/ 英文「Enter Passcode」），传 title 可覆写
+  // title: 默认随浏览器语言（中文「请输入密码」/ 英文「Enter PIN」），传 title 可覆写
+  verifyMode: 'local', // 全局验证模式：'local'（默认）| 'cloud'（Supabase RPC，见 §8）
   // 今日信息（农历/节气 + 推荐诗词），传 null 则诗词面板不渲染
   todayInfo: {
     dateLine: '丙午年（马）七月十七 · 白露',
@@ -197,7 +198,7 @@ if (window.lockScreenInstance) {
 window.lockScreenInstance = new LockScreen({
   lockDuration: 15 * 60 * 1000,
   pinLength: 6,
-  title: '请输入密码', // 覆写标题（默认按浏览器语言：请输入密码 / Enter Passcode）
+  title: '请输入密码', // 覆写标题（默认按浏览器语言：请输入密码 / Enter PIN）
   onLock: function() {
     console.log('屏幕已锁定（默认回调）');
   },
@@ -235,7 +236,8 @@ document.getElementById('lock-btn').addEventListener('click', function() {
             <li>解锁状态本地存储，页面刷新后保持（有效期固定，刷新不续期）</li>
             <li>解屏有效期：默认 24 小时，重开页面免 PIN；锁屏底部勾选「确认有效期为 7 天」（公用/共享设备请勿勾选）后本次解屏生效 7 天（默认不勾选、不持久化）</li>
             <li>主动锁屏吊销：<code class="bg-gray-200 px-1 py-0.5 rounded">lock(cb, { revokeValidity: true })</code> 或 <code class="bg-gray-200 px-1 py-0.5 rounded">revokeValidity()</code> 清掉有效期令牌，刷新需重输 PIN；30 分钟会话超时锁定不吊销</li>
-            <li>默认标题「请输入密码」；浏览器语言首项为英语时组件文案自动切英文（Enter Passcode / Today's Poem / 主题名等），其余语言中文</li>
+            <li>默认标题「请输入密码」；浏览器语言首项为英语时组件文案自动切英文（Enter PIN / Today's Poem / 主题名等），其余语言中文</li>
+            <li>全局验证模式 <code class="bg-gray-200 px-1 py-0.5 rounded">verifyMode</code>：<code>local</code>（默认，前端固定逻辑 mmddHH）/ <code>cloud</code>（Supabase RPC <code>verify_passcode</code>，密码哈希与失败限流在库侧；见 §8）</li>
             <li>右上角悬浮「今日诗词」面板：展示完整诗词，标题栏可折叠、<strong>默认折叠</strong></li>
             <li>诗词面板层级高于锁屏层，锁屏/解锁状态均可见，位于右上角不遮挡居中 PIN 键盘</li>
             <li>成套主题色：内置 4 套预设（紫蓝星辰 / 深蓝夜空 / 墨绿 / 暖橙），锁屏界面左上角下拉切换，刷新后保持</li>
@@ -278,12 +280,37 @@ document.getElementById('lock-btn').addEventListener('click', function() {
             更改主题后即时生效并写入 localStorage，刷新后保持。主题下拉位于锁屏界面左上角，避开右上角诗词面板。
           </p>
         </div>
+        <div class="mb-8">
+          <h3 class="text-xl font-medium mb-3 text-gray-700">8. 验证模式：local（默认）与 cloud（Supabase RPC）</h3>
+          <p class="mb-2 text-gray-600">
+            <code class="bg-gray-200 px-1 py-0.5 rounded">verifyMode</code> 是全局开关：默认 <code>local</code>（前端固定逻辑，PIN = 当天 <code>mmddHH</code>，本页演示用）；
+            <code>cloud</code> 改为调 Supabase RPC 校验自定义密码（密码哈希与失败限流都在库侧，页面只收 <code>ok/locked</code>）。
+          </p>
+          <div class="code-block mb-4">
+            <button class="copy-btn" onclick="copyCode(this)">复制</button>
+            <pre><code>window.lockScreenInstance = new LockScreen({
+  verifyMode: 'cloud',            // 全局验证模式：'local'（默认）| 'cloud'
+  supabase: {
+    url: 'https://wbbjgpsxkhomvwxgjfov.supabase.co',
+    key: '&lt;publishable key&gt;',    // 公开凭据；权限全在 RLS + SECURITY DEFINER 函数
+    fn: 'verify_passcode',        // 默认函数名
+    app: 'huawei-address',        // 按站点分密码的 app 键
+    timeoutMs: 8000               // 超时（毫秒）
+  }
+});</code></pre>
+          </div>
+          <p class="text-gray-600">
+            服务端件：<code class="bg-gray-200 px-1 py-0.5 rounded">projects/lock-screen-plugin/sql/lock-screen-verify.sql</code>（在 Supabase SQL Editor 手跑；含 pgcrypto bcrypt、失败 5 次锁 15 分钟、RLS 关表直读）；
+            设计文档：<code class="bg-gray-200 px-1 py-0.5 rounded">documents/solutions/lock-screen-supabase-verify-design-v1.0-20261219.md</code>。
+            注意：<code class="bg-gray-200 px-1 py-0.5 rounded">file://</code> 打开本页时无法跨域调 Supabase，云端校验只在 http(s)（站点/本地服务）下可用；锁屏只保护密码不在源码，要「看源码也拿不到数据」需 Supabase Auth + RLS（文档 §方案比较 C）。
+          </p>
+        </div>
       </section>
     </main>
 
     <footer class="mt-16 text-center text-gray-500 text-sm">
       <p>LockScreen 插件演示 &copy; 2025</p>
-      <p id="lock-version-line" class="mt-1">LockScreen 插件 v1.6 · 2026-12-18</p>
+      <p id="lock-version-line" class="mt-1">LockScreen 插件 v2.1 · 2026-12-19</p>
     </footer>
   </div>
 
@@ -340,7 +367,7 @@ document.getElementById('lock-btn').addEventListener('click', function() {
       delete window.lockScreenInstance;
     }
 
-    // 页面 title 随浏览器语言：中文「锁屏组件 · v1.6 · 20261218」/ 英文「LockScreen · v1.6 · 20261218」
+    // 页面 title 随浏览器语言：中文「锁屏组件 · v2.1 · 20261219」/ 英文「LockScreen · v2.1 · 20261219」
     // 版本与日期取 LockScreen.VERSION 单一真源，避免与插件脱节
     (function syncTitle() {
       const v = LockScreen.VERSION;
@@ -351,6 +378,7 @@ document.getElementById('lock-btn').addEventListener('click', function() {
     window.lockScreenInstance = new LockScreen({
       lockDuration: 15 * 60 * 1000,
       pinLength: 6,
+      verifyMode: 'local', // 全局验证模式：'local'（默认，mmddHH）| 'cloud'（Supabase RPC，见 §8）
       todayInfo: buildTodayInfo(),
       // 主题：默认主题 + 锁屏界面主题下拉开关 + 切换回调
       defaultTheme: 'violet-star',
@@ -413,6 +441,6 @@ document.getElementById('lock-btn').addEventListener('click', function() {
         return ok;
     }
   </script>
-<!-- build: lock-screen @ script-miner 2e836566 2026-12-19 10:13 -->
+<!-- build: lock-screen @ script-miner 40a4bee8 2026-12-20 05:05 -->
 </body>
 </html>

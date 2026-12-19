@@ -1,4 +1,25 @@
-// lock-screen-plugin@1.6.js
+// lock-screen-plugin@2.1.js
+// v2.1(2026-12-19): 错误 PIN 1s 清空定时器加代次守卫 + 自动初始化退出口 + destroy()
+//   - 新增 window.__lockScreenAutoInit === false 退出口：页面自行 new LockScreen 时可在 head 置该标志，
+//     避免 DOMContentLoaded 自动初始化先造一个默认实例占住 DOM/监听（CL545 评审 r1 SEC-1：cloud 校验被旁路）
+//   - 新增 destroy()：清定时器（lockTimer / rejectTimer / 时间戳 setInterval / 在途 fetch abort）、
+//     摘 document keydown 监听、移除本实例创建的容器/诗词面板/style，并解绑 window.lockScreenInstance
+//   - 修 rejectPin() 的 1s 清空 setTimeout 无代次守卫：wrong_pin 后 1s 内 lock()/unlock() 并重新输入时，
+//     旧定时器仍会清掉新输入（纯 UX，无解锁/令牌影响；CL550 评审 r2 G-r2-3）。现由 _rejectTimer 持有，
+//     lock()/unlock()/restoreUnlocked() 与新一轮 rejectPin() 都会 clearTimeout，回调内再验 verifySeq
+//   - 其余与 v2.0 完全一致（verifyMode local 默认 / cloud Supabase RPC、Enter PIN、有效期令牌、i18n）
+//   - 导出 LockScreen.VERSION = { version:'2.1', date:'2026-12-19' }
+// v2.0(2026-12-19): 全局 verifyMode（local 默认 / cloud=Supabase RPC）+ 英文标题 Enter PIN
+//   - 新增 config.verifyMode: 'local'（默认，前端固定逻辑验证，PIN=mmddHH，行为与 v1.6 一致）
+//     | 'cloud'（Supabase RPC 云端校验，密码哈希与失败限流都在库侧，页面只收到 ok/locked）
+//   - 新增 config.supabase { url, key, fn:'verify_passcode', app:'default', timeoutMs:8000 }（仅 cloud 模式使用；
+//     key 传 publishable key（公开凭据），权限完全由 RLS + SECURITY DEFINER 函数决定）
+//   - checkPin() 异步化：cloud 模式 await fetch `POST <url>/rest/v1/rpc/<fn>`（AbortController 超时），
+//     验证中显示「验证中…」并防重入；错误 PIN / 网络离线 / 次数锁定 / 缺配置 分别提示且保持锁屏
+//   - 重开页面仍按本地到期令牌 lockScreenUnlockUntil 免 PIN（cloud 模式同样只是体验缓存，不是授权凭据；
+//     真门控数据需 Supabase Auth + RLS，见 documents/solutions/lock-screen-supabase-verify-design-v1.0-20261219.md）
+//   - 英文默认标题 'Enter Passcode' → 'Enter PIN'（与内部 pinLength/checkPin/#pin-inputs 命名对齐；中文「请输入密码」不变）
+//   - 导出 LockScreen.VERSION = { version:'2.0', date:'2026-12-19' }
 // v1.6(2026-12-18): 国际化 + 文案/默认态调整
 //   - 标题默认改「请输入密码」（英文 locale =「Enter Passcode」）；宿主传 config.title 仍优先
 //   - 有效期选项文案：label「确认有效期为 7 天」、hint「公用/共享设备请勿勾选」（英文见 STRINGS.en）
@@ -49,7 +70,7 @@
 // v1.1: 基础锁屏（PIN=mmddHH、自动锁定、键盘输入、本地存储解锁状态）
 class LockScreen {
   // 版本单一真源（demo 页 title / footer / 契约用例均引用此处）
-  static VERSION = { version: '1.6', date: '2026-12-18' };
+  static VERSION = { version: '2.1', date: '2026-12-19' };
 
   // 多语言文案（zh 默认；en 当浏览器语言首项以 en 开头）
   static STRINGS = {
@@ -59,6 +80,10 @@ class LockScreen {
       validityLabel: '确认有效期为 7 天',
       validityHint: '公用/共享设备请勿勾选',
       poetryHead: '📜 今日诗词',
+      verifying: '验证中…',
+      offline: '无法验证，请检查网络后重试',
+      lockedOut: '尝试次数过多，请稍后再试',
+      missingConfig: '云端验证未配置，请联系管理员',
       locale: 'zh-CN',
       themes: {
         'violet-star': '紫蓝星辰',
@@ -68,11 +93,15 @@ class LockScreen {
       }
     },
     en: {
-      title: 'Enter Passcode',
+      title: 'Enter PIN',
       error: 'Incorrect PIN, try again',
       validityLabel: 'Keep this page unlocked for 7 days',
       validityHint: 'Do not check on shared devices',
       poetryHead: "📜 Today's Poem",
+      verifying: 'Verifying…',
+      offline: 'Cannot verify, check your network and retry',
+      lockedOut: 'Too many attempts, try again later',
+      missingConfig: 'Cloud verify is not configured',
       locale: 'en-US',
       themes: {
         'violet-star': 'Violet Star',
@@ -124,6 +153,10 @@ class LockScreen {
         hint: this.strings.validityHint
       },
       storageKey: 'lockScreenUnlockUntil', // localStorage 到期时间戳键名
+      // 全局验证模式：'local'（默认，前端固定逻辑验证 PIN=mmddHH）| 'cloud'（Supabase RPC 校验）
+      verifyMode: 'local',
+      // cloud 模式参数（publishable key 属公开凭据；哈希/限流在库侧）
+      supabase: { url: '', key: '', fn: 'verify_passcode', app: 'default', timeoutMs: 8000 },
       pinLength: 6, // PIN码长度
       containerId: 'lock-screen-container',
       title: this.strings.title,
@@ -141,6 +174,13 @@ class LockScreen {
     this.currentPin = [];
     this.lockTimer = null;
     this.isLocked = false;
+    this.verifying = false;
+    this.verifySeq = 0;        // 验证代次：lock/unlock/新验证都会 ++，迟到响应据此丢弃（r1 Y3）
+    this._verifyController = null;
+    this._rejectTimer = null;  // 错误 PIN 1s 清空定时器（v2.1：可清可代次守卫）
+    this._keydownHandler = null;
+    this._tsInterval = null;
+    this._styleEl = null;
 
     // 合并主题清单（预设 + config.themes 自定义）
     this.themes = Object.assign(
@@ -165,6 +205,7 @@ class LockScreen {
     this.lockScreen = document.getElementById(this.config.containerId);
     this.pinInputs = document.getElementById('pin-inputs');
     this.errorMessage = document.getElementById('lock-error-message');
+    this.verifyStatusEl = document.getElementById('lock-verify-status');
     this.deleteBtn = document.getElementById('pin-delete-btn');
     this.timestampEl = document.getElementById('lock-timestamp');
     this.validityCheckbox = document.getElementById('lock-validity-checkbox');
@@ -180,7 +221,7 @@ class LockScreen {
 
     // 初始化时间戳
     this.updateTimestamp();
-    setInterval(() => this.updateTimestamp(), 1000);
+    this._tsInterval = setInterval(() => this.updateTimestamp(), 1000);
 
     // 检查是否需要锁定
     this.checkLockStatus();
@@ -368,6 +409,7 @@ class LockScreen {
         <div class="mt-8 text-sm hidden" id="lock-error-message">
           ${this.strings.error}
         </div>
+        <div class="mt-2 text-sm hidden" id="lock-verify-status"></div>
         ${this.buildValidityOptionHTML()}
       </div>
     `;
@@ -435,6 +477,7 @@ class LockScreen {
       .lock-title { color: var(--lock-text); }
       #lock-timestamp { color: var(--lock-text-muted); }
       #lock-error-message { color: var(--lock-error); }
+      #lock-verify-status { color: var(--lock-text-muted); }
 
       .pin-input {
         width: 3rem;
@@ -509,6 +552,7 @@ class LockScreen {
       }
     `;
     document.head.appendChild(style);
+    this._styleEl = style;
   }
 
   // 绑定事件处理程序
@@ -521,8 +565,8 @@ class LockScreen {
     // 删除按钮事件
     this.deleteBtn.addEventListener('click', () => this.handleDelete());
 
-    // 键盘事件支持
-    document.addEventListener('keydown', (e) => {
+    // 键盘事件支持（v2.1：保存 handler 引用，destroy() 可摘）
+    this._keydownHandler = (e) => {
       // 只有锁屏界面显示时才响应键盘输入
       if (!this.lockScreen.classList.contains('hidden')) {
         // 数字键
@@ -541,11 +585,13 @@ class LockScreen {
           this.checkPin();
         }
       }
-    });
+    };
+    document.addEventListener('keydown', this._keydownHandler);
   }
 
   // 处理数字输入
   handleNumberInput(number) {
+    if (this.verifying) return;
     if (this.currentPin.length < this.config.pinLength) {
       this.currentPin.push(number);
       this.updatePinInputs();
@@ -558,6 +604,7 @@ class LockScreen {
 
   // 处理删除
   handleDelete() {
+    if (this.verifying) return;
     if (this.currentPin.length > 0) {
       this.currentPin.pop();
       this.updatePinInputs();
@@ -591,36 +638,129 @@ class LockScreen {
     }).replace(/\//g, '/').replace(',', '');
   }
 
-  // 检查PIN码是否正确
-  checkPin() {
-    // 获取当前日期的mmddHH作为正确PIN码
+  // 检查PIN码是否正确（verifyMode：local=前端固定逻辑 mmddHH；cloud=Supabase RPC）
+  async checkPin() {
+    if (this.verifying) return;
+    const enteredPin = this.currentPin.join('');
+    if (enteredPin.length !== this.config.pinLength) return;
+
+    if (this.config.verifyMode === 'cloud') {
+      const seq = ++this.verifySeq;
+      this.verifying = true;
+      this.errorMessage.classList.add('hidden');
+      if (this.verifyStatusEl) {
+        this.verifyStatusEl.textContent = this.strings.verifying;
+        this.verifyStatusEl.classList.remove('hidden');
+      }
+      let res;
+      try {
+        res = await this.cloudVerify(enteredPin);
+      } finally {
+        if (seq === this.verifySeq) {
+          this.verifying = false;
+          this.hideVerifyStatus();
+        }
+      }
+      // 迟到响应（期间 lock()/unlock()/新一轮验证已推进代次）⇒ 丢弃，不动锁屏态/输入/令牌
+      if (seq !== this.verifySeq) return;
+      if (res && res.ok) {
+        this.unlock();
+        return;
+      }
+      this.showError(this.verifyFailureMessage(res));
+      this.rejectPin();
+      return;
+    }
+
+    // local（默认）：当前日期的 mmddHH 作为正确 PIN 码
     const now = new Date();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
     const hour = String(now.getHours()).padStart(2, '0');
     const correctPin = month + day + hour;
 
-    const enteredPin = this.currentPin.join('');
-
     if (enteredPin === correctPin) {
-      // 解锁成功
       this.unlock();
     } else {
-      // 解锁失败
-      this.errorMessage.classList.remove('hidden');
+      this.showError(this.strings.error);
+      this.rejectPin();
+    }
+  }
 
-      // 震动效果
-      const inputs = this.pinInputs.querySelectorAll('input');
-      inputs.forEach(input => {
-        input.classList.add('pin-input-error');
-        setTimeout(() => input.classList.remove('pin-input-error'), 500);
+  // cloud 校验结果 → 提示文案
+  verifyFailureMessage(res) {
+    if (res && res.error === 'config') return this.strings.missingConfig;
+    if (res && res.locked) return this.strings.lockedOut + (res.retryAfterS ? ` (${res.retryAfterS}s)` : '');
+    if (res && res.error) return this.strings.offline;
+    return this.strings.error;
+  }
+
+  // 调 Supabase RPC：POST <url>/rest/v1/rpc/<fn>，body { pin, app }；返回 { ok, locked, retryAfterS, error? }
+  async cloudVerify(pin) {
+    const c = this.config.supabase || {};
+    if (!c.url || !c.key) return { ok: false, error: 'config' };
+    const fn = c.fn || 'verify_passcode';
+    const url = String(c.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + fn;
+    const timeoutMs = c.timeoutMs || 8000;
+    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    this._verifyController = controller;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'apikey': c.key, 'Authorization': 'Bearer ' + c.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pin, app: c.app || 'default' }),
+        signal: controller ? controller.signal : undefined
       });
+      if (!resp.ok) return { ok: false, error: 'http' };
+      const data = await resp.json();
+      const ok = data === true || !!(data && data.ok === true);
+      return {
+        ok: ok,
+        locked: !!(data && data.locked),
+        retryAfterS: (data && data.retry_after_s) || 0
+      };
+    } catch (e) {
+      return { ok: false, error: 'network' };
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (this._verifyController === controller) this._verifyController = null;
+    }
+  }
 
-      // 清空输入
-      setTimeout(() => {
-        this.currentPin = [];
-        this.updatePinInputs();
-      }, 1000);
+  // 显示错误提示
+  showError(text) {
+    this.errorMessage.textContent = text;
+    this.errorMessage.classList.remove('hidden');
+  }
+
+  // 隐藏「验证中…」提示
+  hideVerifyStatus() {
+    if (this.verifyStatusEl) this.verifyStatusEl.classList.add('hidden');
+  }
+
+  // 错误 PIN 反馈：抖动 + 1s 后清空输入（v2.1：定时器由 _rejectTimer 持有，代次不符则丢弃）
+  rejectPin() {
+    const inputs = this.pinInputs.querySelectorAll('input');
+    inputs.forEach(input => {
+      input.classList.add('pin-input-error');
+      setTimeout(() => input.classList.remove('pin-input-error'), 500);
+    });
+    if (this._rejectTimer) clearTimeout(this._rejectTimer);
+    const seq = this.verifySeq;
+    this._rejectTimer = setTimeout(() => {
+      this._rejectTimer = null;
+      if (seq !== this.verifySeq) return; // 期间已 lock()/unlock()/新一轮验证 ⇒ 不动新输入
+      this.currentPin = [];
+      this.updatePinInputs();
+    }, 1000);
+  }
+
+  // 取消在途的错误 PIN 清空定时器（v2.1）
+  clearRejectTimer() {
+    if (this._rejectTimer) {
+      clearTimeout(this._rejectTimer);
+      this._rejectTimer = null;
     }
   }
 
@@ -636,6 +776,15 @@ class LockScreen {
     this.currentPin = [];
     this.updatePinInputs();
     this.resetValidityOption();
+    this.clearRejectTimer();
+    this.verifySeq++;
+    if (this._verifyController) {
+      try { this._verifyController.abort(); } catch (e) {}
+    }
+    this.verifying = false;
+    this.hideVerifyStatus();
+    this.errorMessage.classList.add('hidden');
+    this.errorMessage.textContent = this.strings.error;
     if (options && options.revokeValidity === true) {
       this.revokeValidity();
     }
@@ -667,8 +816,13 @@ class LockScreen {
   unlock(callback) {
     this.lockScreen.classList.add('hidden');
     this.errorMessage.classList.add('hidden');
+    this.errorMessage.textContent = this.strings.error;
     this.currentPin = [];
     this.updatePinInputs();
+    this.clearRejectTimer();
+    this.verifySeq++;
+    this.verifying = false;
+    this.hideVerifyStatus();
     this.isLocked = false;
 
     // 记录解屏有效期到期时间戳（勾选 7 天则取 longUnlockValidity，否则 unlockValidity）
@@ -692,6 +846,10 @@ class LockScreen {
     this.errorMessage.classList.add('hidden');
     this.currentPin = [];
     this.updatePinInputs();
+    this.clearRejectTimer();
+    this.verifySeq++;
+    this.verifying = false;
+    this.hideVerifyStatus();
     this.isLocked = false;
     this.resetValidityOption();
     this.startLockTimer();
@@ -727,6 +885,39 @@ class LockScreen {
     }
   }
 
+  // 销毁本实例（v2.1）：清定时器/在途请求、摘文档监听、移除本实例创建的 DOM 与样式、解绑全局实例
+  destroy() {
+    this.clearLockTimer();
+    this.clearRejectTimer();
+    if (this._verifyController) {
+      try { this._verifyController.abort(); } catch (e) {}
+      this._verifyController = null;
+    }
+    this.verifySeq++;
+    if (this._tsInterval !== null && this._tsInterval !== undefined) {
+      clearInterval(this._tsInterval);
+      this._tsInterval = null;
+    }
+    if (this._keydownHandler) {
+      document.removeEventListener('keydown', this._keydownHandler);
+      this._keydownHandler = null;
+    }
+    try {
+      if (this.lockScreen && this.lockScreen.parentNode) this.lockScreen.parentNode.removeChild(this.lockScreen);
+    } catch (e) {}
+    try {
+      const panel = document.getElementById('lock-poetry-panel');
+      if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    } catch (e) {}
+    try {
+      if (this._styleEl && this._styleEl.parentNode) this._styleEl.parentNode.removeChild(this._styleEl);
+      this._styleEl = null;
+    } catch (e) {}
+    if (typeof window !== 'undefined' && window.lockScreenInstance === this) {
+      try { delete window.lockScreenInstance; } catch (e) { window.lockScreenInstance = undefined; }
+    }
+  }
+
   // 获取当前锁定状态
   getIsLocked() {
     return this.isLocked;
@@ -740,6 +931,8 @@ class LockScreen {
 
 // 自动初始化锁屏功能
 document.addEventListener('DOMContentLoaded', () => {
+  // 页面可用 window.__lockScreenAutoInit = false（在 DOMContentLoaded 前置）显式关闭自动初始化（v2.1）
+  if (window.__lockScreenAutoInit === false) return;
   // 检查是否已经初始化过
   if (!window.lockScreenInstance) {
     window.lockScreenInstance = new LockScreen();
