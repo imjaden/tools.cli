@@ -1283,14 +1283,14 @@ window.SB = window.SB || {};
     ].join('');
     document.body.appendChild(mask);
     mask.addEventListener('click', function (ev) {
-      if (ev.target === mask && OPEN_OPTS.closeOnMask !== false) close();
+      if (guardMaskClose(ev, mask)) close();
     });
     mask.querySelector('.sbai-x').addEventListener('click', close);
     mask.querySelector('#sbaiCopy').addEventListener('click', function () {
       copy(mask.querySelector('#sbaiText').value).then(function (ok) { badge(ok); });
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && mask.classList.contains('open') && OPEN_OPTS.closeOnEsc !== false) close();
+      if (guardEscClose(ev, mask)) close();
     });
     return mask;
   }
@@ -1325,6 +1325,14 @@ window.SB = window.SB || {};
     });
   }
 
+  /* CL543-D2：关闭口径守卫抽成纯函数（遮罩点击 / Esc 两条路），供 node 行为断言直测 */
+  function guardMaskClose(ev, mask) {
+    return !!ev && ev.target === mask && OPEN_OPTS.closeOnMask !== false;
+  }
+  function guardEscClose(ev, mask) {
+    return !!ev && ev.key === 'Escape' && !!mask && mask.classList.contains('open') && OPEN_OPTS.closeOnEsc !== false;
+  }
+
   function close() {
     var mask = document.getElementById(ID);
     if (mask) mask.classList.remove('open');
@@ -1346,7 +1354,14 @@ window.SB = window.SB || {};
     var ta = mask.querySelector('#sbaiText');
     var note = mask.querySelector('.sbai-note');
     var custom = mask.querySelector('#sbaiCustom');
-    if (tabs.length < 2) { bar.hidden = true; bar.innerHTML = ''; return null; }
+    if (tabs.length < 2) {
+      bar.hidden = true; bar.innerHTML = ''; bar.onclick = null;
+      /* CL536-D1：早退也要复位上次自定义页签留下的隐藏态（否则纯文本弹窗 textarea/note 仍被藏、custom 空着） */
+      if (ta) ta.hidden = false;
+      if (note) note.hidden = false;
+      if (custom) { custom.hidden = true; custom.innerHTML = ''; }
+      return null;
+    }
     bar.hidden = false;
     bar.innerHTML = tabs.map(function (t, i) {
       return '<button type="button" class="sbai-tab" data-tab="' + i + '">' + esc(t.label) + '</button>';
@@ -1430,7 +1445,10 @@ window.SB = window.SB || {};
     });
   }
 
-  SB.aiDialog = { open: open, close: close, copy: copy, format5w2h: format5w2h, KEYS: W5H2, BADGE_OK: BADGE_OK };
+  SB.aiDialog = { open: open, close: close, copy: copy, format5w2h: format5w2h, KEYS: W5H2, BADGE_OK: BADGE_OK,
+    /* 测试钩子（CL543-D2 / CL536-D1）：node 桩直接驱动真实守卫与页签复位分支 */
+    _test: { guardMaskClose: guardMaskClose, guardEscClose: guardEscClose, renderTabs: renderTabs,
+             setOpts: function (o) { OPEN_OPTS = o || {}; }, getOpts: function () { return OPEN_OPTS; } } };
 })(window.SB);
 
 /* 共享组件 · DOM → PNG 出图（SCRIPT-MINER-CL426，自 slimdown src/shot.js 泛化）
@@ -1822,6 +1840,6 @@ window.SB = window.SB || {};
   } catch (e) { /* 格式视图失败不影响正常页面 */ }
 })();
 </script>
-<!-- build: training-plan @ script-miner 2863a006 2026-12-20 09:50 -->
+<!-- build: training-plan @ script-miner 1f80a343 2026-12-20 22:13 -->
 </body>
 </html>

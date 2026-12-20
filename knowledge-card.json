@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
-  "version": "1.11",
-  "updated": "2026-12-17",
+  "version": "1.12",
+  "updated": "2026-12-20",
   "module": {
     "title": "知识卡片 · Knowledge Card",
     "subtitle": "一页知识库：卡片式陈列，每张卡可对话 AI、可存图",
@@ -525,8 +525,8 @@
         "href": "https://html-gen.cli.jaden.tech/demos/drama.html?group=%E5%A4%A7%E6%98%8E%E7%8E%8B%E6%9C%9D1566%EF%BC%882007%EF%BC%89&item=%E6%97%B6%E9%97%B4%E8%BD%B4"
       },
       "colWidths": [
-        "28px",
-        "56px",
+        "30px",
+        "60px",
         "auto"
       ],
       "source": "builtin",
