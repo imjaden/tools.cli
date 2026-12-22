@@ -26,6 +26,10 @@ Sublime Text
 - Command + k, Command + j 展示所有函数代码
 
 Version
+- v2.0.13@2026/12/22
+  1. 车次列表行：未到日期/发车时间的行，日期改「YYYY-MM-DD（N天后|N小时后|N分钟后）星期X」并转 #3498db；已过行日期与车次号统一 #7f8c8d（.train-item.is-past）
+  2. 发车时间改为乘坐城市站点（购票段上车站）的发车时间，移到日期行右侧同排（.train-item-date-row）；无购票段/无站点数据回退首站发车时间
+  3. 车次路线与历时拼接去掉多余空格
 - v2.0.12@2026/11/22
   1. 导出 PNG 整块排除地图控件区 `#map-zoom-controls`（原先只挖掉收起箭头，白底 2×3 网格与其余 5 个图标仍留在图上）
   2. 手机模式开着半透明时导出跟随实际观感：取消导出期强制 `opacity: 1`，只保留 `transition: none`（消灭「屏幕 0.6 / 图里不透明」）
@@ -508,10 +512,17 @@ Version
             min-width: 0;
         }
         
+        .train-item-date-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        
         .train-item-date {
             font-size: 12px;
-            color: #7f8c8d;
-            margin-bottom: 4px;
+            color: #3498db;
         }
         
         .train-item-info {
@@ -537,6 +548,13 @@ Version
             font-size: 14px;
             color: #e67e22;
             font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        /* v2.0.13: 已过日期/发车时间的车次行，日期与车次号统一置灰 */
+        .train-item.is-past .train-item-date,
+        .train-item.is-past .train-item-no {
+            color: #7f8c8d;
         }
         
         .switch-btn {
@@ -2844,6 +2862,72 @@ Version
         let visibleTrainKeys = [];
         
         /**
+         * 【3.0.1】车次行：解析 YYYY-MM-DD 为本地日期分量（不走 UTC，避免时区错位）
+         */
+        function parseTrainDate(dateStr) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+            if (!m) return null;
+            return { y: Number(m[1]), mo: Number(m[2]) - 1, d: Number(m[3]) };
+        }
+        
+        /**
+         * 【3.0.2】车次行：乘坐城市站点的发车时间（购票段上车站）
+         * @description 购票段口径同 resolvePurchasedSegment（URL from/to → train_name 的 A->B）；
+         *              上车站取 departureTime，首站哨兵「起始站」回落 arrivalTime；
+         *              无购票段/无站点数据时回退首站发车时间（TRAIN_LIST.depart_time）
+         */
+        function boardingDepartClock(train, trainData) {
+            const data = trainData && trainData.stations && trainData.stations.length ? trainData : null;
+            if (data) {
+                const segment = resolvePurchasedSegment(data);
+                if (segment && data.stations[segment.fromIndex]) {
+                    const st = data.stations[segment.fromIndex];
+                    if (parseClock(st.departureTime) !== null) return String(st.departureTime).trim();
+                    if (parseClock(st.arrivalTime) !== null) return String(st.arrivalTime).trim();
+                }
+            }
+            const raw = train && train.depart_time;
+            return parseClock(raw) !== null ? String(raw).trim() : '';
+        }
+        
+        /**
+         * 【3.0.3】车次行：倒计时文案（只取最大单位：N分钟后 / N小时后 / N天后）
+         * @returns {string} 已过或日期非法返回 ''（调用方据此判是否已过）
+         * @description 缺发车时间时按当日 23:59 计（当日视为未到）；差值 <= 0 即已过
+         */
+        function formatDepartCountdown(departDate, clockStr, nowMs) {
+            const p = parseTrainDate(departDate);
+            if (!p) return '';
+            const mins = parseClock(clockStr);
+            const dayStart = new Date(p.y, p.mo, p.d, 0, 0, 0, 0).getTime();
+            const targetMs = dayStart + (mins === null ? 23 * 60 + 59 : mins) * 60000;
+            const diff = targetMs - nowMs;
+            if (diff <= 0) return '';
+            const totalMinutes = Math.floor(diff / 60000);
+            if (totalMinutes < 60) return `${totalMinutes}分钟后`;
+            if (diff < 24 * 60 * 60000) return `${Math.floor(totalMinutes / 60)}小时后`;
+            return `${Math.floor(diff / (24 * 60 * 60000))}天后`;
+        }
+        
+        /**
+         * 【3.0.4】车次行：展示口径（日期文案 + 乘坐城市站点发车时间 + 是否已过）
+         */
+        function describeTrainRow(train, trainData, nowMs) {
+            const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const departDate = String((train && train.depart_date) || '').trim();
+            const p = parseTrainDate(departDate);
+            const weekDay = p ? weekDays[new Date(p.y, p.mo, p.d).getDay()] : '';
+            const clock = boardingDepartClock(train, trainData);
+            const countdown = formatDepartCountdown(departDate, clock, nowMs);
+            const past = !countdown;
+            const dateText = p
+                ? (past ? `${departDate} ${weekDay}` : `${departDate}（${countdown}）${weekDay}`)
+                : `${departDate}${weekDay ? ' ' + weekDay : ''}`;
+            const clockText = clock || String((train && train.depart_time) || '').trim();
+            return { dateText, clockText, past };
+        }
+        
+        /**
          * 【3.1】显示车次列表弹框
          * @description 显示车次列表弹框，支持多选功能
          */
@@ -2853,7 +2937,7 @@ Version
             
             body.innerHTML = '';
             
-            const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const nowMs = Date.now();
             
             TRAIN_LIST.forEach((train, index) => {
                 const trainKey = `${train.depart_date.replace(/-/g, '')}-${train.train_no}`;
@@ -2934,12 +3018,10 @@ Version
                     }
                 }
                 
-                const date = new Date(train.depart_date);
-                const weekDay = weekDays[date.getDay()];
-                const dateStr = `${train.depart_date} ${weekDay}`;
+                const row = describeTrainRow(train, trainData, nowMs);
                 
                 const item = document.createElement('div');
-                item.className = 'train-item';
+                item.className = row.past ? 'train-item is-past' : 'train-item';
                 item.dataset.trainKey = trainKey;
                 
                 const isChecked = selectedTrainKeys.includes(trainKey);
@@ -2949,11 +3031,13 @@ Version
                         <input type="checkbox" id="train-${index}" value="${trainKey}" ${isChecked ? 'checked' : ''}>
                     </div>
                     <div class="train-item-content">
-                        <div class="train-item-date">${dateStr}</div>
+                        <div class="train-item-date-row">
+                            <div class="train-item-date">${row.dateText}</div>
+                            <div class="train-item-time">${row.clockText}</div>
+                        </div>
                         <div class="train-item-info">
                             <span class="train-item-no">${train.train_no}</span>
-                            <span class="train-item-route">${train.train_name} ${duration}</span>
-                            <span class="train-item-time">${train.depart_time}</span>
+                            <span class="train-item-route">${train.train_name}${duration}</span>
                         </div>
                     </div>
                 `;
@@ -3123,6 +3207,6 @@ Version
          */
         document.addEventListener('DOMContentLoaded', main);
     </script>
-<!-- build: train-map @ script-miner 09e220c5 2026-12-22 09:44 -->
+<!-- build: train-map @ script-miner 9cd6bdb0 2026-12-22 10:35 -->
 </body>
 </html>
