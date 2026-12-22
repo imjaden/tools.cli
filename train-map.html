@@ -26,6 +26,10 @@ Sublime Text
 - Command + k, Command + j 展示所有函数代码
 
 Version
+- v2.0.14@2026/12/22
+  1. 车次列表行右侧补 10px 留白（.train-item-date-row padding-right），发车时间不再被滚动条遮住
+  2. 购票段徽标时间行改为「车程 13:51-14:51（1小时）」（缺 depart/arrive 回落旧三片拼接，缺 duration 省括号）
+  3. 移动端购票徽标标题/路线 padding-right 82px → 10px；弹窗表头文案改「🚄 高铁车次」；.train-list-header padding 改 8px 20px
 - v2.0.13@2026/12/22
   1. 车次列表行：未到日期/发车时间的行，日期改「YYYY-MM-DD（N天后|N小时后|N分钟后）星期X」并转 #3498db；已过行日期与车次号统一 #7f8c8d（.train-item.is-past）
   2. 发车时间改为乘坐城市站点（购票段上车站）的发车时间，移到日期行右侧同排（.train-item-date-row）；无购票段/无站点数据回退首站发车时间
@@ -441,7 +445,7 @@ Version
         }
         
         .train-list-header {
-            padding: 16px 20px;
+            padding: 8px 20px;
             background: linear-gradient(135deg, #3498db, #2980b9);
             color: white;
             font-size: 18px;
@@ -518,6 +522,8 @@ Version
             align-items: baseline;
             gap: 8px;
             margin-bottom: 4px;
+            /* v2.0.14: 右侧留白，避免发车时间被滚动条遮住 */
+            padding-right: 10px;
         }
         
         .train-item-date {
@@ -874,7 +880,7 @@ Version
             .purchased-badge { padding-right: 2px; }
             .purchased-badge .pb-title,
             .purchased-badge .pb-route {
-                padding-right: 82px;
+                padding-right: 10px;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -1106,7 +1112,7 @@ Version
     <div id="train-list-modal" class="train-list-modal">
         <div class="train-list-content">
             <div class="train-list-header">
-                <span>🚄 车次列表（可多选）</span>
+                <span>🚄 高铁车次</span>
                 <button class="train-list-close" onclick="closeTrainListModal()">&times;</button>
             </div>
             <div class="train-list-body" id="train-list-body">
@@ -2281,6 +2287,26 @@ Version
         }
 
         /**
+         * 【5.4.5b】购票段徽标时间行：'车程 13:51-14:51（1小时）'
+         * @description depart 与 arrive 齐备才用新格式（duration 缺则省括号）；
+         *              缺任一端回落旧三片「发车 … · 到站 … · 历时 …」；全缺返回 ''（不渲染该行）
+         */
+        function formatBadgeTimeLine(times) {
+            const t = times || {};
+            const depart = String(t.depart || '').trim();
+            const arrive = String(t.arrive || '').trim();
+            const duration = String(t.duration || '').trim();
+            if (depart && arrive) {
+                return `车程 ${depart}-${arrive}${duration ? `（${duration}）` : ''}`;
+            }
+            const bits = [];
+            if (depart) bits.push(`发车 ${depart}`);
+            if (arrive) bits.push(`到站 ${arrive}`);
+            if (duration) bits.push(`历时 ${duration}`);
+            return bits.join(' · ');
+        }
+
+        /**
          * 【5.4.6】生成购票段 Markdown（精简 6 行，可直接粘贴）
          * @param {object} segment - 购票段 { from, to, fromIndex, toIndex }
          * @param {object} trainData - 车次数据
@@ -2449,10 +2475,7 @@ Version
 
                 const segStations = (trainData.stations || []).filter((s, i) => isInPurchasedSegment(i, segment));
                 const times = segmentTimes(segment, trainData);
-                const timeBits = [];
-                if (times.depart) timeBits.push(`发车 ${times.depart}`);
-                if (times.arrive) timeBits.push(`到站 ${times.arrive}`);
-                if (times.duration) timeBits.push(`历时 ${times.duration}`);
+                const badgeTimeText = formatBadgeTimeLine(times);
 
                 const seat = isBlankValue(trainData.seat) ? '' : String(trainData.seat).trim();
                 const gate = isBlankValue(trainData.ticket_checkpoint) ? '' : String(trainData.ticket_checkpoint).trim();
@@ -2470,7 +2493,7 @@ Version
                     </div>
                     <div class="pb-title">${formatBadgeTitle(trainData)}</div>
                     <div class="pb-route">${segment.from} → ${segment.to}</div>
-                    ${timeBits.length ? `<div class="pb-time">${timeBits.join(' · ')}</div>` : ''}
+                    ${badgeTimeText ? `<div class="pb-time">${badgeTimeText}</div>` : ''}
                     <div class="pb-meta">${trainData.depart_date} · 共 ${segStations.length} 站</div>
                     ${seatBits.length ? `<div class="pb-seat">${seatBits.join(' · ')}</div>` : ''}
                 `;
@@ -3207,6 +3230,6 @@ Version
          */
         document.addEventListener('DOMContentLoaded', main);
     </script>
-<!-- build: train-map @ script-miner 9cd6bdb0 2026-12-22 10:35 -->
+<!-- build: train-map @ script-miner 0c5e3ce4 2026-12-22 12:03 -->
 </body>
 </html>
