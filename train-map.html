@@ -17,15 +17,18 @@ Environments
 
 Dependency
 - Leaflet 1.9.3 - 地图渲染库
-- jQuery 3.7.1 - DOM 操作库
 - Supabase JS SDK 2.x - 数据库客户端
 - Font Awesome 6.2.0 - 图标库
+- （v2.0.16 起移除 jQuery：页内 `$(` 0 处，死依赖；全部外链脚本改 defer）
 
 Sublime Text
 - Command + k, Command + 1 收缩所有函数代码
 - Command + k, Command + j 展示所有函数代码
 
 Version
+- v2.0.16@2026/12/22
+  1. 首屏规范 V2：4 个外链脚本（leaflet / supabase-js / html2canvas）加 defer，移除死依赖 jQuery（页内 $() 0 处）
+  2. 首屏规范 V3/V4：时刻表 tbody 首帧 3 行 .skel-line 骨架行（renderTimetable 清掉）+ 数据门 window.WEB_DATA_READY
 - v2.0.15@2026/12/22
   1. 车次弹窗表头关闭按钮左侧新增「隐藏/显示已过车次」图标按钮（👁 / 🙈），点击切换 .train-list-body 的 hide-past 类隐藏 is-past 行
   2. 隐藏中且已过车次大于 0 时列表首行显示「已隐藏 N 条已过车次」；默认显示全部（内存变量，不写 localStorage）；隐藏不改勾选态
@@ -141,9 +144,8 @@ Version
     -->
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
     
@@ -725,6 +727,16 @@ Version
             font-size: 13px;
         }
         
+        /* v2.0.16: 时刻表首屏骨架（first-paint-and-loading-spec L2；数据到达由 renderTimetable 清掉） */
+        .skel-line {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #eef1f4 25%, #e3e7eb 37%, #eef1f4 63%);
+            background-size: 400% 100%;
+            animation: skel-shine 1.4s ease infinite;
+        }
+        @keyframes skel-shine { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+        
         .timetable-table th {
             background: #f8f9fa;
             padding: 8px 10px;
@@ -1092,7 +1104,7 @@ Version
         var L_NO_TOUCH = false;
         var L_DISABLE_3D = true;
     </script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
     <link rel="canonical" href="https://tools.cli.jaden.tech/train-map.html">
     <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png">
@@ -1139,6 +1151,9 @@ Version
                     </tr>
                 </thead>
                 <tbody id="timetable-tbody">
+                    <tr class="skel-row"><td colspan="3"><div class="skel skel-line"></div></td></tr>
+                    <tr class="skel-row"><td colspan="3"><div class="skel skel-line"></div></td></tr>
+                    <tr class="skel-row"><td colspan="3"><div class="skel skel-line"></div></td></tr>
                 </tbody>
             </table>
         </div>
@@ -1212,7 +1227,12 @@ Version
         // 公开可读凭据（publishable key，等价 anon；写权限已在库侧收回）
         // 来源: secret-manager supabase.publishable-key
         const SUPABASE_KEY = 'sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // v2.0.16：外链脚本改 defer 后，解析期 window.supabase 尚未就绪 ⇒ 客户端改为首次使用时惰性创建
+        let supabaseClient = null;
+        function getSupabaseClient() {
+            if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            return supabaseClient;
+        }
         
         // 全局车次数据（从 Supabase 加载）
         let TRAIN_DATA = {};
@@ -3236,7 +3256,7 @@ Version
             // 一直停在「正在加载车次数据…」。现加超时 + 退避重试，最终失败给出可见错误。
             for (let attempt = 1; attempt <= retries; attempt++) {
                 try {
-                    const query = supabaseClient
+                    const query = getSupabaseClient()
                         .from('train_schedules')
                         .select('id, train_no, train_name, depart_date, ticket_checkpoint, seat, stations, created_at, updated_at')
                         .order('depart_date', { ascending: false })
@@ -3298,6 +3318,8 @@ Version
          * 【7.1】主函数
          * @description 初始化地图，加载车次数据，渲染路线和时刻表
          */
+        window.WEB_DATA_READY = false;   // v2.0.16：数据门（first-paint-and-loading-spec V4）
+
         async function main() {
             try {
                 initMap();
@@ -3320,6 +3342,7 @@ Version
                 }
                 
                 hideLoading();
+                window.WEB_DATA_READY = true;
             } catch (error) {
                 console.error('初始化失败:', error);
                 showError('页面初始化失败，请刷新重试');
@@ -3333,6 +3356,6 @@ Version
          */
         document.addEventListener('DOMContentLoaded', main);
     </script>
-<!-- build: train-map @ script-miner 0fb81b59 2026-12-22 15:09 -->
+<!-- build: train-map @ script-miner 931ff95d 2026-12-22 15:28 -->
 </body>
 </html>

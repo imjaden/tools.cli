@@ -7,12 +7,7 @@
     <meta name="description" content="iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。">
     <meta property="og:title" content="锁屏小组件示例">
     <meta property="og:description" content="iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。">
-  <script src="/assets/js/tailwindcss@3.4.17.js"></script>
   <link href="/assets/css/font-awesome@4.7.0.min.css" rel="stylesheet">
-  <!-- 引入锁屏插件 -->
-  <script src="/lock-screen-plugin@2.1.js"></script>
-  <!-- 引入每日诗词数据（供锁屏今日信息展示，file:// 可用） -->
-  <script src="/today-poetry.json.js"></script>
   <style>
     .code-block {
       position: relative;
@@ -321,6 +316,10 @@ document.getElementById('lock-btn').addEventListener('click', function() {
     <div class="popover-body" id="popoverBody"></div>
   </div>
 
+  <!-- CL588：首屏规范 V2 —— 外部脚本移出 head，在主脚本之前按原顺序同步加载（语义不变） -->
+  <script src="/assets/js/tailwindcss@3.4.17.js"></script>
+  <script src="/lock-screen-plugin@2.1.js"></script>
+  <script src="/today-poetry.json.js"></script>
   <script>
     // 自定义 Popover 函数 - 自动消失版本
     function showPopover(title, message, duration = 1000) {
@@ -441,6 +440,6 @@ document.getElementById('lock-btn').addEventListener('click', function() {
         return ok;
     }
   </script>
-<!-- build: lock-screen @ script-miner 0fb81b59 2026-12-22 15:09 -->
+<!-- build: lock-screen @ script-miner 931ff95d 2026-12-22 15:28 -->
 </body>
 </html>
