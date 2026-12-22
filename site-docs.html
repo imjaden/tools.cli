@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>关于本站</title>
@@ -361,6 +361,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -509,10 +518,9 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>关于本站</h1>
-      <div class="meta">字数: 2,700 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>tools-cli-site-handbook-v1.1-20261121.md</code></span></div>
+      <div class="meta">字数: 2,698 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>tools-cli-site-handbook-v1.1-20261121.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>一句话：tools.cli.jaden.tech 是「个人工具集」的公开门面，内容全部由私有仓 script-miner 的构建器</blockquote>
-<blockquote>pages-manager 生成，产物仓 imjaden/tools.cli 只是它的镜像。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">一句话：tools.cli.jaden.tech 是「个人工具集」的公开门面，内容全部由私有仓 script-miner 的构建器 pages-manager 生成，产物仓 imjaden/tools.cli 只是它的镜像。</div></blockquote>
 <h2 id="1-站点与两仓">1. 站点与两仓</h2>
 <table><thead><tr>
 <th>项</th>
@@ -609,12 +617,12 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </tr>
 <tr>
 <td><code>/lock-screen.html</code></td>
-<td>锁屏小组件</td>
+<td>锁屏组件</td>
 <td>系统</td>
 <td>C</td>
 <td>public</td>
 <td>/lockscreen.html</td>
-<td>iOS 锁屏小组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。</td>
+<td>iOS 锁屏组件（Scriptable）效果示例：时钟、天气与今日诗歌同屏演示。</td>
 </tr>
 <tr>
 <td><code>/brand-colors.html</code></td>
@@ -733,27 +741,15 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <p>三问判据：① <code>file://</code> 直开是否可用 ② 是否有同源后端调用 ③ 是否有 <code>../</code> 跨目录引用。</p>
 <h2 id="5-首页-门户-形态-v1-12-起">5. 首页（门户）形态 · v1.12 起</h2>
 <ul>
-<li><strong>五列单行截断</strong>：页名 20% / 分组 10% / 可见性 10% / 说明 45% / 操作 15%；别名降为页名下小字；</li>
-</ul>
-<p>  <code>table-layout:fixed</code> + ellipsis + hover title 看全文。</p>
-<ul>
-<li><strong>分栏详情</strong>：点页名 → 表格切 2 列（页名 / 别名）+ 右栏详情（需求场景 / 关联工具 / 形态与可见性 / 访问方式）；</li>
-</ul>
-<p>  <code>#p=&lt;slug&gt;</code> 深链；<code>← 列表</code> / Esc / 再点页名退出；&lt;1024px 详情单列覆盖。</p>
-<ul>
-<li><strong>站点档案抽屉</strong>：页脚版本行 <code>工具集 · v1.3(20261117)</code> 点开（§2-17：面板固定 60vw×90vh、</li>
-</ul>
-<p>  内容区独立滚动、数据内联禁 fetch、Esc / 遮罩 / ✕ 三路关闭）——三 tab：📜 发布记录（真源</p>
-<p>  <code>发布记录数据</code>） / 📋 页面清单（按分组） / ℹ️ 本站信息（版本 · 统计 · 形态分布 · 构建器）。</p>
-<ul>
+<li><strong>五列单行截断</strong>：页名 20% / 分组 10% / 可见性 10% / 说明 45% / 操作 15%；别名降为页名下小字； <code>table-layout:fixed</code> + ellipsis + hover title 看全文。</li>
+<li><strong>分栏详情</strong>：点页名 → 表格切 2 列（页名 / 别名）+ 右栏详情（需求场景 / 关联工具 / 形态与可见性 / 访问方式）； <code>#p=&lt;slug&gt;</code> 深链；<code>← 列表</code> / Esc / 再点页名退出；&lt;1024px 详情单列覆盖。</li>
+<li><strong>站点档案抽屉</strong>：页脚版本行 <code>工具集 · v1.3(20261117)</code> 点开（§2-17：面板固定 60vw×90vh、内容区独立滚动、数据内联禁 fetch、Esc / 遮罩 / ✕ 三路关闭）——三 tab：📜 发布记录（真源 <code>发布记录数据</code>） / 📋 页面清单（按分组） / ℹ️ 本站信息（版本 · 统计 · 形态分布 · 构建器）。</li>
 <li><strong>无 JS 降级</strong>：页名保留真实 href；版本行 <code>&lt;noscript&gt;</code> 显示纯文本版本号。</li>
 </ul>
 <h2 id="6-公开面纪律-verify-逐条断言">6. 公开面纪律（verify 逐条断言）</h2>
-<p>门户 HTML <strong>必须含</strong>：<code>id="detailPane"</code> / <code>var DETAIL_DATA</code> / <code>id="docsOverlay"</code> / <code>var DOCS_DATA</code> /</p>
-<p><code>var STATE_DATA</code> / <code>id="hfVersion"</code> / <code>var PAGE_MODE = "site"</code>。</p>
+<p>门户 HTML <strong>必须含</strong>：<code>id="detailPane"</code> / <code>var DETAIL_DATA</code> / <code>id="docsOverlay"</code> / <code>var DOCS_DATA</code> / <code>var STATE_DATA</code> / <code>id="hfVersion"</code> / <code>var PAGE_MODE = "site"</code>。</p>
 <p><strong>必须不含</strong>（正则）：本机绝对路径、内仓目录路径、构建产物目录、本地起服务命令、<code>CL</code> + 两位以上数字、私有工具复制入口、本地 favicon 兜底。</p>
-<p>机制：本地专用代码包在 <code>/<em>__LOCAL_ONLY_START__</em>/ … /<em>__LOCAL_ONLY_END__</em>/</code> 之间，门户构建时</p>
-<p><code>_strip_local_only()</code> 整段剥离并把详情分发器收敛为只调 <code>renderDetailSite()</code>。</p>
+<p>机制：本地专用代码包在 <code>/<em>__LOCAL_ONLY_START__</em>/ … /<em>__LOCAL_ONLY_END__</em>/</code> 之间，门户构建时 <code>_strip_local_only()</code> 整段剥离并把详情分发器收敛为只调 <code>renderDetailSite()</code>。</p>
 <h2 id="7-构建器-pages-manager-能力矩阵">7. 构建器 pages-manager 能力矩阵</h2>
 <table><thead><tr>
 <th>子指令</th>
@@ -803,32 +799,22 @@ pages-manager verify --json
 pages-manager publish --push          # 顺带重生成 index.html
 git commit --only -- index.html                        # 若 publish 报「已同步重生成」
 git push origin main</code></pre>
-<p><strong>只有公开页面内容变了才动产物仓</strong>：源页 / 清单 / 构建器 / 共享资产 / 发布记录 / 伴生文件 → 要发布；</p>
-<p>changelog / features / 测试 / 文档 / 其它 CLI → 只进源仓。</p>
+<p><strong>只有公开页面内容变了才动产物仓</strong>：源页 / 清单 / 构建器 / 共享资产 / 发布记录 / 伴生文件 → 要发布； changelog / features / 测试 / 文档 / 其它 CLI → 只进源仓。</p>
 <h2 id="9-幂等与三道闸门">9. 幂等与三道闸门</h2>
 <ul>
-<li><strong>幂等红线</strong>：dist 不得含 HEAD 派生字段；站点发布记录手写（<code>发布记录数据</code>），不从产物仓</li>
+<li><strong>幂等红线</strong>：dist 不得含 HEAD 派生字段；站点发布记录手写（<code>发布记录数据</code>），不从产物仓 <code>git log</code> 派生 —— 否则每次 publish 都新增提交 ⇒ 产物内容变化 ⇒ publish 自激成提交循环。</li>
+<li><strong>闸门</strong>：① 水印必须包含「构建器 / 清单 / 资产」最近一次提交（堵「先 build 后 commit」）； ② 发布记录最新版本 == <code>site.version</code>；③ publish 成功后自动 localnav。</li>
 </ul>
-<p>  <code>git log</code> 派生 —— 否则每次 publish 都新增提交 ⇒ 产物内容变化 ⇒ publish 自激成提交循环。</p>
-<ul>
-<li><strong>闸门</strong>：① 水印必须包含「构建器 / 清单 / 资产」最近一次提交（堵「先 build 后 commit」）；</li>
-</ul>
-<p>  ② 发布记录最新版本 == <code>site.version</code>；③ publish 成功后自动 localnav。</p>
 <h2 id="10-验收与回滚">10. 验收与回滚</h2>
 <pre><code class="language-bash">grep -o 'build: index @ script-miner [0-9a-f]*' 构建产物目录/index.html
 git -C 产物仓本地副本 log --oneline -1     # site@build: N 页 ← script-miner@&lt;同 SHA&gt;
 curl -sS https://tools.cli.jaden.tech/ | grep -o 'build: index @ script-miner [0-9a-f]*'
 curl -sS -o /dev/null -w '%{http_code}\n' https://tools.cli.jaden.tech/pages-manager.html   # 期望 404</code></pre>
-<p>GitHub Pages 构建耗时 60–90 s：publish 成功 ≠ 线上立刻更新，等水印到位再断言。</p>
-<p>回滚 = 产物仓 <code>git revert &lt;site@build 提交&gt;</code> 后 push；源仓若也 revert，必须重新 build + publish，否则源与产物重新漂移。</p>
+<p>GitHub Pages 构建耗时 60–90 s：publish 成功 ≠ 线上立刻更新，等水印到位再断言。回滚 = 产物仓 <code>git revert &lt;site@build 提交&gt;</code> 后 push；源仓若也 revert，必须重新 build + publish，否则源与产物重新漂移。</p>
 <h2 id="11-治理关联">11. 治理关联</h2>
 <ul>
 <li>本仓规范：<code>发布规范</code>（§9 发布流程 / §10.1–10.5 门户与本地导航）</li>
-<li>上游真源：<code>上游治理规范 cli-args-reference</code></li>
-</ul>
-<p>  §2-17（版本行入口 + 同页抽屉 + 内联数据）、§2-17a（运行时事实不固化）、§8（help 打印）、</p>
-<p>  §9（版本串）、§11（中断收敛）</p>
-<ul>
+<li>上游真源：<code>上游治理规范 cli-args-reference</code> §2-17（版本行入口 + 同页抽屉 + 内联数据）、§2-17a（运行时事实不固化）、§8（help 打印）、 §9（版本串）、§11（中断收敛）</li>
 <li>产物仓 README 由构建器生成（<code>_site_readme</code>）：说明「这是产物、源码在哪、手工只碰 CNAME / .nojekyll / README」。</li>
 </ul>
 <h2 id="12-常见问题">12. 常见问题</h2>
@@ -881,6 +867,38 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://tools.cli.jaden.tech/pages-man
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');
@@ -1129,6 +1147,6 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://tools.cli.jaden.tech/pages-man
   })();
 })();
 </script>
-<!-- build: site-docs @ script-miner ad6ab7c3 2026-12-21 09:21 -->
+<!-- build: site-docs @ script-miner 09e220c5 2026-12-22 09:44 -->
 </body>
 </html>
