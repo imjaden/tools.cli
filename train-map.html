@@ -26,6 +26,9 @@ Sublime Text
 - Command + k, Command + j 展示所有函数代码
 
 Version
+- v2.0.15@2026/12/22
+  1. 车次弹窗表头关闭按钮左侧新增「隐藏/显示已过车次」图标按钮（👁 / 🙈），点击切换 .train-list-body 的 hide-past 类隐藏 is-past 行
+  2. 隐藏中且已过车次大于 0 时列表首行显示「已隐藏 N 条已过车次」；默认显示全部（内存变量，不写 localStorage）；隐藏不改勾选态
 - v2.0.14@2026/12/22
   1. 车次列表行右侧补 10px 留白（.train-item-date-row padding-right），发车时间不再被滚动条遮住
   2. 购票段徽标时间行改为「车程 13:51-14:51（1小时）」（缺 depart/arrive 回落旧三片拼接，缺 duration 省括号）
@@ -455,6 +458,33 @@ Version
             align-items: center;
         }
         
+        .train-list-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .train-list-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 19px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        
+        .train-list-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
         .train-list-close {
             background: none;
             border: none;
@@ -479,6 +509,19 @@ Version
             max-height: calc(80vh - 120px);
             overflow-y: auto;
             padding: 0;
+        }
+        
+        /* v2.0.15: 隐藏已过车次行（纯视觉，不改勾选态与渲染数据） */
+        .train-list-body.hide-past .train-item.is-past {
+            display: none;
+        }
+        
+        .train-list-past-hint {
+            padding: 8px 20px;
+            font-size: 13px;
+            color: #7f8c8d;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ecf0f1;
         }
         
         .train-item {
@@ -1113,7 +1156,10 @@ Version
         <div class="train-list-content">
             <div class="train-list-header">
                 <span>🚄 高铁车次</span>
-                <button class="train-list-close" onclick="closeTrainListModal()">&times;</button>
+                <div class="train-list-actions">
+                    <button class="train-list-toggle" id="train-list-toggle" onclick="togglePastTrainRows()" title="隐藏已过车次" aria-label="隐藏已过车次">👁</button>
+                    <button class="train-list-close" onclick="closeTrainListModal()">&times;</button>
+                </div>
             </div>
             <div class="train-list-body" id="train-list-body">
             </div>
@@ -2883,6 +2929,8 @@ Version
         // ============================================================
         let selectedTrainKeys = [];
         let visibleTrainKeys = [];
+        let showPastTrainRows = true;
+        let pastTrainCount = 0;
         
         /**
          * 【3.0.1】车次行：解析 YYYY-MM-DD 为本地日期分量（不走 UTC，避免时区错位）
@@ -2959,6 +3007,7 @@ Version
             const body = document.getElementById('train-list-body');
             
             body.innerHTML = '';
+            pastTrainCount = 0;
             
             const nowMs = Date.now();
             
@@ -3045,6 +3094,7 @@ Version
                 
                 const item = document.createElement('div');
                 item.className = row.past ? 'train-item is-past' : 'train-item';
+                if (row.past) pastTrainCount += 1;
                 item.dataset.trainKey = trainKey;
                 
                 const isChecked = selectedTrainKeys.includes(trainKey);
@@ -3075,6 +3125,10 @@ Version
                 
                 body.appendChild(item);
             });
+            
+            body.classList.toggle('hide-past', !showPastTrainRows);
+            syncPastToggleButton();
+            updatePastHint();
             
             modal.classList.add('show');
         }
@@ -3117,6 +3171,55 @@ Version
         function closeTrainListModal() {
             const modal = document.getElementById('train-list-modal');
             modal.classList.remove('show');
+        }
+
+        // ============================================================
+        // 【3.4】隐藏/显示已过车次行（CL587）
+        // ============================================================
+
+        /**
+         * 【3.4.1】同步「隐藏/显示已过车次」按钮的图标与 title
+         * @description 显示全部时 👁「隐藏已过车次」，隐藏中 🙈「显示已过车次」
+         */
+        function syncPastToggleButton() {
+            const btn = document.getElementById('train-list-toggle');
+            if (!btn) return;
+            btn.textContent = showPastTrainRows ? '👁' : '🙈';
+            const label = showPastTrainRows ? '隐藏已过车次' : '显示已过车次';
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
+        }
+
+        /**
+         * 【3.4.2】按当前开关重绘「已隐藏 N 条已过车次」提示行
+         * @description 隐藏中且 pastTrainCount 大于 0 才显示；放在列表首行
+         */
+        function updatePastHint() {
+            const body = document.getElementById('train-list-body');
+            if (!body) return;
+            const existing = document.getElementById('train-list-past-hint');
+            const shouldShow = !showPastTrainRows && pastTrainCount > 0;
+            if (shouldShow) {
+                const hint = existing || document.createElement('div');
+                hint.className = 'train-list-past-hint';
+                hint.id = 'train-list-past-hint';
+                hint.textContent = `已隐藏 ${pastTrainCount} 条已过车次`;
+                if (!existing) body.insertBefore(hint, body.firstChild);
+            } else if (existing) {
+                existing.remove();
+            }
+        }
+
+        /**
+         * 【3.4.3】切换已过车次行的隐藏/显示
+         * @description 纯视觉切换：只动 hide-past 类与提示行，不改勾选态与 selectedTrainKeys
+         */
+        function togglePastTrainRows() {
+            showPastTrainRows = !showPastTrainRows;
+            const body = document.getElementById('train-list-body');
+            if (body) body.classList.toggle('hide-past', !showPastTrainRows);
+            syncPastToggleButton();
+            updatePastHint();
         }
 
         // ============================================================
@@ -3230,6 +3333,6 @@ Version
          */
         document.addEventListener('DOMContentLoaded', main);
     </script>
-<!-- build: train-map @ script-miner 0c5e3ce4 2026-12-22 12:03 -->
+<!-- build: train-map @ script-miner 0fb81b59 2026-12-22 15:09 -->
 </body>
 </html>
