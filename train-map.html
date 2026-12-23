@@ -16,16 +16,23 @@ Environments
 - LLM GLM-5 (智谱 AI)
 
 Dependency
-- Leaflet 1.9.3 - 地图渲染库
-- Supabase JS SDK 2.x - 数据库客户端
-- Font Awesome 6.2.0 - 图标库
-- （v2.0.16 起移除 jQuery：页内 `$(` 0 处，死依赖；全部外链脚本改 defer）
+- Leaflet 1.9.3 - 地图渲染库（样式已内联；url(images/…) 指 CDN 绝对地址）
+- Font Awesome 6.2.0 - 图标库（v2.0.18 起非阻塞加载 media=print/onload）
+- （v2.0.16 起移除 jQuery：页内 `$(` 0 处，死依赖；外链脚本改 defer）
+- （v2.0.18 起不再首屏加载 supabase-js（改直连 PostgREST fetch）与 html2canvas（导出图片时按需注入））
 
 Sublime Text
 - Command + k, Command + 1 收缩所有函数代码
 - Command + k, Command + j 展示所有函数代码
 
 Version
+- v2.0.18@2026/12/23
+  1. 默认车次：无 ?no= 时取 TRAIN_LIST 未出行（发车时刻 > now，今日已发车算已过）中最晚近的一场，无则回落 G80 静态兜底（pickDefaultTrainKey）
+  2. 首屏降本：supabase-js → 直连 PostgREST fetch（fetchTrainRowsRest，去 48KB gz JS）；html2canvas 改导出时按需注入（loadHtml2Canvas，去 37KB gz）；leaflet.css 内联；fontawesome 非阻塞（media=print/onload）
+  3. 加载态分阶段文案：初始化地图… → 正在加载车次数据…（setLoadingText）
+- v2.0.17@2026/12/23
+  1. 站点坐标真源外置 projects/12306/station-coords.json（63→90 站，补 G3368 缺的 14 站与在库旧车次缺的 10 站）；`train-timetabler.py coords sync` 注入本页 STATION_COORDINATES（勿手改该块）
+  2. 缺坐标站点除 console.warn 外新增页面可见提示（⚠ N 站缺坐标未绘线（时刻表不受影响）: …）
 - v2.0.16@2026/12/22
   1. 首屏规范 V2：4 个外链脚本（leaflet / supabase-js / html2canvas）加 defer，移除死依赖 jQuery（页内 $() 0 处）
   2. 首屏规范 V3/V4：时刻表 tbody 首帧 3 行 .skel-line 骨架行（renderTimetable 清掉）+ 数据门 window.WEB_DATA_READY
@@ -145,9 +152,668 @@ Version
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <!-- v2.0.18（SCRIPT-MINER-CL590）：不再首屏加载 supabase-js（改直连 REST）与 html2canvas（导出时按需注入） -->
+    <!-- leaflet 1.9.3 样式内联（原为 head 阻塞 CSS；css 内 url(images/…) 改写为绝对 CDN 地址） -->
+    <style>
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+	
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"></noscript>
     
     <title>高铁线路图</title>
     <meta name="description" content="高铁车次全程线路图：途经站点、购票区间高亮、时刻表与座位信息，数据来自 Supabase 只读表。">
@@ -1104,7 +1770,6 @@ Version
         var L_NO_TOUCH = false;
         var L_DISABLE_3D = true;
     </script>
-<script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
     <link rel="canonical" href="https://tools.cli.jaden.tech/train-map.html">
     <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png">
@@ -1227,11 +1892,28 @@ Version
         // 公开可读凭据（publishable key，等价 anon；写权限已在库侧收回）
         // 来源: secret-manager supabase.publishable-key
         const SUPABASE_KEY = 'sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS';
-        // v2.0.16：外链脚本改 defer 后，解析期 window.supabase 尚未就绪 ⇒ 客户端改为首次使用时惰性创建
-        let supabaseClient = null;
-        function getSupabaseClient() {
-            if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-            return supabaseClient;
+        // v2.0.18（SCRIPT-MINER-CL590）：去掉 supabase-js CDN，改为直连 PostgREST（约省 48KB gz 首屏 JS）
+        // 等价于原 supabase-js 的 .from('train_schedules').select(...).order('depart_date', {ascending:false}).limit(10)
+        function fetchTrainRowsRest(limit = 10, timeoutMs = 8000) {
+            const select = 'id,train_no,train_name,depart_date,ticket_checkpoint,seat,stations,created_at,updated_at';
+            const url = `${SUPABASE_URL}/rest/v1/train_schedules?select=${encodeURIComponent(select)}&order=depart_date.desc&limit=${limit}`;
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            return fetch(url, {
+                headers: {
+                    apikey: SUPABASE_KEY,
+                    Authorization: `Bearer ${SUPABASE_KEY}`,
+                    Accept: 'application/json'
+                },
+                signal: ctrl.signal
+            }).then(resp => {
+                if (!resp.ok) {
+                    return resp.text().then(text => {
+                        throw new Error(`Supabase HTTP ${resp.status}${text ? ': ' + String(text).slice(0, 120) : ''}`);
+                    });
+                }
+                return resp.json();
+            }).finally(() => clearTimeout(timer));
         }
         
         // 全局车次数据（从 Supabase 加载）
@@ -1268,30 +1950,27 @@ Version
 ];
 
         // 城市坐标映射表（站名 -> [纬度, 经度, 高亮半径km]）
+        // 真源: projects/12306/station-coords.json（SCRIPT-MINER-CL589）｜改坐标改那里，再跑 `train-timetabler.py coords sync`
         const STATION_COORDINATES = {
-            // 上海方向
             "上海虹桥": [31.1949, 121.3362, 25],
             "苏州北": [31.3696, 120.7429, 17],
-            "昆山南": [31.3706, 120.9540, 12],
+            "昆山南": [31.3706, 120.954, 12],
             "常州北": [31.8463, 120.0127, 15],
-            "丹阳北": [32.0107, 119.5690, 10],
+            "丹阳北": [32.0107, 119.569, 10],
             "镇江南": [32.2044, 119.4333, 12],
             "无锡东": [31.4582, 120.4023, 15],
-            // 南京方向
             "南京南": [31.9568, 118.8463, 20],
             "滁州": [32.2019, 118.3167, 12],
-            "定远": [32.5067, 117.6600, 8],
+            "定远": [32.5067, 117.66, 8],
             "蚌埠南": [32.9167, 117.3631, 12],
-            // 徐州方向
             "徐州东": [34.2092, 117.3368, 15],
             "永城北": [33.9394, 116.3708, 8],
-            // 河南方向
             "商丘": [34.4467, 115.6578, 12],
             "开封北": [34.8178, 114.3519, 12],
             "郑州东": [34.7745, 113.8913, 17],
-            "郑州": [34.7466, 113.6250, 15],
+            "郑州": [34.7466, 113.625, 15],
             "武陟": [35.0775, 113.4117, 8],
-            "修武西": [35.2119, 113.3700, 8],
+            "修武西": [35.2119, 113.37, 8],
             "焦作": [35.2219, 113.2394, 15],
             "郑州航空港": [34.5367, 113.8417, 12],
             "新乡东": [35.3094, 113.9244, 12],
@@ -1305,44 +1984,64 @@ Version
             "扶沟南": [34.0594, 114.3931, 8],
             "周口东": [33.6259, 114.6931, 10],
             "洛阳龙门": [34.6181, 112.4539, 15],
-            // 山东方向
             "济南东": [36.6867, 117.1698, 18],
             "济南西": [36.6512, 116.9418, 18],
             "聊城西": [36.4333, 115.9833, 12],
             "茌平南": [36.4806, 116.2544, 8],
             "淄博北": [36.8306, 118.0533, 12],
             "青岛": [36.0671, 120.3826, 20],
-            // 北京方向
             "北京南": [39.8652, 116.3786, 25],
             "北京西": [39.8946, 116.3222, 25],
             "石家庄": [38.0428, 114.5149, 18],
             "沧州西": [38.4867, 116.8283, 12],
             "天津西": [39.1522, 117.0633, 18],
-            "天津": [39.1333, 117.2000, 18],
+            "天津": [39.1333, 117.2, 18],
             "唐山": [39.6306, 118.1833, 12],
             "秦皇岛": [39.9353, 119.6003, 12],
             "山海关": [39.9781, 119.7756, 10],
-            // 东北方向
             "兴城西": [40.6883, 120.7333, 8],
             "葫芦岛北": [40.7833, 120.8667, 10],
             "锦州南": [41.0833, 121.1167, 12],
             "沈阳北": [41.8292, 123.4333, 20],
-            // 华中方向
-            "武汉": [30.6150, 114.3211, 20],
-            "汉口": [30.6183, 114.2500, 18],
+            "武汉": [30.615, 114.3211, 20],
+            "汉口": [30.6183, 114.25, 18],
             "信阳东": [32.1167, 114.0667, 12],
-            "驻马店西": [32.9800, 114.0167, 10],
+            "驻马店西": [32.98, 114.0167, 10],
             "漯河西": [33.5833, 114.0167, 10],
-            // 华南方向
             "长沙南": [28.1533, 113.0667, 18],
             "广州南": [22.9892, 113.2694, 25],
             "深圳北": [22.6097, 114.0297, 20],
             "香港西九龙": [22.3047, 114.1614, 20],
-            // 西南方向
             "成都东": [30.6289, 104.1367, 20],
             "广元": [32.4356, 105.8439, 12],
-            // 西北方向
-            "西安北": [34.3783, 108.9394, 18]
+            "西安北": [34.3783, 108.9394, 18],
+            "三门峡南": [34.7716, 111.1718, 12],
+            "兰考南": [34.8047, 114.8876, 10],
+            "鄢陵": [34.0933, 114.19, 8],
+            "南昌西": [28.6294, 115.8505, 18],
+            "德安": [29.3253, 115.7526, 8],
+            "庐山": [29.4372, 116.0072, 8],
+            "黄梅东": [30.0703, 115.9367, 8],
+            "太湖南": [30.4653, 116.2033, 8],
+            "合肥西": [31.8486, 117.2114, 13],
+            "淮南南": [32.5816, 117.0207, 10],
+            "颍上北": [32.6325, 116.2328, 8],
+            "阜阳西": [32.89, 115.7797, 12],
+            "沈丘北": [33.4152, 115.1036, 8],
+            "济南": [36.672, 116.99, 20],
+            "淄博": [36.7483, 118.0506, 12],
+            "青州市": [36.7146, 118.4726, 8],
+            "潍坊": [36.7175, 119.03, 12],
+            "合肥南": [31.7697, 117.298, 13],
+            "麻城北": [31.2594, 114.9833, 10],
+            "长春西": [43.8, 125.22, 18],
+            "庐江西": [31.25, 117.28, 8],
+            "上海": [31.2495, 121.456, 20],
+            "全椒": [32.09, 118.27, 10],
+            "红安西": [31.28, 114.62, 8],
+            "曲阜东": [35.5633, 116.98, 10],
+            "内黄": [35.97, 115.78, 8],
+            "新乡南": [35.2711, 113.9123, 8]
         };
         
         // 默认坐标（未找到时使用）
@@ -1471,13 +2170,42 @@ Version
          * @description 在页面顶部显示红色错误提示，5秒后自动消失
          */
         /**
+         * 【7.3.1】按需加载 html2canvas（v2.0.18 / CL590 D6-1）
+         * @description 仅在导出图片时注入 CDN 脚本（首屏省 ~37KB gz + 一次 CDN 请求）；失败可重试
+         */
+        let html2canvasPromise = null;
+        const HTML2CANVAS_CDN = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        function loadHtml2Canvas() {
+            if (typeof window.html2canvas === 'function') return Promise.resolve();
+            if (html2canvasPromise) return html2canvasPromise;
+            html2canvasPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = HTML2CANVAS_CDN;
+                s.async = true;
+                s.onload = () => {
+                    if (typeof window.html2canvas === 'function') resolve();
+                    else { html2canvasPromise = null; reject(new Error('html2canvas 加载后不可用')); }
+                };
+                s.onerror = () => { html2canvasPromise = null; reject(new Error('html2canvas 加载失败（网络）')); };
+                document.head.appendChild(s);
+            });
+            return html2canvasPromise;
+        }
+
+        /**
          * 【7.3】导出当前界面为 PNG（地图 + 时刻表面板）
          * 文件名: 高铁{train_no}路线地图-{YYYYMMDD}.png
          * 底图跨域失败时自动降级为「无底图版」并提示
          */
         async function exportMapImage(btn) {
-            if (typeof html2canvas !== 'function') {
-                showError('图片导出不可用（html2canvas 未加载）');
+            if (btn) btn.disabled = true;
+            document.body.classList.add('is-exporting');
+            try {
+                await loadHtml2Canvas();
+            } catch (e) {
+                document.body.classList.remove('is-exporting');
+                if (btn) btn.disabled = false;
+                showError('图片导出不可用：' + ((e && e.message) || 'html2canvas 加载失败'));
                 return;
             }
             const t = CURRENT_TRAIN || {};
@@ -1503,8 +2231,6 @@ Version
                     setTimeout(() => URL.revokeObjectURL(url), 4000);
                 }, 'image/png');
             };
-            if (btn) btn.disabled = true;
-            document.body.classList.add('is-exporting');
             try {
                 save(await html2canvas(document.body, opts));
             } catch (e) {
@@ -1547,6 +2273,14 @@ Version
             noticeDiv.textContent = message;
             document.body.appendChild(noticeDiv);
             setTimeout(() => noticeDiv.remove(), 8000);
+        }
+
+        /**
+         * 【8.3.1】加载态分阶段文案（v2.0.18 / CL590 D6-5）
+         */
+        function setLoadingText(text) {
+            const el = document.querySelector('#loading-overlay .loading-text');
+            if (el) el.textContent = text;
         }
 
         /**
@@ -1637,7 +2371,13 @@ Version
             const noParam = getUrlParam('no');
             
             if (!noParam) {
-                console.log('未指定车次参数，使用默认 G80（2026-05-25）数据');
+                // v2.0.18（CL590 D4=A）：有未出行车次 ⇒ 默认加载离最近出行的一场；无 ⇒ 回落静态 G80 兜底
+                const autoKey = pickDefaultTrainKey(TRAIN_LIST, TRAIN_DATA, Date.now());
+                if (autoKey && TRAIN_DATA[autoKey]) {
+                    console.log('未指定车次参数，自动加载最近出行车次:', autoKey, TRAIN_DATA[autoKey].train_name);
+                    return TRAIN_DATA[autoKey];
+                }
+                console.log('未指定车次参数，无未出行车次，使用默认 G80（2026-05-25）数据');
                 return DEFAULT_TRAIN_DATA;
             }
             
@@ -1720,6 +2460,8 @@ Version
             });
             if (missing.length > 0) {
                 console.warn(`以下站点缺少坐标，地图已跳过渲染（时刻表不受影响）: ${missing.join('、')}`);
+                // CL589（D3）：缺坐标不再只有 console——页面可见提示（V5 精神：别静默丢信息）
+                showNotice(`⚠️ ${missing.length} 站缺坐标未绘线（时刻表不受影响）: ${missing.join('、')}`);
             }
         }
 
@@ -3019,6 +3761,27 @@ Version
         }
         
         /**
+         * 【3.0.5】默认车次键：TRAIN_LIST 中「未出行」里发车时间最早的一场（v2.0.18 / CL590 D4=A）
+         * @description 未出行 = 发车时刻（乘坐城市站点发车时间；缺则首站 depart_time；都缺按当日 23:59）
+         *              晚于 nowMs；今日已发车算已过（D5=A，与车次列表 is-past 同口径）；无未出行返回 ''
+         */
+        function pickDefaultTrainKey(trainList, trainDataMap, nowMs) {
+            let best = null;
+            (trainList || []).forEach(train => {
+                const key = `${String(train.depart_date || '').replace(/-/g, '')}-${train.train_no}`;
+                const data = trainDataMap && trainDataMap[key];
+                const p = parseTrainDate(train.depart_date);
+                if (!p) return;
+                const mins = parseClock(boardingDepartClock(train, data));
+                const targetMs = new Date(p.y, p.mo, p.d, 0, 0, 0, 0).getTime()
+                    + (mins === null ? 23 * 60 + 59 : mins) * 60000;
+                if (targetMs <= nowMs) return;
+                if (!best || targetMs < best.targetMs) best = { key, targetMs };
+            });
+            return best ? best.key : '';
+        }
+
+        /**
          * 【3.1】显示车次列表弹框
          * @description 显示车次列表弹框，支持多选功能
          */
@@ -3256,16 +4019,14 @@ Version
             // 一直停在「正在加载车次数据…」。现加超时 + 退避重试，最终失败给出可见错误。
             for (let attempt = 1; attempt <= retries; attempt++) {
                 try {
-                    const query = getSupabaseClient()
-                        .from('train_schedules')
-                        .select('id, train_no, train_name, depart_date, ticket_checkpoint, seat, stations, created_at, updated_at')
-                        .order('depart_date', { ascending: false })
-                        .limit(10);
-                    const timeout = new Promise((_, reject) => setTimeout(
-                        () => reject(new Error(`请求超时（${timeoutMs}ms）`)), timeoutMs));
-                    const { data, error } = await Promise.race([query, timeout]);
+                    let data;
+                    try {
+                        data = await fetchTrainRowsRest(10, timeoutMs);
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') throw new Error(`请求超时（${timeoutMs}ms）`);
+                        throw err;
+                    }
 
-                    if (error) throw new Error(error.message || 'Supabase 返回错误');
                     if (!data || data.length === 0) {
                         console.warn('Supabase 返回空数据');
                         return false;
@@ -3322,12 +4083,14 @@ Version
 
         async function main() {
             try {
+                setLoadingText('正在初始化地图…');
                 initMap();
                 bindHeaderButtons();
                 bindLaunchers();
                 mobileTimetableMedia.addEventListener('change', syncTimetableColumns);
                 syncTimetableColumns();
                 
+                setLoadingText('正在加载车次数据…');
                 const loadSuccess = await fetchTrainData();
                 if (!loadSuccess) {
                     console.warn('从 Supabase 加载数据失败，将使用默认数据');
@@ -3356,6 +4119,6 @@ Version
          */
         document.addEventListener('DOMContentLoaded', main);
     </script>
-<!-- build: train-map @ script-miner 473cf1d8 2026-12-22 21:51 -->
+<!-- build: train-map @ script-miner 1b330493 2026-12-23 21:53 -->
 </body>
 </html>
