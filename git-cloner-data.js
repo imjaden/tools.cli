@@ -1,8 +1,152 @@
 // git-cloner 数据文件 —— 生成物，勿手改（页面 git-cloner.html 为源码框架）
-// 生成: git-cloner browser --cache (v1.35)
+// 生成: git-cloner browser --cache (v1.36)
 // 口径: 等价 `git-cloner list --json --range=all`（页面口径 --limit=1000）
 window.GIT_CLONER_DATA = {
   "items": [
+    {
+      "label": "ZuodaoTech-everyone-can-use-english",
+      "path": "~/CodeSpace/git-cloner/ZuodaoTech-everyone-can-use-english",
+      "github": "https://github.com/ZuodaoTech/everyone-can-use-english",
+      "size": "3501KB",
+      "time": "2026-12-25T18:51",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 40277,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "lexmount-moli",
+      "path": "~/CodeSpace/git-cloner/lexmount-moli",
+      "github": "https://github.com/lexmount/moli",
+      "size": "9499KB",
+      "time": "2026-12-25T18:48",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 25556,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "DeadInternetStudios-100x-engineer-skill",
+      "path": "~/CodeSpace/git-cloner/DeadInternetStudios-100x-engineer-skill",
+      "github": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+      "size": "1157KB",
+      "time": "2026-12-25T16:16",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 9747,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "lilinji-English",
+      "path": "~/CodeSpace/git-cloner/lilinji-English",
+      "github": "https://github.com/lilinji/English",
+      "size": "1505KB",
+      "time": "2026-12-25T15:52",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 2309,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "hefengxian-my-ielts",
+      "path": "~/CodeSpace/git-cloner/hefengxian-my-ielts",
+      "github": "https://github.com/hefengxian/my-ielts",
+      "size": "3979KB",
+      "time": "2026-12-25T15:51",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 4680,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "paperclipai-paperclip",
+      "path": "~/CodeSpace/git-cloner/paperclipai-paperclip",
+      "github": "https://github.com/paperclipai/paperclip",
+      "size": "20102KB",
+      "time": "2026-12-25T15:45",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 124239,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "modengsir-speaking-island",
+      "path": "~/CodeSpace/git-cloner/modengsir-speaking-island",
+      "github": "https://github.com/modengsir/speaking-island",
+      "size": "70KB",
+      "time": "2026-12-25T15:41",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 173,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "QingYunA-answer-me-with-html",
+      "path": "~/CodeSpace/git-cloner/QingYunA-answer-me-with-html",
+      "github": "https://github.com/QingYunA/answer-me-with-html",
+      "size": "443KB",
+      "time": "2026-12-25T15:19",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 0,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "kalil0321-reverse-api-engineer",
+      "path": "~/CodeSpace/git-cloner/kalil0321-reverse-api-engineer",
+      "github": "https://github.com/kalil0321/reverse-api-engineer",
+      "size": "393KB",
+      "time": "2026-12-25T15:17",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 0,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "isalicema-skill-doctor",
+      "path": "~/CodeSpace/git-cloner/isalicema-skill-doctor",
+      "github": "https://github.com/isalicema/skill-doctor",
+      "size": "14KB",
+      "time": "2026-12-25T11:15",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 0,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "Agents365-ai-drawio-skill",
+      "path": "~/CodeSpace/git-cloner/Agents365-ai-drawio-skill",
+      "github": "https://github.com/Agents365-ai/drawio-skill",
+      "size": "200KB",
+      "time": "2026-12-25T11:14",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 0,
+      "hot": "",
+      "hot_per_day": 0
+    },
+    {
+      "label": "Graphify-Labs-graphify",
+      "path": "~/CodeSpace/git-cloner/Graphify-Labs-graphify",
+      "github": "https://github.com/Graphify-Labs/graphify",
+      "size": "1477KB",
+      "time": "2026-12-25T09:12",
+      "tags": [],
+      "articles_count": 0,
+      "stars": 164686,
+      "hot": "",
+      "hot_per_day": 0
+    },
     {
       "label": "tt-a1i-archify",
       "path": "~/CodeSpace/git-cloner/tt-a1i-archify",
@@ -786,7 +930,7 @@ window.GIT_CLONER_DATA = {
     }
   ],
   "stats": {
-    "total": 54,
-    "updated_at": "2026-12-24 17:20:31"
+    "total": 66,
+    "updated_at": "2026-12-25 20:09:07"
   }
 };
