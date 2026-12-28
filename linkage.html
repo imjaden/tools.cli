@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<!--
+文章 × 仓库联动页（v1.0.0, 2026-12-28）
+闭环: SCRIPT-MINER-CL600（web2md × git-cloner 关联管理增强）
+数据: 两份静态数据文件前端 join
+  - projects/web2md/web2md-data.js   → window.WEB2MD_DATA（items[].{url,title,platform,author,tags,projects}）
+  - efficiency/git-cloner-data.js    → window.GIT_CLONER_DATA（items[].{label,owner_repo,github,tags,articles,articles_count}）
+  file:// 直开与 9090 / 发布扁平页均可读（路径按载体自适应：见 pageUrl）
+能力:
+  1. 统一关键词检索：命中仓库（label/owner_repo/github/tags + 其关联文章标题）与文章（title/url/platform/author/tags + 其关联仓库）
+  2. 标签筛选（两侧共用 tag id 口径）
+  3. 关联展示：仓库 → 关联文章标题（点击 web2md.html?article=…，旁保原文外链）；文章 → 关联仓库（点击 git-cloner.html?range=all&repo=…）
+  4. 数据体检：未关联仓库 / 未关联文章 / 单边不一致（任一维度的边只在单侧登记）
+原两页（web2md.html / git-cloner.html）保持独立，仅通过深链互跳并指向本页。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章 × 仓库联动</title>
+  <meta name="description" content="web2md 文章与 git-cloner 仓库的联动检索页：按工具/方案关键词同时检索说明文章与开源仓库，并展示关联体检。">
+  <link rel="stylesheet" href="/assets/css/wc-skeleton.css">
+  <script defer src="/assets/js/wc-skeleton.js"></script>
+<style>
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --bg: #0f1117;
+  --surface: #161a23;
+  --surface-2: #1c2230;
+  --border: #2a3140;
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --text-dim: #6b7280;
+  --green: #34d399;
+  --yellow: #fbbf24;
+  --red: #f87171;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 18px 20px 0;
+}
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-300, #a5b4fc); text-decoration: underline; }
+.top {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  max-width: 1400px; margin: 0 auto 12px;
+}
+.top h1 { font-size: 1.25rem; margin: 0; font-weight: 600; }
+.spacer { flex: 1; }
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); border-radius: 8px; padding: 5px 10px;
+  font-size: 0.82rem; cursor: pointer;
+}
+.btn:hover { border-color: var(--cobalt-500); color: var(--cobalt-100); text-decoration: none; }
+.toolbar {
+  max-width: 1400px; margin: 0 auto 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.toolbar input[type="search"] {
+  flex: 1; min-width: 240px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); padding: 7px 10px; font-size: 0.9rem;
+}
+.toolbar input[type="search"]:focus { outline: none; border-color: var(--cobalt-500); }
+.toolbar select {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); padding: 7px 8px; font-size: 0.85rem;
+}
+.desc { max-width: 1400px; margin: 0 auto 10px; color: var(--text-muted); font-size: 0.8rem; }
+.stats {
+  max-width: 1400px; margin: 0 auto 12px;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.stat {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: 3px 11px; font-size: 0.78rem; color: var(--text-muted);
+}
+.stat b { color: var(--text); font-weight: 600; }
+.cols {
+  max-width: 1400px; margin: 0 auto; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;
+}
+@media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.panel-head h2 { font-size: 0.95rem; margin: 0; font-weight: 600; }
+.panel-head .cnt { color: var(--text-muted); font-size: 0.78rem; }
+.item {
+  padding: 11px 12px; border-bottom: 1px solid var(--border);
+}
+.item:last-child { border-bottom: none; }
+.item-title { font-size: 0.92rem; font-weight: 600; word-break: break-word; }
+.item-title a { color: var(--cobalt-100); }
+.item-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px;
+  color: var(--text-muted); font-size: 0.78rem; word-break: break-all;
+}
+.tag {
+  display: inline-block; padding: 0 7px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg);
+  font-size: 0.72rem; color: var(--text-muted); cursor: pointer;
+}
+.tag:hover { border-color: var(--cobalt-500); color: var(--cobalt-100); }
+.rel { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 0.8rem; }
+.rel-label { color: var(--text-dim); margin-right: 4px; }
+.rel-item { display: block; margin: 2px 0; color: var(--text-muted); word-break: break-word; }
+.rel-item a { color: var(--cobalt-300, #a5b4fc); }
+.badge {
+  display: inline-block; margin-left: 6px; padding: 0 6px;
+  border-radius: 999px; font-size: 0.68rem; vertical-align: middle;
+}
+.badge.warn { background: rgba(251, 191, 36, 0.12); color: var(--yellow); border: 1px solid rgba(251, 191, 36, 0.35); }
+.badge.mismatch { background: rgba(248, 113, 113, 0.12); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
+.empty { padding: 22px 12px; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
+.alert {
+  max-width: 1400px; margin: 0 auto 10px; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.1);
+  color: var(--red); font-size: 0.82rem;
+}
+.audit-list { padding: 8px 12px 12px; color: var(--text-muted); font-size: 0.78rem; }
+.audit-list div { margin: 3px 0; word-break: break-word; }
+.audit-list h3 { font-size: 0.82rem; margin: 8px 0 4px; color: var(--text); }
+.footer-wrap { max-width: 1400px; margin: 14px auto 0; }
+</style>
+
+    <link rel="canonical" href="https://tools.cli.jaden.tech/linkage.html">
+    <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png">
+    <meta property="og:title" content="文章仓库联动">
+    <meta property="og:description" content="web2md 说明文章与 git-cloner 开源仓库的联动检索页：按工具/方案关键词同时检索文章与仓库，展示关联边与单边不一致体检。">
+    <meta name="theme-color" content="#6366f1">
+</head>
+<body>
+  <div class="top">
+    <h1>🔗 文章 × 仓库联动</h1>
+    <span class="stat">统一检索 web2md 说明文章与 git-cloner 开源仓库</span>
+    <span class="spacer"></span>
+    <a class="btn" id="navGitCloner" href="#">📦 Git Cloner 列表</a>
+    <a class="btn" id="navWeb2md" href="#">📖 Web2MD 文章列表</a>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="搜索工具/方案关键词（仓库名、owner/repo、文章标题、作者、标签…）">
+    <select id="tagFilter"><option value="">全部标签</option></select>
+    <select id="modeFilter">
+      <option value="all">全部</option>
+      <option value="orphan-repos">仅未关联仓库</option>
+      <option value="orphan-articles">仅未关联文章</option>
+      <option value="mismatch">仅单边不一致</option>
+    </select>
+    <button class="btn" id="resetBtn" type="button">重置</button>
+  </div>
+  <div class="desc">仓库点标题 → git-cloner 分栏详情（?repo=）；文章点标题 → web2md 文章详情（?article=）；🔗 保留原始外链（GitHub / 原文）。</div>
+  <div class="stats" id="stats"></div>
+  <div class="alert" id="alert" style="display:none"></div>
+  <div class="cols">
+    <section class="panel" id="repoPanel">
+      <div class="panel-head"><h2>📦 开源仓库</h2><span class="cnt" id="repoCnt"></span></div>
+      <div id="repoList"></div>
+    </section>
+    <section class="panel" id="articlePanel">
+      <div class="panel-head"><h2>📖 说明文章</h2><span class="cnt" id="articleCnt"></span></div>
+      <div id="articleList"></div>
+    </section>
+  </div>
+  <section class="panel" id="auditPanel" style="max-width:1400px;margin:14px auto 0;">
+    <div class="panel-head"><button class="btn" id="auditToggle" type="button">▸ 数据体检明细</button><span class="cnt" id="auditCnt"></span></div>
+    <div id="auditBody" class="audit-list" style="display:none"></div>
+  </section>
+
+  <div class="footer-wrap">
+    <footer class="wc-footer">
+      <div id="wc-meta-bar"></div>
+      <div class="wc-footer-brand">script-miner · 文章 × 仓库联动（projects/linkage）</div>
+    </footer>
+  </div>
+
+<!-- 数据文件：与两页同源静态 js；发布构建按 basename 重写为 /web2md-data.js 与 /git-cloner-data.js -->
+<script src="/web2md-data.js"></script>
+<script src="/git-cloner-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ── 跨载体链接：file:// / 9090 源目录 / 发布扁平页（/<slug>.html）自适应 ── */
+  var isFile = location.protocol === 'file:';
+  var repoLayout = /(^|\/)(efficiency|projects)\//.test(location.pathname || '');
+  function pageUrl(kind, params) {
+    var map = {
+      gitcloner: isFile ? '../../efficiency/git-cloner.html'
+                        : (repoLayout ? '/efficiency/git-cloner.html' : '/git-cloner.html'),
+      web2md: isFile ? '../web2md/web2md.html'
+                     : (repoLayout ? '/projects/web2md/web2md.html' : '/web2md.html'),
+      linkage: isFile ? 'linkage.html'
+                      : (repoLayout ? '/projects/linkage/linkage.html' : '/linkage.html')
+    };
+    var base = map[kind] || '#';
+    if (!params) return base;
+    var qs = [];
+    Object.keys(params).forEach(function (k) {
+      if (params[k] !== '' && params[k] !== undefined && params[k] !== null) {
+        qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+      }
+    });
+    return qs.length ? (base + '?' + qs.join('&')) : base;
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function normUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    return u.split('#')[0].split('?')[0].replace(/\/+$/, '');
+  }
+  function repoKeyOf(row) {
+    var or = String(row.owner_repo || '').trim();
+    if (!or && row.github) {
+      var m = String(row.github).match(/github\.com\/([^\/]+)\/([^\/#?]+)/i);
+      if (m) or = m[1] + '/' + m[2].replace(/\.git$/i, '');
+    }
+    return or.toLowerCase();
+  }
+  function tagListOf(item) {
+    // 两侧 tags 可能是字符串数组或 {id,display_name} 数组；页面只展示 id 并用于筛选
+    var arr = Array.isArray(item.tags) ? item.tags : [];
+    var out = [];
+    arr.forEach(function (t) {
+      if (!t) return;
+      if (typeof t === 'string') out.push(t);
+      else if (typeof t === 'object') out.push(String(t.id || t.name || t.display_name || ''));
+    });
+    return out.filter(Boolean);
+  }
+
+  var web2md = window.WEB2MD_DATA || null;
+  var gc = window.GIT_CLONER_DATA || null;
+  var alertEl = document.getElementById('alert');
+  if (!web2md || !Array.isArray(web2md.items)) {
+    alertEl.style.display = 'block';
+    alertEl.textContent += '⚠️ web2md-data.js 未加载或形状不符（缺 items）；运行 `web2md browser --cache` 生成。 ';
+  }
+  if (!gc || !Array.isArray(gc.items)) {
+    alertEl.style.display = 'block';
+    alertEl.textContent += '⚠️ git-cloner-data.js 未加载或形状不符（缺 items）；运行 `git-cloner browser --cache` 生成。';
+  }
+  var w2mItems = (web2md && Array.isArray(web2md.items)) ? web2md.items : [];
+  var gcItems = (gc && Array.isArray(gc.items)) ? gc.items : [];
+
+  /* ── 建索引 + 关联边（两侧并集） ── */
+  var repoMap = new Map();      // repoKey -> {key,row,articles:[{urlKey,url,title,platform,sideRepo,sideArticle}]}
+  var articleMap = new Map();   // urlKey -> {row, title, url, repos:[]}
+  var edgeMap = new Map();      // repoKey|urlKey -> {repoKey,urlKey,url,repoTitle,repoPlatform,sideRepo,sideArticle}
+
+  gcItems.forEach(function (row) {
+    var key = repoKeyOf(row);
+    if (!key) return;
+    repoMap.set(key, {key: key, row: row, edges: []});
+  });
+
+  w2mItems.forEach(function (row) {
+    var url = String(row.url || '');
+    var key = normUrl(url);
+    if (!key) return;
+    var title = String(row.title || '');
+    articleMap.set(key, {row: row, key: key, url: url, title: title, edges: []});
+    (Array.isArray(row.projects) ? row.projects : []).forEach(function (p) {
+      if (!p || typeof p !== 'object') return;
+      var rk = String(p.owner_repo || '').toLowerCase();
+      if (!rk && p.url) {
+        var m = String(p.url).match(/github\.com\/([^\/]+)\/([^\/#?]+)/i);
+        if (m) rk = (m[1] + '/' + m[2].replace(/\.git$/i, '')).toLowerCase();
+      }
+      if (!rk) return;
+      var edge = ensureEdge(rk, key, url, title, String(row.platform || ''));
+      edge.sideArticle = true;
+    });
+  });
+
+  gcItems.forEach(function (row) {
+    var key = repoKeyOf(row);
+    if (!key) return;
+    (Array.isArray(row.articles) ? row.articles : []).forEach(function (a) {
+      if (!a || typeof a !== 'object') return;
+      var url = String(a.url || '');
+      var uk = normUrl(url);
+      if (!uk) return;
+      var edge = ensureEdge(key, uk, url, String(a.title || ''),
+                            String(a.platform || ''));
+      edge.sideRepo = true;
+      var art = articleMap.get(uk);
+      if (art && !edge.articleTitle && art.title) edge.articleTitle = art.title;
+    });
+  });
+
+  function ensureEdge(repoKey, urlKey, url, title, platform) {
+    var k = repoKey + '|' + urlKey;
+    var e = edgeMap.get(k);
+    if (!e) {
+      e = {repoKey: repoKey, urlKey: urlKey, url: url,
+           repoTitle: title || '', repoPlatform: platform || '',
+           sideRepo: false, sideArticle: false};
+      edgeMap.set(k, e);
+    } else {
+      if (title && !e.repoTitle) e.repoTitle = title;
+      if (platform && !e.repoPlatform) e.repoPlatform = platform;
+    }
+    var art = articleMap.get(urlKey);
+    if (art && art.title) e.articleTitle = art.title;
+    return e;
+  }
+
+  // 归并到两侧视图 + 统计体检
+  var edges = Array.from(edgeMap.values());
+  edges.forEach(function (e) {
+    var art = articleMap.get(e.urlKey);
+    var repo = repoMap.get(e.repoKey);
+    var displayTitle = (art && art.title) || e.repoTitle || e.url;
+    e.displayTitle = displayTitle;
+    e.articleExists = !!art;
+    e.repoExists = !!repo;
+    if (repo) repo.edges.push(e);
+    if (art) art.edges.push(e);
+  });
+  // 仅单侧登记的边（文章列了 repo 但仓库侧没登记 / 仓库列了文章但文章侧没登记 / 对侧索引缺对象）
+  var mismatchEdges = edges.filter(function (e) {
+    return (e.sideArticle !== e.sideRepo) || !e.repoExists || !e.articleExists;
+  });
+
+  var repoList = Array.from(repoMap.values());
+  var articleList = Array.from(articleMap.values());
+  articleList.forEach(function (a) {
+    a.edges.sort(function (x, y) { return x.repoKey < y.repoKey ? -1 : 1; });
+  });
+  repoList.forEach(function (r) {
+    r.edges.sort(function (x, y) { return (x.displayTitle || x.url) < (y.displayTitle || y.url) ? -1 : 1; });
+  });
+
+  /* ── 标签选项（两侧合并） ── */
+  var tagSet = new Set();
+  repoList.forEach(function (r) { tagListOf(r.row).forEach(function (t) { tagSet.add(t); }); });
+  articleList.forEach(function (a) { tagListOf(a.row).forEach(function (t) { tagSet.add(t); }); });
+  var tagFilterEl = document.getElementById('tagFilter');
+  Array.from(tagSet).sort().forEach(function (t) {
+    var opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    tagFilterEl.appendChild(opt);
+  });
+
+  /* ── 检索与渲染 ── */
+  var qEl = document.getElementById('q');
+  var modeEl = document.getElementById('modeFilter');
+  var initialQ = '';
+  try { initialQ = new URLSearchParams(location.search).get('q') || ''; } catch (e) {}
+  qEl.value = initialQ;
+
+  function normTokens(q) {
+    return String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  }
+  function hitText(tokens, hay) {
+    if (!tokens.length) return true;
+    var s = String(hay || '').toLowerCase();
+    return tokens.every(function (t) { return s.indexOf(t) !== -1; });
+  }
+  function repoHaystack(r) {
+    var parts = [r.row.label, r.key, r.row.github, tagListOf(r.row).join(' '),
+                 r.row.owner_repo];
+    r.edges.forEach(function (e) { parts.push(e.displayTitle, e.url); });
+    return parts.join(' ');
+  }
+  function articleHaystack(a) {
+    var parts = [a.title, a.url, a.row.platform, a.row.author, a.row.author_name,
+                 a.row.id, a.row.article_id, tagListOf(a.row).join(' ')];
+    a.edges.forEach(function (e) {
+      parts.push(e.repoKey, (repoMap.get(e.repoKey) && repoMap.get(e.repoKey).row.label) || '');
+    });
+    return parts.join(' ');
+  }
+  function itemHasTag(item, tag) {
+    if (!tag) return true;
+    return tagListOf(item).indexOf(tag) !== -1;
+  }
+  function repoHasTag(r, tag) {
+    if (!tag) return true;
+    if (itemHasTag(r.row, tag)) return true;
+    // 仓库无标签时，若其关联文章带该标签也算命中（按工具/方案检索口径）
+    return r.edges.some(function (e) {
+      var a = articleMap.get(e.urlKey);
+      return a && itemHasTag(a.row, tag);
+    });
+  }
+  function articleHasTag(a, tag) {
+    if (!tag) return true;
+    if (itemHasTag(a.row, tag)) return true;
+    return a.edges.some(function (e) {
+      var r = repoMap.get(e.repoKey);
+      return r && itemHasTag(r.row, tag);
+    });
+  }
+
+  function renderRepos(list) {
+    var box = document.getElementById('repoList');
+    document.getElementById('repoCnt').textContent = list.length + ' / ' + repoList.length;
+    if (!list.length) { box.innerHTML = '<div class="empty">没有匹配的仓库</div>'; return; }
+    box.innerHTML = list.map(function (r) {
+      var row = r.row;
+      var href = pageUrl('gitcloner', {range: 'all', repo: row.owner_repo || r.key});
+      var gh = row.github || ('https://github.com/' + r.key);
+      var tags = tagListOf(row).map(function (t) {
+        return '<span class="tag" data-tag="' + esc(t) + '">' + esc(t) + '</span>';
+      }).join(' ');
+      var relHtml = r.edges.length
+        ? r.edges.map(function (e) {
+            var title = e.displayTitle || e.url;
+            var w2m = pageUrl('web2md', {article: e.url});
+            return '<span class="rel-item">📖 <a href="' + esc(w2m) + '">' + esc(title) + '</a>' +
+              ' <a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer" title="打开原文">🔗</a>' +
+              (mismatchEdges.indexOf(e) !== -1
+                ? '<span class="badge mismatch" title="关联边只在单侧登记或对侧索引缺失">单边</span>' : '') +
+              '</span>';
+          }).join('')
+        : '<span class="badge warn">未关联文章</span>';
+      return '<div class="item">' +
+        '<div class="item-title"><a href="' + esc(href) + '" title="在 git-cloner 打开项目详情">' + esc(row.label || r.key) + '</a>' +
+        ' <a href="' + esc(gh) + '" target="_blank" rel="noopener noreferrer" title="GitHub">🔗</a></div>' +
+        '<div class="item-meta">' +
+          '<span>' + esc(row.owner_repo || r.key) + '</span>' +
+          (row.stars ? '<span>⭐ ' + esc(row.stars) + '</span>' : '') +
+          (row.size ? '<span>💾 ' + esc(row.size) + '</span>' : '') +
+          (tags ? '<span>' + tags + '</span>' : '') +
+        '</div>' +
+        '<div class="rel"><span class="rel-label">关联文章:</span>' + relHtml + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderArticles(list) {
+    var box = document.getElementById('articleList');
+    document.getElementById('articleCnt').textContent = list.length + ' / ' + articleList.length;
+    if (!list.length) { box.innerHTML = '<div class="empty">没有匹配的文章</div>'; return; }
+    box.innerHTML = list.map(function (a) {
+      var row = a.row;
+      var aid = row.article_id || row.id || a.url;
+      var href = pageUrl('web2md', {article: aid});
+      var tags = tagListOf(row).map(function (t) {
+        return '<span class="tag" data-tag="' + esc(t) + '">' + esc(t) + '</span>';
+      }).join(' ');
+      var relHtml = a.edges.length
+        ? a.edges.map(function (e) {
+            var repo = repoMap.get(e.repoKey);
+            var label = (repo && (repo.row.owner_repo || repo.row.label)) || e.repoKey;
+            var gh = (repo && repo.row.github) || ('https://github.com/' + e.repoKey);
+            var gcl = pageUrl('gitcloner', {range: 'all', repo: label});
+            return '<span class="rel-item">📦 <a href="' + esc(gcl) + '">' + esc(label) + '</a>' +
+              ' <a href="' + esc(gh) + '" target="_blank" rel="noopener noreferrer" title="GitHub">🔗</a>' +
+              (mismatchEdges.indexOf(e) !== -1
+                ? '<span class="badge mismatch" title="关联边只在单侧登记或对侧索引缺失">单边</span>' : '') +
+              '</span>';
+          }).join('')
+        : '<span class="badge warn">未关联仓库</span>';
+      return '<div class="item">' +
+        '<div class="item-title"><a href="' + esc(href) + '" title="在 web2md 打开文章详情">' +
+          esc(a.title || a.url) + '</a>' +
+          ' <a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer" title="打开原文">🔗</a></div>' +
+        '<div class="item-meta">' +
+          (row.platform ? '<span>' + esc(row.platform) + '</span>' : '') +
+          (row.author ? '<span>' + esc(row.author) + '</span>' : '') +
+          (row.publish_date ? '<span>' + esc(row.publish_date) + '</span>' : '') +
+          (tags ? '<span>' + tags + '</span>' : '') +
+        '</div>' +
+        '<div class="rel"><span class="rel-label">关联仓库:</span>' + relHtml + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderStats(fRepos, fArticles) {
+    var e = document.getElementById('stats');
+    var orphanRepos = repoList.filter(function (r) { return !r.edges.length; }).length;
+    var orphanArticles = articleList.filter(function (a) { return !a.edges.length; }).length;
+    var html = [
+      '<span class="stat">仓库 <b>' + repoList.length + '</b></span>',
+      '<span class="stat">文章 <b>' + articleList.length + '</b></span>',
+      '<span class="stat">关联边 <b>' + edges.length + '</b>（匹配后：仓库 <b>' +
+        fRepos + '</b> / 文章 <b>' + fArticles + '</b>）</span>',
+      '<span class="stat">未关联仓库 <b>' + orphanRepos + '</b></span>',
+      '<span class="stat">未关联文章 <b>' + orphanArticles + '</b></span>',
+      '<span class="stat">单边不一致 <b>' + mismatchEdges.length + '</b></span>'
+    ].join('');
+    e.innerHTML = html;
+    document.getElementById('auditCnt').textContent =
+      '未关联仓库 ' + orphanRepos + ' · 未关联文章 ' + orphanArticles + ' · 单边不一致 ' + mismatchEdges.length;
+  }
+
+  function renderAudit() {
+    var box = document.getElementById('auditBody');
+    var orphanRepos = repoList.filter(function (r) { return !r.edges.length; });
+    var orphanArticles = articleList.filter(function (a) { return !a.edges.length; });
+    var blocks = [];
+    blocks.push('<h3>未关联文章的仓库（' + orphanRepos.length + '）</h3>');
+    blocks.push(orphanRepos.length
+      ? orphanRepos.map(function (r) {
+          return '<div>📦 <a href="' + esc(pageUrl('gitcloner', {range: 'all', repo: r.row.owner_repo || r.key})) + '">' +
+            esc(r.row.label || r.key) + '</a> <span class="rel-label">' + esc(r.key) + '</span></div>';
+        }).join('')
+      : '<div>（无）</div>');
+    blocks.push('<h3>未关联仓库的文章（' + orphanArticles.length + '）</h3>');
+    blocks.push(orphanArticles.length
+      ? orphanArticles.map(function (a) {
+          var aid = a.row.article_id || a.row.id || a.url;
+          return '<div>📖 <a href="' + esc(pageUrl('web2md', {article: aid})) + '">' +
+            esc(a.title || a.url) + '</a></div>';
+        }).join('')
+      : '<div>（无）</div>');
+    blocks.push('<h3>单边不一致（' + mismatchEdges.length + '）</h3>');
+    blocks.push(mismatchEdges.length
+      ? mismatchEdges.map(function (e) {
+          var why = [];
+          if (!e.repoExists) why.push('项目侧缺仓库');
+          if (!e.articleExists) why.push('文章侧缺文章');
+          if (e.sideArticle && !e.sideRepo) why.push('仅文章侧登记');
+          if (e.sideRepo && !e.sideArticle) why.push('仅项目侧登记');
+          return '<div>⚠️ ' + esc(e.repoKey) + ' ↔ <a href="' + esc(pageUrl('web2md', {article: e.url})) + '">' +
+            esc(e.displayTitle || e.url) + '</a> <span class="rel-label">（' + esc(why.join(' / ')) + '）</span></div>';
+        }).join('')
+      : '<div>（无）</div>');
+    box.innerHTML = blocks.join('');
+  }
+
+  function applyFilters() {
+    var tokens = normTokens(qEl.value);
+    var tag = tagFilterEl.value;
+    var mode = modeEl.value;
+    var q = qEl.value;
+    var fRepos = repoList.filter(function (r) {
+      if (!hitText(tokens, repoHaystack(r))) return false;
+      if (!repoHasTag(r, tag)) return false;
+      if (mode === 'orphan-repos') return !r.edges.length;
+      if (mode === 'orphan-articles') return false;
+      if (mode === 'mismatch') return r.edges.some(function (e) { return mismatchEdges.indexOf(e) !== -1; });
+      return true;
+    });
+    var fArticles = articleList.filter(function (a) {
+      if (!hitText(tokens, articleHaystack(a))) return false;
+      if (!articleHasTag(a, tag)) return false;
+      if (mode === 'orphan-articles') return !a.edges.length;
+      if (mode === 'orphan-repos') return false;
+      if (mode === 'mismatch') return a.edges.some(function (e) { return mismatchEdges.indexOf(e) !== -1; });
+      return true;
+    });
+    renderRepos(fRepos);
+    renderArticles(fArticles);
+    renderStats(fRepos.length, fArticles.length);
+    try {
+      var params = new URLSearchParams();
+      if (q) params.set('q', q);
+      var qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {}
+  }
+
+  qEl.addEventListener('input', applyFilters);
+  tagFilterEl.addEventListener('change', applyFilters);
+  modeEl.addEventListener('change', applyFilters);
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    qEl.value = ''; tagFilterEl.value = ''; modeEl.value = 'all'; applyFilters();
+  });
+  document.getElementById('auditToggle').addEventListener('click', function () {
+    var body = document.getElementById('auditBody');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    this.textContent = (open ? '▸' : '▾') + ' 数据体检明细';
+  });
+  document.getElementById('repoList').addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('.tag') : null;
+    if (t && t.dataset.tag) { tagFilterEl.value = t.dataset.tag; applyFilters(); }
+  });
+  document.getElementById('articleList').addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('.tag') : null;
+    if (t && t.dataset.tag) { tagFilterEl.value = t.dataset.tag; applyFilters(); }
+  });
+
+  document.getElementById('navGitCloner').href = pageUrl('gitcloner', {range: 'all'});
+  document.getElementById('navWeb2md').href = pageUrl('web2md', {});
+
+  renderAudit();
+  applyFilters();
+
+  if (window.WCSkeleton) {
+    var t1 = (web2md && web2md.stats && web2md.stats.updated_at) ? String(web2md.stats.updated_at) : '未知';
+    var t2 = (gc && gc.stats && gc.stats.updated_at) ? String(gc.stats.updated_at) : '未知';
+    var latest = (t1 > t2) ? t1 : t2;
+    WCSkeleton.setMeta({
+      total: articleList.length,
+      total_unit: ' 篇文章',
+      generated_at: latest,
+      extra: '仓库 ' + repoList.length + ' 个 · 关联边 ' + edges.length + ' 条' +
+             ' · web2md: ' + t1 + ' · git-cloner: ' + t2
+    });
+  }
+})();
+</script>
+<!-- build: linkage @ script-miner f5cc8e5b 2026-12-28 21:55 -->
+</body>
+</html>

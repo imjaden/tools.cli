@@ -1,4 +1,10 @@
 <!--
+版本说明：v3.10.0@2026-12-28
+变更（SCRIPT-MINER-CL602 展示逻辑调整）：① 移除顶部「🏷 标签筛选条」`#tagFilterBar`（保留分类标签 tabs 与标签 pill 筛选/`?tag=` 深链）；② 详情页「📄 关联文章」移至「描述」之后并 `splitFull` 整行展示；③ 搜索弹窗（Cmd+F）在当前筛选范围内实时列出匹配结果（主/副标题、关键字高亮、最多 20 条，↑/↓ 选择，Enter/点击打开分栏详情，Esc 关闭）；④ 标题 `GitCloner · 查阅管理`、title `GitCloner · v3.10(20261228)`。
+版本说明：v3.9.0@2026-12-28
+变更（SCRIPT-MINER-CL601 页内骨架统一）：① 移除日期分布标签 `.range-tabs` 及 range 状态/过滤（恒全量，旧 `?range=` 忽略并从 URL 清理）；② 分类标签 `.tabs-row`（全部 + taxonomy 功能组 6 标签按仓库数降序带计数，`matchTab` 支持 tags 数组；hot-week/hot-month 留在标签筛选条）；③ 标题 `GitCloner · 查阅管理`、document.title `GitCloner · v3.9(20261228)`、标题旁 `↗` 新标签打开 web2md；④ `.table-desc` 改为数据刷新时间 + 手工刷新指令（`git-cloner browser --cache`）；⑤ 右侧搜索/联动/导出/全屏收进 `.header-tools`，分栏态隐藏；⑥ 骨架样式与页头行为抽到 tools/assets wc-skeleton（公共骨架单点化）。
+版本说明：v3.8.0@2026-12-28
+变更（SCRIPT-MINER-CL600 web2md × git-cloner 关联管理）：① 分栏详情「📄 关联文章」渲染文章标题（可点 → web2md 文章详情 `?article=`，旁保 🔗 原文外链）；info 兜底合并 `linked.articles`，列表数据补齐 `articles`/`owner_repo`；② 新增 `?repo=<owner/repo>` 深链（数据到位后打开对应行分栏，当前 range 未命中自动回退 all）；③ 跨页链接按载体自适应（file/9090 源目录/发布扁平页）；④ 头部新增「🔗 联动」入口指向独立联动页 linkage.html。
 版本说明：v3.7.0@2026-12-18
 变更（SCRIPT-MINER-CL549 统一页内骨架）：① 底部 `.wc-footer` + `#wc-meta-bar` 数据时效条（原 `#gcStats` 退场：静态通道取 stats，API 通道取 count+range）；② ▦/⚙ 控件迁 `.tabs-actions`（`.tabs-actions` 由 display:none 改 flex，原 share 按钮一直不可见）；③ 共享 `tools/assets/css/wc-skeleton.css` + `tools/assets/js/wc-skeleton.js`；④ 骨架顺序 `.tabs-row` → `.table-desc` → `.data-table` → `.wc-footer`。
 版本说明：v3.6.1@2026-11-30
@@ -74,7 +80,7 @@ v3.5.0 修正（SCRIPT-MINER-CL387）：静态通道默认 range 回退 all —�
     <meta name="theme-color" content="#24292e">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>仓库克隆</title>
+    <title>GitCloner · v3.10(20261228)</title>
     <meta name="description" content="本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。">
     <meta property="og:title" content="Git 仓库克隆器">
     <meta property="og:description" content="本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。">
@@ -313,33 +319,7 @@ pre code { background: none; padding: 0; }
 
 </style>
 <style>
-/* ── Tabs ── */
-.tabs-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
-.table-tabs { display:flex; gap:4px; overflow-x:auto; flex-wrap:nowrap; flex:1; min-width:0; }
-.table-tabs:empty { display:none; }
-.tabs-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }  /* CL549: 与 .tabs-actions:empty 一致（旧失效规则 display:none 使 ▦/⚙ 不可见） */
-.tabs-actions:empty { display:none; }
-/* 居右分享/Home 按钮（CL005）: 同尺寸 36px 圆角深底, 图标 emoji 全尺寸 font-size 1rem */
-.home-link, .share-link { display:flex; align-items:center; justify-content:center; width:36px; height:36px;
-  border-radius:8px; background:rgba(0,0,0,0.41); text-decoration:none; font-size:1rem; cursor:pointer;
-  border:none; color:inherit; font-family:inherit; flex-shrink:0; line-height:1; }
-.home-link:hover, .share-link:hover { background:rgba(0,0,0,0.6); }
-.tab-btn {
-  padding:5px 14px; border-radius:6px 6px 0 0; cursor:pointer; font-size:0.72rem; font-weight:500;
-  background:var(--surface-900); color:#6b7280; border:1px solid #1a1a2e; border-bottom:none;
-  white-space:nowrap; transition:all 0.15s; user-select:none;
-}
-.tab-btn:hover { background:#1a1a2e; color:#d1d5db; }
-.tab-btn.active { background:var(--cobalt-950); color:var(--cobalt-400); border-color:var(--cobalt-700); }
-.tab-btn .count { display:inline-block; margin-left:4px; padding:1px 5px; border-radius:9999px;
-  font-size:0.55rem; background:rgba(99,102,241,0.15); color:var(--cobalt-400); }
-.tab-btn.active .count { background:rgba(99,102,241,0.25); }
-
-/* ── Header bar ── */
-.table-header { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
-.table-header h1 { font-size:1rem; font-weight:700; margin:0; white-space:nowrap; }
-.table-desc { display:none; margin:-4px 0 10px; font-size:0.78rem; line-height:1.7; color:#9ca3af; word-break:break-word; }
-.table-desc:empty { display:none; }
+/* ── Tabs / Header / .table-desc：CL601 已迁至 tools/assets/css/wc-skeleton.css（.wc-page 作用域） ── */
 /* v3.3.0: 数据文件统计行（读 git-cloner-data.js 的 stats，SCRIPT-MINER-CL023） */
 .gc-stats { display:none;margin:0 0 10px; font-size:0.78rem; color:#9ca3af; }
 .gc-stats:empty { display:none; }
@@ -552,6 +532,18 @@ pre code { background: none; padding: 0; }
 }
 .qs-close-btn:hover { background:#2a2a3e; color:#e0e0e0; }
 .qs-hint { display:flex; justify-content:space-between; padding:4px 18px 12px; font-size:0.62rem; color:#6b7280; }
+/* CL602：搜索弹窗实时结果列表 */
+.qs-results { display:none; max-height:52vh; overflow-y:auto; border-top:1px solid #1a1a2e; padding:4px 0; }
+.qs-results.active { display:block; }
+.qs-result-item { display:flex; align-items:flex-start; gap:8px; padding:7px 18px; cursor:pointer;
+  border-left:2px solid transparent; }
+.qs-result-item:hover, .qs-result-item.selected { background:rgba(79,70,229,0.12); border-left-color:var(--cobalt-500); }
+.qs-result-item .qs-result-idx { flex-shrink:0; min-width:20px; text-align:right; font-size:0.68rem; color:#4b5563; padding-top:2px; }
+.qs-result-body { min-width:0; flex:1; }
+.qs-result-main { font-size:0.82rem; color:#e0e0e0; line-height:1.45; word-break:break-word; }
+.qs-result-sub { margin-top:2px; font-size:0.68rem; color:#6b7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qs-result-item mark.qs-hl { background:rgba(250,204,21,0.25); color:#fde68a; border-radius:2px; padding:0 1px; }
+.qs-empty { padding:10px 18px; font-size:0.75rem; color:#6b7280; }
 /* ── GitHub Corner ── */
 .github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
 .github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
@@ -561,25 +553,8 @@ pre code { background: none; padding: 0; }
 
 </style>
 
-<!-- git-cloner v3.1.0 自定义样式：range tabs + README modal（深色语义变量，与 style-guide 基座统一） -->
+<!-- git-cloner v3.1.0 自定义样式：README modal（深色语义变量，与 style-guide 基座统一；CL601 range tabs 样式已移除） -->
 <style>
-  /* range tabs（在 runtime tabs 之外，服务端 range 过滤） */
-  .range-tabs {
-    display: flex; gap: 4px; padding: 10px 16px 0 16px;
-    background: var(--surface-900); border-bottom: 1px solid var(--border-strong);
-  }
-  .range-tab {
-    padding: 6px 14px; cursor: pointer; border: 1px solid var(--border-soft);
-    background: var(--surface-950);
-    font-size: 0.72rem; font-weight: 500; color: var(--text-muted);
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-    border-bottom: none; transition: all 0.15s;
-  }
-  .range-tab:hover { background: var(--border-soft); color: var(--text-body); }
-  .range-tab.active {
-    color: var(--cobalt-400); border-color: var(--cobalt-700);
-    background: var(--cobalt-950);
-  }
   /* README modal（深色化；结构沿用 v2.0.0） */
   .gc-modal {
     display: none; position: fixed; z-index: 1100; left: 0; top: 0;
@@ -630,36 +605,7 @@ pre code { background: none; padding: 0; }
      本块与 projects/web2md/web2md.html 逐字一致（两页同源 runtime 的公共样式）
      ═══════════════════════════════════════════ -->
 <style>
-/* ── 标签筛选条（组下拉 → 标签多选级联；runtime 内置） ── */
-.tagfilter-bar { display:none; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 10px; margin:0 0 8px;
-  background:var(--surface-900); border:1px solid var(--border-soft); border-radius:var(--radius-lg); }
-.tagfilter-bar .tf-label { font-size:0.68rem; color:var(--text-muted); white-space:nowrap; }
-.tagfilter-bar select { background:var(--surface-850); border:1px solid var(--border-strong); color:var(--text-body);
-  padding:3px 6px; border-radius:var(--radius-sm); font-size:0.7rem; font-family:inherit; outline:none; }
-.tf-multi-wrap { position:relative; display:inline-block; }
-.tf-multi-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:var(--radius-sm);
-  border:1px solid var(--border-strong); background:transparent; color:var(--text-body); cursor:pointer;
-  font-size:0.7rem; font-family:inherit; }
-.tf-multi-btn:hover { border-color:var(--cobalt-600); color:var(--cobalt-400); }
-.tf-multi-btn .tf-count { display:inline-block; padding:0 5px; border-radius:9999px; font-size:0.6rem;
-  background:rgba(99,102,241,0.2); color:var(--cobalt-400); }
-.tf-dropdown { display:none; position:absolute; top:100%; left:0; z-index:60; margin-top:4px; min-width:220px;
-  max-height:320px; overflow-y:auto; background:var(--surface-900); border:1px solid var(--border-strong);
-  border-radius:var(--radius-lg); box-shadow:0 4px 16px rgba(0,0,0,0.4); padding:4px 0; }
-.tf-dropdown.show { display:block; }
-.tf-dropdown .tf-opt { display:flex; align-items:center; gap:6px; padding:4px 12px; font-size:0.72rem;
-  color:var(--text-body); cursor:pointer; white-space:nowrap; }
-.tf-dropdown .tf-opt:hover { background:rgba(79,70,229,0.1); }
-.tf-dropdown .tf-opt input { accent-color:var(--cobalt-500); margin:0; }
-.tf-dropdown .tf-opt-group { margin-left:auto; font-size:0.6rem; color:var(--text-muted); }
-.tf-chips { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-.tf-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:9999px;
-  background:rgba(79,70,229,0.15); border:1px solid var(--cobalt-600); color:var(--cobalt-300); font-size:0.65rem; }
-.tf-chip .tf-x { cursor:pointer; font-weight:700; color:var(--cobalt-400); }
-.tagfilter-bar .tf-clear { display:none; align-items:center; padding:3px 8px; border-radius:var(--radius-sm);
-  border:1px solid var(--border-strong); background:transparent; color:var(--text-muted); cursor:pointer;
-  font-size:0.68rem; font-family:inherit; }
-.tagfilter-bar .tf-clear:hover { color:var(--text-primary); border-color:var(--text-muted); }
+/* CL602：移除顶部标签筛选条（.tagfilter-bar / .tf-* 样式随之退场；分类标签 tabs 与标签 pill 筛选保留） */
 
 /* ── tags/list 列（cell-pill 复用既有样式；补空态与关联链接） ── */
 .data-table .cell-pill.cell-pill-empty { color:var(--text-muted); border-color:var(--border-soft); background:transparent; }
@@ -673,30 +619,14 @@ pre code { background: none; padding: 0; }
 .table-stats .sync-ok { color:#34d399; }
 .table-stats .sync-warn { color:var(--accent-400); }
 .table-stats code { font-family:var(--font-mono); font-size:0.72rem; }
-@media print { .tagfilter-bar { display:none !important; } }
 </style>
-<link rel="stylesheet" href="../tools/assets/css/wc-skeleton.css"><!-- CL549：统一页内骨架底部栏 -->
-<script defer src="../tools/assets/js/wc-skeleton.js"></script>
+<link rel="stylesheet" href="../tools/assets/css/wc-skeleton.css"><!-- CL549/CL601：统一页内骨架 -->
 
 <body>
 
-<div class="wrapper">
+<div class="wrapper wc-page">
 
-<!-- range tabs（runtime 之外，服务端 range 过滤；见 external-script.txt） -->
-<div class="range-tabs" id="rangeTabs"></div>
-
-<!-- 🏷 标签筛选条（组下拉 → 标签多选级联 → 前端过滤 + ?tag=&tagGroup=；无标签数据 → 整条隐藏） -->
-<div class="tagfilter-bar" id="tagFilterBar" style="display:none">
-  <span class="tf-label">🏷 标签筛选</span>
-  <select id="tagGroupSelect" onchange="setTagGroup(this.value)"></select>
-  <div class="tf-multi-wrap">
-    <button class="tf-multi-btn" id="tagMultiBtn" onclick="toggleTagFilterDropdown(event)">🏷 选择标签 <span class="tf-caret">▾</span></button>
-    <div class="tf-dropdown" id="tagDropdown"></div>
-  </div>
-  <div class="tf-chips" id="tagChips"></div>
-  <button class="tf-clear" id="tagClearBtn" onclick="clearTagFilter()">✕ 清除</button>
-</div>
-
+<!-- CL602：顶部标签筛选条已移除；分类标签栏保留 -->
 <div class="tabs-row">
   <div class="table-tabs" id="tabsBar"></div>
   <div class="tabs-actions">
@@ -722,18 +652,21 @@ pre code { background: none; padding: 0; }
 
 <div class="table-main" id="tableMain">
 <div class="table-header">
-  <h1>Git Cloner 列表</h1>
+  <h1 id="pageTitle" data-page="GitCloner" data-version="3.10.0" data-date="20261228">GitCloner · 查阅管理</h1>
+  <a class="wc-title-link" id="peerLinkBtn" href="#" title="打开 Web2Md" target="_blank" rel="noopener noreferrer">↗</a>
   <span class="stat-pill"><span class="num" id="statTotal">0</span> 条</span>
   <span class="stat-pill" style="display:none" id="statFilteredPill"><span class="num" id="statFiltered">0</span> 已筛选</span>
   <span class="stat-pill" style="display:none" id="statSelectedPill"><span class="num" id="statSelected">0</span> 已选</span>
   <span class="filter-pill" style="display:none" id="quickFilterPill"></span>
   <div class="flex-1"></div>
-  <input class="header-search" id="searchInput" placeholder="搜索..." onkeydown="if(event.key==='Enter')doSearch()">
-
-  <button class="btn btn-ghost btn-sm" id="exportBtn" title="导出 CSV" style="display:none">📥</button>
-  <button class="fs-btn" id="fsBtn" onclick="toggleFullscreen()" title="全屏 (F)">⛶</button>
+  <div class="header-tools">
+    <input class="header-search" id="searchInput" placeholder="搜索..." onkeydown="if(event.key==='Enter')doSearch()">
+    <a class="btn btn-ghost btn-sm" id="linkageNavBtn" href="#" title="文章 × 仓库联动检索">🔗 联动</a>
+    <button class="btn btn-ghost btn-sm" id="exportBtn" title="导出 CSV" style="display:none">📥</button>
+    <button class="fs-btn" id="fsBtn" onclick="toggleFullscreen()" title="全屏 (F)">⛶</button>
+  </div>
 </div>
-<div class="table-desc">本仓克隆的外部项目。点项目名打开分栏详情（含 info API 七字段）；⚙️ 面板可开启默认收起的「本地路径」列；CMD+F 即时搜索。</div>
+<div class="table-desc">数据刷新时间：未知 · 手工刷新：git-cloner browser --cache</div>
 
 <div class="table-wrap">
   <table class="data-table">
@@ -792,13 +725,16 @@ pre code { background: none; padding: 0; }
       <input id="qsInput" placeholder="搜索..." onkeydown="qsHandleKey(event)" oninput="qsOnInput()">
       <button class="qs-close-btn" onclick="quickSearch.close()">Esc</button>
     </div>
+    <div class="qs-results" id="qsResults"></div>
     <div class="qs-hint">
-      <span>Enter 搜索 · Esc 关闭</span>
+      <span>↑↓ 选择 · Enter 打开详情 · Esc 关闭</span>
       <span id="qsMatchCount"></span>
     </div>
   </div>
 </div>
 
+<!-- CL601：wc-skeleton.js 置于 body 末尾（同步加载保证 inline runtime 初始化时 WCSkeleton 已就绪，且避开 head 同步脚本阻塞门禁） -->
+<script src="../tools/assets/js/wc-skeleton.js"></script>
 <!-- v3.6.0 数据层：git-cloner-data.js 改为**懒加载**（CL-XXX）
      —— 有 API 服务时不请求该文件（消除无谓 404 与 console SEVERE），file:// / 无服务时才注入；
      缺失时仍由 gcStaticFallback 的 onerror 走「请执行 git-cloner browser --cache」错误态。 -->
@@ -871,10 +807,11 @@ pre code { background: none; padding: 0; }
     {"key": "github", "label": "GitHub", "sortable": true, "width": "280px", "splitFull": true},
     {"key": "tags", "label": "🏷 标签", "type": "tags", "tagClick": true,
      "width": "190px", "initialHidden": true, "splitFull": true},
-    {"key": "articles", "label": "📄 关联文章", "type": "list", "countKey": "articles_count",
-     "width": "110px", "initialHidden": true, "onCellClick": "split", "listLabel": "title", "listSub": "platform"},
     {"key": "description", "label": "描述", "width": "300px",
      "initialHidden": true, "splitFull": true},
+    {"key": "articles", "label": "📄 关联文章", "type": "list", "countKey": "articles_count",
+     "width": "110px", "initialHidden": true, "onCellClick": "split", "listLabel": "title", "listSub": "platform",
+     "crossLink": "web2md-article", "splitFull": true},
     {"key": "path", "label": "本地路径", "width": "240px",
      "initialHidden": true, "splitFull": true},
     {"key": "size", "label": "大小 (KB)", "type": "number", "sortable": true,
@@ -927,26 +864,9 @@ pre code { background: none; padding: 0; }
   // DATA 初始空数组；启动时由 gcLoadRange() 异步填充
   const DATA = [];
 
-  // range tabs（不走 runtime tabs，自定义切换，调 gcLoadRange 触发服务端 range 过滤）
-  const RANGE_TABS = [
-    {"key": "today", "label": "今天"},
-    {"key": "7d", "label": "最近7天"},
-    {"key": "30d", "label": "最近30天"},
-    {"key": "all", "label": "所有"}
-  ];
-  const RANGE_EMPTY = {
-    "today": "📭 今日未克隆",
-    "7d": "📭 最近7天未克隆",
-    "30d": "📭 最近30天未克隆",
-    "all": "📭 暂无克隆记录"
-  };
-
-  // TABS 故意留空：避免 runtime 在 DATA 加载前渲染 tabs-row 空壳
+  // CL601：日期分布标签与 range 过滤已移除（页面恒全量；旧 ?range= 忽略并清理）
+  // TABS 起手为空：数据到位后由 gcBuildTagTabs() 按 taxonomy 功能组动态填充（TABS[0] = 「全部」）
   const TABS = [];
-
-  // 暴露 RANGE_TABS/RANGE_EMPTY 到 window 供外部 script（selectRange/initRangeTabs）使用
-  window.RANGE_TABS = RANGE_TABS;
-  window.RANGE_EMPTY = RANGE_EMPTY;
 
   // Support columnsSplit for dedicated split-mode columns
   if (OPTIONS && OPTIONS.columnsSplit) {
@@ -1061,6 +981,12 @@ pre code { background: none; padding: 0; }
 
   function matchTab(row, tab) {
     if (tab.match) return row[tab.match] === tab.key;
+    // CL601：分类标签（taxonomy 功能组）按行 _tagIds 数组包含匹配
+    if (tab.field === 'tags' || tab.tags) {
+      var ids = Array.isArray(row._tagIds) ? row._tagIds
+        : normalizeTagArray(row.tags).map(tagIdOf).filter(Boolean);
+      return ids.indexOf(tab.key) !== -1;
+    }
     if (tab.contains) {
       var val = row[tab.field || 'profiles'] || '';
       var target = tab.value || tab.key;
@@ -1146,7 +1072,6 @@ pre code { background: none; padding: 0; }
      口径与 CLI 同源：多标签 = 交集（`list --tag a --tag b`）；标签组 = 组内并集（`list --tag-group g`）
      标签库：数据 js 的 taxonomy（或顶层 groups/tags）优先；缺失 → 从行内 tags 聚合（仅缺组信息，仍可筛选）
      ═══════════════════════════════════════════ */
-  var TAG_FILTER_KEY = 'git-cloner:table:tag-filter';
   var TAG_INDEX = {groups: [], tags: []};
   var tagFilter = {group: '', tags: []};
 
@@ -1156,10 +1081,6 @@ pre code { background: none; padding: 0; }
   function tagDisplay(id) {
     var t = tagById(id);
     return t ? t.display_name : String(id);
-  }
-  function groupDisplay(id) {
-    var g = TAG_INDEX.groups.find(function(x) { return x.id === id; });
-    return g ? g.display_name : String(id);
   }
   function tagFilterActive() { return !!(tagFilter.group || tagFilter.tags.length); }
 
@@ -1210,13 +1131,8 @@ pre code { background: none; padding: 0; }
     idx.tags.sort(function(a, b) { return a.display_name.localeCompare(b.display_name, 'zh'); });
     idx.groups.sort(function(a, b) { return a.display_name.localeCompare(b.display_name, 'zh'); });
     TAG_INDEX = idx;
-    renderTagFilterUI();
     return idx;
   };
-
-  function persistTagFilter() {
-    try { localStorage.setItem(TAG_FILTER_KEY, JSON.stringify(tagFilter)); } catch(e) {}
-  }
 
   // 起手快照读法：loader 会在首次 syncUrlState 前把 ?tag/?tagGroup= 快照到 window.tablePendingTagState
   // （syncUrlState 会把尚未生效的 tag 参数从 URL 剔除，之后再读 location.search 就晚了 —— 与 ?split 同坑）
@@ -1230,119 +1146,27 @@ pre code { background: none; padding: 0; }
     return null;
   }
 
-  // 恢复优先级：URL(?tag=&tagGroup=) > localStorage（与 range 同口径）；非法值忽略，不报错
+  // CL602：筛选条移除后仅从 URL(?tag=&tagGroup=) 恢复（不再从 localStorage 恢复，避免不可见旧筛选状态）
   window.tableRestoreTagState = function() {
-    var fromUrl = (window.tablePendingTagState === undefined) ? readUrlTagState() : window.tablePendingTagState;
-    var state = fromUrl;
-    if (!state) {
-      try { state = JSON.parse(localStorage.getItem(TAG_FILTER_KEY)); } catch(e) { state = null; }
-    }
-    if (!state) { renderTagFilterUI(); return; }
+    var state = (window.tablePendingTagState === undefined) ? readUrlTagState() : window.tablePendingTagState;
+    if (!state) return;
     var gid = String(state.group || '');
     tagFilter.group = (gid && TAG_INDEX.groups.some(function(x) { return x.id === gid; })) ? gid : '';
     var ids = (state.tags || []).map(String).filter(function(id) { return !!tagById(id); });
     tagFilter.tags = ids.filter(function(id, i) { return ids.indexOf(id) === i; });
-    renderTagFilterUI();
     if (tagFilterActive()) { currentPage = 1; render(); syncUrlState(); }
   };
 
-  // 组下拉：切换后标签多选列表按组级联（已选标签保留 —— 不因切换组静默丢筛选）
-  window.setTagGroup = function(gid) {
-    tagFilter.group = gid || '';
-    persistTagFilter();
-    renderTagFilterUI();
-    currentPage = 1;
-    render();
-    syncUrlState();
-  };
-
+  // 标签 pill 点击筛选（筛选条移除后保留该能力；URL 同步 ?tag= 可分享/刷新恢复）
   window.toggleTagFilterId = function(id) {
     id = String(id || '');
     if (!id) return;
     var i = tagFilter.tags.indexOf(id);
     if (i === -1) tagFilter.tags.push(id); else tagFilter.tags.splice(i, 1);
-    persistTagFilter();
-    renderTagFilterUI();
     currentPage = 1;
     render();
     syncUrlState();
   };
-
-  window.clearTagFilter = function() {
-    tagFilter = {group: '', tags: []};
-    persistTagFilter();
-    renderTagFilterUI();
-    currentPage = 1;
-    render();
-    syncUrlState();
-  };
-
-  window.toggleTagFilterDropdown = function(e) {
-    if (e && e.stopPropagation) e.stopPropagation();
-    var dd = document.getElementById('tagDropdown');
-    if (!dd) return;
-    dd.classList.toggle('show');
-  };
-
-  // 筛选条渲染：无任何标签 → 整条隐藏（缺 tags 字段的降级态）
-  function renderTagFilterUI() {
-    var bar = document.getElementById('tagFilterBar');
-    if (!bar) return;
-    if (!TAG_INDEX.tags.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
-    bar.style.display = 'flex';
-    var gsel = document.getElementById('tagGroupSelect');
-    if (gsel) {
-      var opts = ['<option value="">全部组</option>'];
-      TAG_INDEX.groups.forEach(function(g) {
-        opts.push('<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.display_name) + '</option>');
-      });
-      gsel.innerHTML = opts.join('');
-      gsel.value = tagFilter.group;
-    }
-    // 级联：选组后仅列该组标签；组内无标签（taxonomy 缺组信息）→ 回退全量，不出现空下拉
-    var listTags = TAG_INDEX.tags.filter(function(t) { return !tagFilter.group || t.group_id === tagFilter.group; });
-    if (!listTags.length) listTags = TAG_INDEX.tags;
-    var dd = document.getElementById('tagDropdown');
-    if (dd) {
-      dd.innerHTML = listTags.map(function(t) {
-        var on = tagFilter.tags.indexOf(t.id) !== -1;
-        return '<label class="tf-opt"><input type="checkbox"' + (on ? ' checked' : '') +
-          ' onchange="toggleTagFilterId(\'' + escapeAttr(t.id) + '\')">' +
-          '<span>' + escapeHtml(t.display_name) + '</span>' +
-          ((t.group_id && !tagFilter.group) ? '<span class="tf-opt-group">' + escapeHtml(groupDisplay(t.group_id)) + '</span>' : '') +
-          '</label>';
-      }).join('');
-    }
-    var btn = document.getElementById('tagMultiBtn');
-    if (btn) {
-      btn.innerHTML = '🏷 选择标签' + (tagFilter.tags.length ? ' <span class="tf-count">' + tagFilter.tags.length + '</span>' : '') +
-        ' <span class="tf-caret">▾</span>';
-    }
-    var chips = document.getElementById('tagChips');
-    if (chips) {
-      var parts = [];
-      if (tagFilter.group) {
-        parts.push('<span class="tf-chip" title="标签组：组内并集">组: ' + escapeHtml(groupDisplay(tagFilter.group)) +
-          '<span class="tf-x" onclick="event.stopPropagation();setTagGroup(\'\')">✕</span></span>');
-      }
-      tagFilter.tags.forEach(function(id) {
-        parts.push('<span class="tf-chip" title="已选标签：多标签取交集">' + escapeHtml(tagDisplay(id)) +
-          '<span class="tf-x" onclick="event.stopPropagation();toggleTagFilterId(\'' + escapeAttr(id) + '\')">✕</span></span>');
-      });
-      chips.innerHTML = parts.join('');
-    }
-    var clr = document.getElementById('tagClearBtn');
-    if (clr) clr.style.display = tagFilterActive() ? 'inline-flex' : 'none';
-  }
-
-  // 点空白关闭标签多选下拉
-  document.addEventListener('click', function(e) {
-    var dd = document.getElementById('tagDropdown');
-    if (!dd || !dd.classList.contains('show')) return;
-    var wrap = document.querySelector('.tf-multi-wrap');
-    if (wrap && wrap.contains(e.target)) return;
-    dd.classList.remove('show');
-  });
 
   /* ── Render ── */
   function render() {
@@ -1588,6 +1412,22 @@ pre code { background: none; padding: 0; }
     }).join('');
   }
 
+  /* ── CL600 跨页链接：本地源目录（file/9090）与发布扁平页（/<slug>.html）自适应 ── */
+  function gcCrossLink(kind, qs) {
+    var map = {
+      web2md: {file: '../projects/web2md/web2md.html', repo: '/projects/web2md/web2md.html', flat: '/web2md.html'},
+      linkage: {file: '../projects/linkage/linkage.html', repo: '/projects/linkage/linkage.html', flat: '/linkage.html'},
+      gitcloner: {file: 'git-cloner.html', repo: '/efficiency/git-cloner.html', flat: '/git-cloner.html'}
+    }[kind];
+    if (!map) return '#';
+    if (window.WCSkeleton && window.WCSkeleton.crossLink) return window.WCSkeleton.crossLink(map, qs);
+    var isFile = location.protocol === 'file:';
+    var repoLayout = /(^|\/)(efficiency|projects)\//.test(location.pathname || '');
+    var base = isFile ? map.file : (repoLayout ? map.repo : map.flat);
+    return qs ? (base + '?' + qs) : base;
+  }
+  window.gcCrossLink = gcCrossLink;
+
   /* ── CL036 关联条目列表（分栏详情 / 行内展开 / modal 共用）：逐条 url + 主字段 + 次字段 ── */
   function renderRelatedListHtml(items, col) {
     if (!Array.isArray(items) || !items.length) return '<span style="color:var(--text-muted)">（无）</span>';
@@ -1597,7 +1437,7 @@ pre code { background: none; padding: 0; }
       if (!it || typeof it !== 'object') {
         return '<div style="margin:3px 0;line-height:1.7">' + escapeHtml(pillText(it)) + '</div>';
       }
-      var main = (mainKey && it[mainKey]) ? String(it[mainKey]) : pillText(it);
+      var main = (mainKey && it[mainKey]) ? String(it[mainKey]) : (it.url ? String(it.url) : pillText(it));
       var sub = '';
       var sv = subKey ? it[subKey] : undefined;
       if (typeof sv === 'boolean') { if (sv) sub = '✅'; }
@@ -1609,7 +1449,15 @@ pre code { background: none; padding: 0; }
           ' onclick="event.stopPropagation();window.open(' + JSON.stringify(String(it.url)).replace(/"/g, '&quot;') +
           ',\'_blank\',\'noopener,noreferrer\')">🔗</a> ';
       }
-      return '<div style="margin:3px 0;line-height:1.7">' + link + escapeHtml(main) +
+      var mainHtml = escapeHtml(main);
+      if (col && col.crossLink === 'web2md-article' && it.url) {
+        // CL600：标题点击跳 web2md 文章详情（?article=），旁保 🔗 原文外链
+        mainHtml = '<a class="related-link" href="' +
+          escapeHtml(gcCrossLink('web2md', 'article=' + encodeURIComponent(String(it.url)))) +
+          '" title="在 web2md 打开文章详情" onclick="event.stopPropagation()">' +
+          escapeHtml(main) + '</a>';
+      }
+      return '<div style="margin:3px 0;line-height:1.7">' + link + mainHtml +
         (sub ? ' <span style="color:var(--text-muted)">· ' + escapeHtml(sub) + '</span>' : '') + '</div>';
     }).join('');
   }
@@ -1952,9 +1800,7 @@ pre code { background: none; padding: 0; }
     // CL036 标签筛选进 URL（可分享/可刷新保持）：组用 tagGroup，多标签用重复 tag 参数
     if (tagFilter.group) p.set('tagGroup', tagFilter.group);
     tagFilter.tags.forEach(function(id) { p.append('tag', id); });
-    // v3.1.0 页面级扩展：range（服务端过滤，range tabs 在 runtime 之外）也纳入 URL 状态
-    //   —— 本页与 layout-table.html 的唯一差异点，见文件头版本说明
-    if (window.gcRange && window.gcRange !== 'today') p.set('range', window.gcRange);
+    // CL601：不再写入 ?range=（旧 range 参数随 URL 重建被清理）
     var qs = p.toString();
     var url = location.pathname + (qs ? '?' + qs : '');
     try { history.replaceState(null, '', url); } catch(e) {}
@@ -2504,63 +2350,164 @@ pre code { background: none; padding: 0; }
   init();
 
   /* ═══════════════════════════════════════════
-     Quick Search — Cmd+F overlay
+     Quick Search — Cmd+F overlay（CL602：当前筛选范围内实时结果列表）
      ═══════════════════════════════════════════ */
+  var QS_LIMIT = 20;
+  function qsEscapeHtml(s) { return escapeHtml(String(s == null ? '' : s)); }
+  function qsHighlightHtml(text, q) {
+    text = String(text == null ? '' : text);
+    if (!q) return qsEscapeHtml(text);
+    var low = text.toLowerCase(), ql = q.toLowerCase(), out = '', i = 0;
+    while (i <= text.length) {
+      var p = low.indexOf(ql, i);
+      if (p === -1) { out += qsEscapeHtml(text.slice(i)); break; }
+      if (p > i) out += qsEscapeHtml(text.slice(i, p));
+      out += '<mark class="qs-hl">' + qsEscapeHtml(text.slice(p, p + ql.length)) + '</mark>';
+      i = p + ql.length;
+      if (i >= text.length) break;
+    }
+    return out;
+  }
+  function qsSearchKeys() {
+    if (OPTIONS && OPTIONS.searchFields) return OPTIONS.searchFields;
+    return COLUMNS.filter(function(c) { return c.key && c.type !== 'actions' && c.type !== 'videos'; })
+                  .map(function(c) { return c.key; });
+  }
+  // CL602：tags 字段同时匹配标签 id 与中文显示名（输入「工具」可命中 dev-tool）
+  function qsFieldText(row, key) {
+    var v = row[key];
+    if (key === 'tags') {
+      var ids = normalizeTagArray(v).map(tagIdOf).filter(Boolean);
+      if (ids.length) {
+        return ids.map(function(id) {
+          var dn = (typeof tagDisplay === 'function') ? tagDisplay(id) : '';
+          return dn && dn !== id ? id + ' ' + dn : id;
+        }).join('、');
+      }
+    }
+    return cellText(v);
+  }
+
   var quickSearch = {
     overlay: document.getElementById('qsOverlay'),
     input: document.getElementById('qsInput'),
     active: false,
+    results: [],
+    selected: 0,
+    _headerSnapshot: '',
 
     open: function() {
       if (!showSearch) return;
-      // Copy current header search value to popup
-      this.input.value = document.getElementById('searchInput').value;
+      var hi = document.getElementById('searchInput');
+      this._headerSnapshot = hi ? hi.value : '';
+      this.input.value = this._headerSnapshot;
       this.overlay.classList.add('active');
       this.active = true;
-      this.updateMatchCount();
+      this.refresh();
       setTimeout(function() { quickSearch.input.focus(); quickSearch.input.select(); }, 80);
     },
 
     close: function() {
-      // Sync popup value back to header (don't trigger search)
-      document.getElementById('searchInput').value = this.input.value;
+      // 取消/打开详情后恢复打开前的表头搜索值，避免把弹窗关键字误写入表头
+      var hi = document.getElementById('searchInput');
+      if (hi) hi.value = this._headerSnapshot;
       this.overlay.classList.remove('active');
       this.active = false;
+      this.results = [];
+      this.selected = 0;
+      var listEl = document.getElementById('qsResults');
+      if (listEl) { listEl.innerHTML = ''; listEl.classList.remove('active'); }
     },
 
-    submit: function() {
-      // Sync + trigger search
-      document.getElementById('searchInput').value = this.input.value;
-      this.overlay.classList.remove('active');
-      this.active = false;
-      currentPage = 1;
-      render();
-      syncUrlState();
-    },
-
-    updateMatchCount: function() {
-      var el = document.getElementById('qsMatchCount');
-      if (!el) return;
+    refresh: function() {
       var q = this.input.value.toLowerCase().trim();
-      if (!q) { el.textContent = ''; return; }
-      var cnt = DATA.filter(function(row) {
-        return COLUMNS.some(function(col) {
-          if (col.type === 'actions') return false;
-          return cellText(row[col.key]).toLowerCase().indexOf(q) !== -1;
-        });
-      }).length;
-      el.textContent = '匹配 ' + cnt + ' 条';
+      var listEl = document.getElementById('qsResults');
+      var cntEl = document.getElementById('qsMatchCount');
+      if (!q) {
+        this.results = []; this.selected = 0;
+        if (listEl) { listEl.innerHTML = ''; listEl.classList.remove('active'); }
+        if (cntEl) cntEl.textContent = '';
+        return;
+      }
+      var keys = qsSearchKeys();
+      var all = [];
+      for (var i = 0; i < filtered.length; i++) {
+        var row = filtered[i];
+        var hit = keys.some(function(k) { return qsFieldText(row, k).toLowerCase().indexOf(q) !== -1; });
+        if (hit) all.push({idx: i, row: row});
+      }
+      this.results = all.slice(0, QS_LIMIT);
+      this.selected = 0;
+      if (cntEl) cntEl.textContent = '匹配 ' + all.length + ' 条' + (all.length > QS_LIMIT ? ' · 显示前 ' + QS_LIMIT : '');
+      if (!listEl) return;
+      if (!this.results.length) {
+        listEl.innerHTML = '<div class="qs-empty">无匹配结果</div>';
+        listEl.classList.add('active');
+        return;
+      }
+      var self = this;
+      listEl.innerHTML = this.results.map(function(r, pos) {
+        var row = r.row;
+        var main = String(row.label || row.owner_repo || '');
+        var subParts = [];
+        if (row.owner_repo) subParts.push(String(row.owner_repo));
+        else if (row.github) subParts.push(String(row.github));
+        var tagNames = normalizeTagArray(row.tags).map(function(t) {
+          var id = tagIdOf(t);
+          var dn = (typeof tagDisplay === 'function') ? tagDisplay(id) : '';
+          return dn || pillText(t);
+        }).filter(Boolean);
+        if (tagNames.length) subParts.push(tagNames.join('、'));
+        var sub = subParts.join(' · ');
+        return '<div class="qs-result-item' + (pos === self.selected ? ' selected' : '') + '"' +
+          ' onclick="quickSearch.chooseAt(' + pos + ')">' +
+          '<span class="qs-result-idx">' + (pos + 1) + '</span>' +
+          '<div class="qs-result-body"><div class="qs-result-main">' + qsHighlightHtml(main, q) + '</div>' +
+          (sub ? '<div class="qs-result-sub">' + qsHighlightHtml(sub, q) + '</div>' : '') +
+          '</div></div>';
+      }).join('');
+      listEl.classList.add('active');
+      listEl.scrollTop = 0;
+    },
+
+    move: function(delta) {
+      if (!this.results.length) return;
+      this.selected = (this.selected + delta + this.results.length) % this.results.length;
+      var listEl = document.getElementById('qsResults');
+      if (!listEl) return;
+      var items = listEl.querySelectorAll('.qs-result-item');
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.toggle('selected', i === this.selected);
+      }
+      if (items[this.selected] && items[this.selected].scrollIntoView) {
+        items[this.selected].scrollIntoView({block: 'nearest'});
+      }
+    },
+
+    chooseAt: function(pos) {
+      var r = this.results[pos];
+      if (!r) return;
+      this.close();
+      if (window.openSplitAt) window.openSplitAt(r.idx, 'label');
+    },
+
+    chooseSelected: function() {
+      if (!this.results.length) return;
+      this.chooseAt(this.selected);
     }
   };
+  window.quickSearch = quickSearch;
 
-  // Input: live match count update (no header sync)
+  // Input: 实时刷新匹配结果列表
   window.qsOnInput = function() {
-    quickSearch.updateMatchCount();
+    quickSearch.refresh();
   };
 
-  // Keyboard: Enter/Esc handling inside popup
+  // Keyboard: ↑/↓ 选择，Enter 打开详情，Esc 关闭
   window.qsHandleKey = function(e) {
-    if (e.key === 'Enter') { e.preventDefault(); quickSearch.submit(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); quickSearch.move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); quickSearch.move(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); quickSearch.chooseSelected(); }
     else if (e.key === 'Escape') { e.preventDefault(); quickSearch.close(); }
   };
 
@@ -2706,6 +2653,10 @@ pre code { background: none; padding: 0; }
         }
         if (info.clone_time) row.clone_time = info.clone_time;
         if (info.path) row.path = info.path;
+        // CL600：info.linked.articles 兜底（列表数据缺 articles 明细时补上，供详情展示文章标题）
+        if (info.linked && Array.isArray(info.linked.articles) && info.linked.articles.length) {
+          row.articles = info.linked.articles;
+        }
         row._infoLoaded = true;
         _origRenderSplitPreview(row);
       })
@@ -2728,38 +2679,9 @@ pre code { background: none; padding: 0; }
   }
 
   /* ═══════════════════════════════════════════
-     v3.1.0 loader 辅助（range 状态 / 行值归一化 / 数据到位后 URL 恢复）
+     loader 辅助（行值归一化 / 数据到位后 URL 恢复）
+     CL601：日期 range 状态已移除（页面恒全量；旧 ?range= 忽略并清理）
      ═══════════════════════════════════════════ */
-  var RANGE_KEY = 'git-cloner:table:range';
-  var RANGE_KEY_LEGACY = 'git-cloner-range';   // v3.0.0 旧键，读取一次并迁移
-  var RANGE_VALUES = ['today', '7d', '30d', 'all'];
-
-  function gcNormalizeRange(v) {
-    return RANGE_VALUES.indexOf(v) !== -1 ? v : 'today';
-  }
-
-  // range 优先级：URL(?range=) > localStorage(新键) > 旧键(迁移) > today
-  // v3.5.0（CL387）：记录「本次 range 是否来自默认值」——静态回退时据此改取 all（见 gcLoadRange 的 catch）
-  function gcResolveRange() {
-    window.gcRangeDefaulted = false;
-    var fromUrl = null;
-    try { fromUrl = new URLSearchParams(location.search).get('range'); } catch(e) {}
-    if (fromUrl !== null && fromUrl !== undefined && RANGE_VALUES.indexOf(fromUrl) !== -1) return fromUrl;
-    try {
-      var v = localStorage.getItem(RANGE_KEY);
-      if (!v) {
-        v = localStorage.getItem(RANGE_KEY_LEGACY);
-        if (v) localStorage.setItem(RANGE_KEY, v);   // 旧键迁移一次
-      }
-      if (!v || RANGE_VALUES.indexOf(v) === -1) window.gcRangeDefaulted = true;
-      return gcNormalizeRange(v);
-    } catch(e) { window.gcRangeDefaulted = true; return 'today'; }
-  }
-
-  // v3.5.0（CL387）：静态回退的 range 兜底 —— 默认值(today) → all；显式选择不动
-  function gcFallbackRange(range, defaulted) {
-    return (defaulted && range === 'today') ? 'all' : range;
-  }
 
   // list API / 数据 js 行归一：size 字符串→数值；tags/articles 保形并预算 _tagIds
   // （CL036 契约字段缺失 → 空数组，标签列空、关联计数 0，不报错）
@@ -2769,6 +2691,11 @@ pre code { background: none; padding: 0; }
     it.tags = normalizeTagArray(it.tags);
     it.articles = Array.isArray(it.articles) ? it.articles : [];
     it._tagIds = it.tags.map(tagIdOf).filter(Boolean);
+    // CL600：owner_repo 纯增量字段缺省回退从 github url 推导（旧数据 js 兼容 / ?repo= 深链匹配）
+    if (!it.owner_repo && it.github) {
+      var m = String(it.github).match(/github\.com\/([^\/]+)\/([^\/#?]+)/i);
+      if (m) it.owner_repo = m[1] + '/' + m[2].replace(/\.git$/i, '');
+    }
     return it;
   }
 
@@ -2777,6 +2704,11 @@ pre code { background: none; padding: 0; }
   //     该函数会把 ?split 从 URL 中剔除，之后再读 location.search 就晚了（v3.1.0 实测坑）
   var gcPendingSplit = (function() {
     try { return new URLSearchParams(location.search).get('split'); } catch(e) { return null; }
+  })();
+
+  // CL600：?repo=<owner/repo|label> 深链起手快照（同上：首次 syncUrlState 会剔除未生效参数）
+  var gcPendingRepo = (function() {
+    try { return new URLSearchParams(location.search).get('repo'); } catch(e) { return null; }
   })();
 
   // CL036: 标签筛选起手快照（同上：首次 syncUrlState 会把未生效的 ?tag/?tagGroup 剔除）
@@ -2790,6 +2722,27 @@ pre code { background: none; padding: 0; }
   })();
 
   function gcRestoreUrlSplit() {
+    // CL600：?repo= 优先于 ?split（精确到仓库的跨页深链）
+    if (gcPendingRepo) {
+      var want = String(gcPendingRepo);
+      var wantLow = want.toLowerCase();
+      var target = -1;
+      for (var i = 0; i < filtered.length; i++) {
+        var r = filtered[i];
+        var or = String(r.owner_repo || '').toLowerCase();
+        var gh = String(r.github || '').toLowerCase().replace(/\.git$/, '');
+        if (or === wantLow || String(r.label || '').toLowerCase() === wantLow ||
+            gh === 'https://github.com/' + wantLow) { target = i; break; }
+      }
+      if (target >= 0) {
+        gcPendingRepo = null;
+        if (!window.splitActive) window.openSplitAt(target, 'label');
+        return;
+      }
+      gcPendingRepo = null;
+      showToast('未找到项目: ' + want);
+      return;
+    }
     if (gcPendingSplit === null || gcPendingSplit === undefined) return;
     var raw = gcPendingSplit;
     gcPendingSplit = null;   // 只恢复一次（range 切换/后续 refetch 不重复打开）
@@ -2798,35 +2751,56 @@ pre code { background: none; padding: 0; }
     if (!isNaN(n) && n >= 0 && n < filtered.length) window.openSplitAt(n, 'label');
   }
 
-  /* ── v3.3.0 数据层双通道（SCRIPT-MINER-CL023, D2 A） ──
-     有服务: fetch /api/tool-data/git-cloner/list?range=（服务端 range 过滤，行为同 v3.2.0）
-     无服务: 回退 window.GIT_CLONER_DATA（git-cloner-data.js），range 本地同口径过滤
+  /* ── v3.3.0 数据层双通道（SCRIPT-MINER-CL023, D2 A；CL601 起恒全量） ──
+     有服务: fetch /api/tool-data/git-cloner/list?range=all（兼容既有代理，恒全量）
+     无服务: 回退 window.GIT_CLONER_DATA（git-cloner-data.js），恒全量展示
      ─────────────────────────────────────────────── */
   window.gcChannel = 'pending';        // 'api' | 'static' | 'no-js'
 
-  // range 时间下界（与 CLI git-cloner.py:_range_lower 同口径: today/7d/30d/all）
-  function gcRangeLower(range) {
-    function ymd(dt) {
-      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') +
-             '-' + String(dt.getDate()).padStart(2, '0');
-    }
-    var now = new Date();
-    if (range === 'today') return ymd(now);
-    if (range === '7d') return ymd(new Date(now.getTime() - 7 * 86400000));
-    if (range === '30d') return ymd(new Date(now.getTime() - 30 * 86400000));
-    return null;                        // all / 未知 → 不过滤
-  }
-
-  // 静态数据按 range 过滤；无数据 js → null（调用方显式报错，不静默给空表）
-  function gcStaticItems(range) {
+  // CL601：静态数据恒全量（旧 range 过滤已移除）；无数据 js → null（调用方显式报错，不静默给空表）
+  function gcStaticItems() {
     var d = window.GIT_CLONER_DATA;
     if (!d || !d.items) return null;
-    var lower = gcRangeLower(range);
-    if (lower === null) return d.items.slice();
-    return d.items.filter(function(it) {
-      var t = String(it.time || '');
-      return t.length >= 10 && t.slice(0, 10) >= lower;
+    return d.items.slice();
+  }
+
+  // CL601：分类标签 tabs（taxonomy 功能组标签，按仓库数降序带计数；hot-week/hot-month 留在标签筛选条）
+  var GC_CATEGORY_FALLBACK = [
+    {id: 'dev-tool', label: '工具类'},
+    {id: 'ai-skills', label: 'AI Skills'},
+    {id: 'agent-runtime', label: 'Agent 运行时'},
+    {id: 'data-viz', label: '数据可视化'},
+    {id: 'infra', label: '基础设施'},
+    {id: 'ref-learning', label: '参考资料'}
+  ];
+
+  function gcCategoryDefs() {
+    var d = window.GIT_CLONER_DATA;
+    var tax = d && d.taxonomy;
+    var defs = [];
+    var tags = tax && Array.isArray(tax.tags) ? tax.tags : [];
+    tags.forEach(function(t) {
+      if (t && t.id && t.group_id === 'function') {
+        defs.push({id: t.id, label: t.display_name || t.name || t.id});
+      }
     });
+    return defs.length ? defs : GC_CATEGORY_FALLBACK;
+  }
+
+  function gcBuildTagTabs() {
+    var counts = {};
+    DATA.forEach(function(r) {
+      (r._tagIds || []).forEach(function(id) { counts[id] = (counts[id] || 0) + 1; });
+    });
+    var arr = gcCategoryDefs().map(function(d) {
+      return {key: d.id, label: d.label, count: counts[d.id] || 0, field: 'tags'};
+    }).filter(function(t) { return t.count > 0; });
+    arr.sort(function(a, b) {
+      return b.count - a.count || a.key.localeCompare(b.key, 'zh');
+    });
+    TABS.length = 0;
+    TABS.push({key: 'all', label: '全部'});
+    arr.forEach(function(t) { TABS.push({key: t.key, label: t.label, field: 'tags'}); });
   }
 
   function gcRenderItems(items) {
@@ -2835,8 +2809,19 @@ pre code { background: none; padding: 0; }
     currentPage = 1;
     // CL036: 标签库（taxonomy 优先，缺失则行内 tags 聚合）→ 再恢复 URL/localStorage 里的标签筛选
     window.tableBuildTagIndex(window.GIT_CLONER_DATA);
-    initColToggle(); initThead(); render();
+    gcBuildTagTabs();
+    initColToggle(); initThead(); buildTabs(); render();
     window.tableRestoreTagState();
+  }
+
+  // CL601：统一页头（document.title / 对侧外链 / 刷新描述）
+  function gcApplyHeader(updatedAt) {
+    if (!window.WCSkeleton || !window.WCSkeleton.setPageHeader) return;
+    window.WCSkeleton.setPageHeader({
+      peer: {href: gcCrossLink('web2md'), label: '打开 Web2Md（新标签页）'},
+      refreshCmd: 'git-cloner browser --cache',
+      updatedAt: updatedAt || '未知'
+    });
   }
 
   // 数据文件统计（CL549：改落统一页内骨架底部时效条 #wc-meta-bar；静态通道用 stats）
@@ -2844,6 +2829,7 @@ pre code { background: none; padding: 0; }
     if (!window.WCSkeleton) return;
     var d = window.GIT_CLONER_DATA;
     if (!d || !d.stats) { WCSkeleton.setMeta({empty: '数据时效不可用（无 stats）'}); return; }
+    gcApplyHeader(d.stats.updated_at || '');
     WCSkeleton.setMeta({
       total: (d.stats.total === undefined ? '?' : d.stats.total),
       total_unit: ' 个项目',
@@ -2852,30 +2838,31 @@ pre code { background: none; padding: 0; }
     });
   }
 
-  // 服务通道（API 响应只有 count/range，无生成时间）→ 时效条给总数 + range
+  // 服务通道（API 响应只有 count，无生成时间）→ 时效条给总数
   function gcRenderStatsApi(data) {
     if (!window.WCSkeleton) return;
     var n = (data && data.count !== undefined) ? data.count : ((data && data.items) || []).length;
+    gcApplyHeader('');
     WCSkeleton.setMeta({
       total: n,
       total_unit: ' 个项目',
-      extra: '数据源：API（range=' + ((data && data.range) || window.gcRange || '-') + '）· 无时效字段'
+      extra: '数据源：API · 无时效字段'
     });
   }
   // window.gcRenderStats = gcRenderStats;
 
   var gcStaticTried = false;             // 懒加载只试一次，避免无服务时无限注入
-  function gcStaticFallback(range, why) {
+  function gcStaticFallback(why) {
     if (!window.GIT_CLONER_DATA && !gcStaticTried) {
       gcStaticTried = true;
       var el = document.createElement('script');
       el.src = '/git-cloner-data.js';
-      el.onload = function() { gcStaticFallback(range, why); };
-      el.onerror = function() { gcStaticFallback(range, why); };
+      el.onload = function() { gcStaticFallback(why); };
+      el.onerror = function() { gcStaticFallback(why); };
       document.body.appendChild(el);
       return false;
     }
-    var items = gcStaticItems(range);
+    var items = gcStaticItems();
     gcRenderItems(items === null ? [] : items);
     if (items === null) {
       // 无服务 + 无数据 js → 显式错误态（不静默给空表）
@@ -2897,16 +2884,13 @@ pre code { background: none; padding: 0; }
     return true;
   }
 
-  // 暴露 gcLoadRange 供外部 range tab 切换调用
-  window.gcLoadRange = function(range) {
-    if (window.splitActive) closeSplit();  // 切换 range 前关闭分栏，避免下标错位
-    var stored = gcNormalizeRange(range || 'today');
-    window.gcRange = stored;               // 供 runtime syncUrlState 写入 ?range=（见 URL 状态同步段）
-    try { localStorage.setItem(RANGE_KEY, stored); } catch(e) {}
-    syncUrlState();                        // range 进 URL，分享链接可复现
+  // 暴露 gcLoadRange 供初始化/外部调用（CL601：恒全量，API 仍带 range=all 兼容既有代理）
+  window.gcLoadRange = function() {
+    if (window.splitActive) closeSplit();  // 重载前关闭分栏，避免下标错位
+    syncUrlState();                        // 顺带清理旧 ?range= 等未生效参数
     var tbody = document.getElementById('tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="99" style="text-align:center;color:#999;padding:40px;">加载中...</td></tr>';
-    fetch('/api/tool-data/git-cloner/list?range=' + encodeURIComponent(stored))
+    fetch('/api/tool-data/git-cloner/list?range=all')
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -2921,28 +2905,19 @@ pre code { background: none; padding: 0; }
       })
       .catch(function(e) {
         // 无服务（file:// / 服务未起）或 API 失败 → 静态数据 js 回退（v3.3.0, D2 A）
-        // v3.5.0（CL387）：range 来自默认值（无 URL / 无 localStorage）时改用 all ——
-        //   静态数据是历史快照，按 today 过滤常为 0 条，线上页会误显「暂无数据」（49 条数据却显示 0）
-        var fbRange = gcFallbackRange(stored, window.gcRangeDefaulted);
-        if (fbRange !== stored) {
-          window.gcRange = fbRange;
-          try { localStorage.setItem(RANGE_KEY, fbRange); } catch(e2) {}
-          syncUrlState();
-          var btns = document.querySelectorAll('.range-tab');
-          for (var i = 0; i < btns.length; i++) {
-            btns[i].classList.toggle('active', btns[i].dataset.range === fbRange);
-          }
-        }
-        gcStaticFallback(fbRange, e && e.message ? e.message : '');
+        gcStaticFallback(e && e.message ? e.message : '');
       });
   };
 
-  // 启动：数据文件统计 → range（URL 优先）→ 取数（API 优先，js 回退）→ 首次渲染
+  // 启动：取数（API 优先，js 回退）→ 首次渲染 + 统一页头
   (function gcInit() {
-    // gcRenderStats();                      // 数据 js 已在页面更早处同步加载（<script src>）
-    var stored = gcResolveRange();
-    window.gcRange = stored;
-    window.gcLoadRange(stored);   // 内部持久化 RANGE_KEY → 外部 initRangeTabs 据此标记激活态
+    var _nav = document.getElementById('linkageNavBtn');
+    if (_nav) _nav.href = gcCrossLink('linkage');
+    var _peer = document.getElementById('peerLinkBtn');
+    if (_peer) _peer.href = gcCrossLink('web2md');
+    var _d = window.GIT_CLONER_DATA;
+    gcApplyHeader((_d && _d.stats && _d.stats.updated_at) || '');
+    window.gcLoadRange();
   })();
 
 
@@ -2950,7 +2925,7 @@ pre code { background: none; padding: 0; }
 </script>
 <script>
 // ═══════════════════════════════════════════
-// git-cloner v3.1.0 IIFE 外部代码：README modal + range tabs + 钩子
+// git-cloner v3.1.0 IIFE 外部代码：README modal + 钩子（CL601：range tabs 已移除）
 // ═══════════════════════════════════════════
 
 // README 产物基址 —— 生成器输出到 cache/git-cloner/<name>/（不在页面目录）
@@ -3033,40 +3008,7 @@ document.addEventListener('keydown', function(e) {
   }
 }, false);
 
-// range tabs 初始化 + 切换 handler
-(function initRangeTabs() {
-  // RANGE_KEY 由 runtime IIFE 内的 gcInit/gcLoadRange 写入（URL > localStorage > 旧键迁移）
-  var stored = 'today';
-  try {
-    stored = localStorage.getItem('git-cloner:table:range') ||
-             localStorage.getItem('git-cloner-range') || 'today';
-  } catch(e) {}
-  if (['today','7d','30d','all'].indexOf(stored) === -1) stored = 'today';
-  var box = document.getElementById('rangeTabs');
-  if (!box) return;
-  box.innerHTML = RANGE_TABS.map(function(t) {
-    return '<button class="range-tab' + (t.key === stored ? ' active' : '') +
-           '" data-range="' + t.key + '" onclick="selectRange(\'' + t.key + '\')">' +
-           t.label + '</button>';
-  }).join('');
-})();
-
-window.selectRange = function(range) {
-  document.querySelectorAll('.range-tab').forEach(function(btn) {
-    btn.classList.toggle('active', btn.dataset.range === range);
-  });
-  // 持久化 + ?range= URL 同步都在 gcLoadRange 内完成（单一入口）
-  if (window.gcLoadRange) window.gcLoadRange(range);
-  // 切换 range 后更新空态文案（runtime 的 #emptyState 文本可能由 render() 重置）
-  // v3.3.0: 无服务且无数据 js 时保留 gcStaticFallback 写入的错误态提示
-  var emptyEl = document.getElementById('emptyState');
-  if (emptyEl && window.gcChannel !== 'no-js') {
-    var icon = emptyEl.querySelector('.icon');
-    var text = emptyEl.querySelector('span:not(.icon)');
-    if (text && RANGE_EMPTY[range]) text.textContent = RANGE_EMPTY[range].replace(/^📭\s*/, '');
-  }
-};
 </script>
-<!-- build: git-cloner @ script-miner b53c2d64 2026-12-28 09:08 -->
+<!-- build: git-cloner @ script-miner f5cc8e5b 2026-12-28 21:55 -->
 </body>
 </html>

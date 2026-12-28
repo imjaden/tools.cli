@@ -53,3 +53,43 @@
   font-size: 0.72rem;
   color: var(--text-faint, #6b7280);
 }
+
+/* ── CL601 公共页内骨架（仅作用于加 .wc-page 的页面，避免影响其它复用 wc-skeleton 的页面）── */
+.wc-page .tabs-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.wc-page .table-tabs { display: flex; gap: 4px; overflow-x: auto; flex-wrap: nowrap; flex: 1; min-width: 0; }
+.wc-page .table-tabs:empty { display: none; }
+.wc-page .tabs-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.wc-page .tabs-actions:empty { display: none; }
+.wc-page .home-link, .wc-page .share-link {
+  display: flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border-radius: 8px; background: rgba(0, 0, 0, 0.41); text-decoration: none; font-size: 1rem;
+  cursor: pointer; border: none; color: inherit; font-family: inherit; flex-shrink: 0; line-height: 1;
+}
+.wc-page .home-link:hover, .wc-page .share-link:hover { background: rgba(0, 0, 0, 0.6); }
+.wc-page .tab-btn {
+  padding: 5px 14px; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 0.72rem; font-weight: 500;
+  background: var(--surface-900, #11111b); color: #6b7280; border: 1px solid #1a1a2e; border-bottom: none;
+  white-space: nowrap; transition: all 0.15s; user-select: none;
+}
+.wc-page .tab-btn:hover { background: #1a1a2e; color: #d1d5db; }
+.wc-page .tab-btn.active { background: var(--cobalt-950, #1e1b4b); color: var(--cobalt-400, #818cf8); border-color: var(--cobalt-700, #4338ca); }
+.wc-page .tab-btn .count { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 9999px;
+  font-size: 0.55rem; background: rgba(99, 102, 241, 0.15); color: var(--cobalt-400, #818cf8); }
+.wc-page .tab-btn.active .count { background: rgba(99, 102, 241, 0.25); }
+.wc-page .table-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.wc-page .table-header h1 { font-size: 1rem; font-weight: 700; margin: 0; white-space: nowrap; }
+.wc-page .header-tools { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wc-page .wc-title-link {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: 6px; border: 1px solid var(--border-strong, #2a2a3e);
+  background: var(--surface-900, #11111b); color: var(--cobalt-400, #818cf8);
+  text-decoration: none; font-size: 0.78rem; line-height: 1; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.wc-page .wc-title-link:hover { background: rgba(79, 70, 229, 0.18); border-color: var(--cobalt-600, #4f46e5); color: var(--cobalt-300, #a5b4fc); text-decoration: none; }
+.wc-page .table-desc { display: block; margin: -4px 0 10px; font-size: 0.78rem; line-height: 1.7; color: #9ca3af; word-break: break-word; }
+.wc-page .table-desc:empty { display: none; }
+.wc-page .table-desc .wc-desc-cmd { font-family: var(--font-mono, monospace); font-size: 0.74rem; color: #c4b5fd; background: rgba(99, 102, 241, 0.12); padding: 0 5px; border-radius: 4px; }
+.wc-page .table-desc .wc-desc-time { color: #d1d5db; }
+/* 分栏态：隐藏搜索框与右侧功能面板（.header-tools），标题/统计/描述保留 */
+.wc-page.split-mode .header-tools { display: none !important; }
