@@ -1,4 +1,6 @@
 <!--
+版本说明：v3.11.0@2026-12-28
+变更（SCRIPT-MINER-CL603 标签编辑 + 行为记忆 + 组合搜索）：① 操作列新增 ✏️ 编辑按钮 → 弹框展示主字段摘要（只读）+ 标签编辑（× 移除、输入名称回车添加，按需自动创建共享分类库新标签；经 tool-nav-manager 写回 CLI 并局部刷新）；② 复用 tags 列为第 2 列「标签」（紧跟项目列、默认显示，点击标签筛选保留）；③ 表头搜索与 Cmd+F 弹窗共用 `|`（或）/ `&` 与空格（并，`&` 优先）解析器，tags 同时匹配 id 与中文名，合并结果保持当前排序；④ 用户行为记忆：URL 存 q/tab/tag/tagGroup/sort/dir/sort2/dir2/page/split/quickFilter，localStorage 存同份视图状态兜底 + 既有 UI 偏好（URL 优先）。
 版本说明：v3.10.0@2026-12-28
 变更（SCRIPT-MINER-CL602 展示逻辑调整）：① 移除顶部「🏷 标签筛选条」`#tagFilterBar`（保留分类标签 tabs 与标签 pill 筛选/`?tag=` 深链）；② 详情页「📄 关联文章」移至「描述」之后并 `splitFull` 整行展示；③ 搜索弹窗（Cmd+F）在当前筛选范围内实时列出匹配结果（主/副标题、关键字高亮、最多 20 条，↑/↓ 选择，Enter/点击打开分栏详情，Esc 关闭）；④ 标题 `GitCloner · 查阅管理`、title `GitCloner · v3.10(20261228)`。
 版本说明：v3.9.0@2026-12-28
@@ -80,7 +82,7 @@ v3.5.0 修正（SCRIPT-MINER-CL387）：静态通道默认 range 回退 all —�
     <meta name="theme-color" content="#24292e">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitCloner · v3.10(20261228)</title>
+    <title>GitCloner · v3.11(20261228)</title>
     <meta name="description" content="本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。">
     <meta property="og:title" content="Git 仓库克隆器">
     <meta property="og:description" content="本地仓库克隆台账：列表、筛选、统计与 AI 摘要入口，支持 ?range=all 全量视图。">
@@ -544,6 +546,39 @@ pre code { background: none; padding: 0; }
 .qs-result-sub { margin-top:2px; font-size:0.68rem; color:#6b7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .qs-result-item mark.qs-hl { background:rgba(250,204,21,0.25); color:#fde68a; border-radius:2px; padding:0 1px; }
 .qs-empty { padding:10px 18px; font-size:0.75rem; color:#6b7280; }
+/* CL603：标签编辑弹框 */
+.et-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.62); display:none; align-items:center; justify-content:center; z-index:220; padding:20px; }
+.et-overlay.active { display:flex; }
+.et-modal { width:min(640px,100%); max-height:86vh; display:flex; flex-direction:column; background:var(--surface-900,#11111b); border:1px solid var(--border-strong,#2a2a3e); border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,0.5); }
+.et-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border-soft,#1f1f2e); font-size:0.9rem; font-weight:600; color:var(--text-primary,#f0f0f0); }
+.et-close { background:transparent; border:none; color:var(--text-muted,#6b7280); cursor:pointer; font-size:1rem; padding:2px 6px; }
+.et-close:hover { color:var(--text-primary,#f0f0f0); }
+.et-body { padding:14px 16px; overflow:auto; }
+.et-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; margin-bottom:14px; padding:10px 12px; background:var(--surface-850,#181825); border:1px solid var(--border-soft,#1a1a2e); border-radius:8px; font-size:0.76rem; }
+.et-meta-row { display:flex; gap:8px; min-width:0; }
+.et-meta-row.full { grid-column:1/-1; }
+.et-meta-label { color:var(--text-muted,#6b7280); flex-shrink:0; }
+.et-meta-value { color:var(--text-body,#e0e0e0); word-break:break-word; min-width:0; }
+.et-meta-value a { color:var(--cobalt-400,#818cf8); }
+.et-section-title { font-size:0.76rem; color:var(--text-secondary,#9ca3af); margin-bottom:6px; }
+.et-tags { display:flex; flex-wrap:wrap; gap:6px; min-height:28px; padding:6px; border:1px dashed var(--border-strong,#2a2a3e); border-radius:8px; margin-bottom:8px; background:rgba(255,255,255,0.02); }
+.et-tag-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:9999px; font-size:0.7rem; background:rgba(79,70,229,0.18); border:1px solid var(--cobalt-600,#4f46e5); color:#c4b5fd; }
+.et-tag-chip.new { border-style:dashed; color:#fbbf24; background:rgba(234,179,8,0.12); border-color:#a16207; }
+.et-tag-chip .et-tag-x { cursor:pointer; font-weight:700; color:var(--cobalt-300,#a5b4fc); margin-left:2px; }
+.et-tag-empty { font-size:0.72rem; color:var(--text-muted,#6b7280); }
+.et-input-row { display:flex; gap:6px; }
+.et-input-row input { flex:1; min-width:0; background:#0f0f1a; border:1px solid var(--border-strong,#2a2a3e); color:var(--text-body,#e0e0e0); border-radius:6px; padding:6px 10px; font-size:0.78rem; font-family:inherit; outline:none; }
+.et-input-row input:focus { border-color:var(--cobalt-600,#4f46e5); }
+.et-input-row button { padding:6px 12px; border-radius:6px; border:1px solid var(--border-strong,#2a2a3e); background:var(--surface-850,#181825); color:var(--text-body,#e0e0e0); cursor:pointer; font-size:0.76rem; font-family:inherit; }
+.et-input-row button:hover { border-color:var(--cobalt-600,#4f46e5); color:#c4b5fd; }
+.et-hint { margin-top:6px; font-size:0.68rem; color:var(--text-muted,#6b7280); line-height:1.6; }
+.et-err { margin-top:6px; font-size:0.72rem; color:#f87171; min-height:1em; white-space:pre-wrap; }
+.et-foot { display:flex; justify-content:flex-end; gap:8px; padding:10px 16px; border-top:1px solid var(--border-soft,#1f1f2e); }
+.et-btn { padding:6px 14px; border-radius:6px; border:1px solid var(--border-strong,#2a2a3e); background:transparent; color:var(--text-body,#e0e0e0); cursor:pointer; font-size:0.78rem; font-family:inherit; }
+.et-btn:hover { border-color:var(--cobalt-600,#4f46e5); color:#c4b5fd; }
+.et-btn.et-primary { background:var(--cobalt-600,#4f46e5); border-color:var(--cobalt-600,#4f46e5); color:#fff; }
+.et-btn.et-primary:hover { background:var(--cobalt-700,#4338ca); }
+.et-btn:disabled { opacity:0.5; cursor:not-allowed; }
 /* ── GitHub Corner ── */
 .github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
 .github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
@@ -652,7 +687,7 @@ pre code { background: none; padding: 0; }
 
 <div class="table-main" id="tableMain">
 <div class="table-header">
-  <h1 id="pageTitle" data-page="GitCloner" data-version="3.10.0" data-date="20261228">GitCloner · 查阅管理</h1>
+  <h1 id="pageTitle" data-page="GitCloner" data-version="3.11.0" data-date="20261228">GitCloner · 查阅管理</h1>
   <a class="wc-title-link" id="peerLinkBtn" href="#" title="打开 Web2Md" target="_blank" rel="noopener noreferrer">↗</a>
   <span class="stat-pill"><span class="num" id="statTotal">0</span> 条</span>
   <span class="stat-pill" style="display:none" id="statFilteredPill"><span class="num" id="statFiltered">0</span> 已筛选</span>
@@ -733,6 +768,29 @@ pre code { background: none; padding: 0; }
   </div>
 </div>
 
+<!-- CL603：标签编辑弹框（主字段摘要 + 标签编辑） -->
+<div class="et-overlay" id="editTagOverlay" role="dialog" aria-modal="true" aria-labelledby="editTagTitle" onclick="if(event.target===this) editTagClose()">
+  <div class="et-modal">
+    <div class="et-head"><span id="editTagTitle">编辑标签</span><button class="et-close" type="button" onclick="editTagClose()" title="关闭">✕</button></div>
+    <div class="et-body">
+      <div class="et-meta" id="editTagMeta"></div>
+      <div class="et-section-title">标签</div>
+      <div class="et-tags" id="editTagChips"></div>
+      <div class="et-input-row">
+        <input id="editTagInput" list="editTagSuggestions" placeholder="输入标签名称，回车或点添加（不存在则自动创建）" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();editTagAddInput();}">
+        <datalist id="editTagSuggestions"></datalist>
+        <button type="button" onclick="editTagAddInput()">添加</button>
+      </div>
+      <div class="et-hint" id="editTagHint">点击标签上的 × 移除；输入名称后回车或点添加（新标签自动创建到共享分类库）</div>
+      <div class="et-err" id="editTagErr"></div>
+    </div>
+    <div class="et-foot">
+      <button class="et-btn" type="button" onclick="editTagClose()">取消</button>
+      <button class="et-btn et-primary" id="editTagSaveBtn" type="button" onclick="editTagSave()">保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- CL601：wc-skeleton.js 置于 body 末尾（同步加载保证 inline runtime 初始化时 WCSkeleton 已就绪，且避开 head 同步脚本阻塞门禁） -->
 <script src="../tools/assets/js/wc-skeleton.js"></script>
 <!-- v3.6.0 数据层：git-cloner-data.js 改为**懒加载**（CL-XXX）
@@ -802,11 +860,11 @@ pre code { background: none; padding: 0; }
     {"key": "label", "label": "项目", "sortable": true, "locale": "zh",
      "width": "200px", "freeze": true, "quickFilter": false,
      "onCellClick": "split"},
+    {"key": "tags", "label": "标签", "type": "tags", "tagClick": true,
+     "width": "190px", "splitFull": true},
     {"key": "language", "label": "语言", "sortable": true, "width": "100px",
      "initialHidden": true},
     {"key": "github", "label": "GitHub", "sortable": true, "width": "280px", "splitFull": true},
-    {"key": "tags", "label": "🏷 标签", "type": "tags", "tagClick": true,
-     "width": "190px", "initialHidden": true, "splitFull": true},
     {"key": "description", "label": "描述", "width": "300px",
      "initialHidden": true, "splitFull": true},
     {"key": "articles", "label": "📄 关联文章", "type": "list", "countKey": "articles_count",
@@ -818,13 +876,14 @@ pre code { background: none; padding: 0; }
      "width": "100px", "format": "thousands"},
     {"key": "time", "label": "时间", "type": "datetime", "sortable": true,
      "width": "150px"},
-    {"key": "actions", "label": "操作", "type": "actions", "width": "180px",
+    {"key": "actions", "label": "操作", "type": "actions", "width": "216px",
      "stickyRight": true, "actions": [
       {"icon": "🔗", "label": "GitHub", "hrefKey": "github"},
       {"icon": "📋", "label": "拷贝 subl 命令", "copyKey": "path"},
       {"icon": "📖", "label": "README", "handler": "readmeModal"},
       {"icon": "🤖", "label": "复制给 AI", "handler": "gcCopyAiBlock"},
-      {"icon": "⌨️", "label": "复制句柄", "handler": "gcCopyHandle"}
+      {"icon": "⌨️", "label": "复制句柄", "handler": "gcCopyHandle"},
+      {"icon": "✏️", "label": "编辑标签", "handler": "gcEditTags"}
     ]},
     // ── info API 字段（initialHidden + preview，分栏详情全列渲染时显示）──
     {"key": "clone_time", "label": "克隆时间", "type": "datetime",
@@ -899,6 +958,13 @@ pre code { background: none; padding: 0; }
   try { density = localStorage.getItem('git-cloner:table:density') || 'default'; } catch(e) {}
   try { clickMode = localStorage.getItem('git-cloner:table:click-mode') || 'tab'; } catch(e) {}
   try { splitRatio = parseFloat(localStorage.getItem('git-cloner:table:split-ratio')) || 40; } catch(e) {}
+
+  // CL603：视图状态记忆（URL 优先，localStorage 兜底）；在 runtime init() 之前快照原始查询参数
+  var _gcInitParams = (function() { try { return new URLSearchParams(location.search); } catch(e) { return new URLSearchParams(); } })();
+  var _gcViewStateKeys = ['q','tab','tag','tagGroup','sort','dir','sort2','dir2','page','split','qf','qfv','qfm','repo','article'];
+  var _gcHasUrlState = _gcViewStateKeys.some(function(k) { return _gcInitParams.has(k); });
+  var _gcSavedView = null;
+  try { _gcSavedView = JSON.parse(localStorage.getItem('git-cloner:table:view-state') || 'null'); } catch(e) {}
 
   /* ── Security: HTML escape ── */
   function escapeHtml(text) {
@@ -996,6 +1062,44 @@ pre code { background: none; padding: 0; }
     return (row.group || row.category || '') === tab.key;
   }
 
+  /* ── CL603：搜索表达式解析（| = 或，& 与空格 = 并；& 优先，a & b | c = (a AND b) OR c）── */
+  function parseSearchExpr(raw) {
+    var q = String(raw || '').trim().toLowerCase();
+    if (!q) return [];
+    return q.split('|').map(function(part) {
+      return part.split(/[&\s]+/).map(function(t) { return t.trim(); }).filter(Boolean);
+    }).filter(function(g) { return g.length; });
+  }
+  function searchKeysList() {
+    return (OPTIONS && OPTIONS.searchFields) ||
+      COLUMNS.filter(function(c){ return c.type !== 'actions' && c.type !== 'videos' && c.key; }).map(function(c){ return c.key; });
+  }
+  // tags 同时匹配标签 id 与中文显示名；其余列走 cellText（数组列按展示文本，不落 [object Object]）
+  function searchFieldText(row, key) {
+    var v = row[key];
+    if (key === 'tags') {
+      var ids = normalizeTagArray(v).map(tagIdOf).filter(Boolean);
+      if (ids.length) {
+        return ids.map(function(id) {
+          var dn = (typeof tagDisplay === 'function') ? tagDisplay(id) : '';
+          return dn && dn !== id ? id + ' ' + dn : id;
+        }).join('、');
+      }
+    }
+    return cellText(v);
+  }
+  function searchMatchesExpr(row, expr) {
+    if (!expr || !expr.length) return true;
+    var keys = searchKeysList();
+    return expr.some(function(terms) {
+      return terms.every(function(term) {
+        return keys.some(function(k) {
+          return searchFieldText(row, k).toLowerCase().indexOf(term) !== -1;
+        });
+      });
+    });
+  }
+
   /* ── Filter & Sort ── */
   function applyFilters() {
     var q = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -1005,16 +1109,10 @@ pre code { background: none; padding: 0; }
       var tab = TABS.find(function(t){return t.key===activeTab;});
       if (tab) filtered = filtered.filter(function(row){return matchTab(row, tab);});
     }
-    // Search filter（options.searchFields 限定字段，默认全列向后兼容；v3.4.0: 值走 cellText →
-    // tags/articles 等数组列按展示文本匹配，不再落 [object Object] 噪音）
-    if (q) {
-      var searchKeys = (OPTIONS && OPTIONS.searchFields) ||
-        COLUMNS.filter(function(c){ return c.type !== 'actions' && c.type !== 'videos' && c.key; }).map(function(c){ return c.key; });
-      filtered = filtered.filter(function(row) {
-        return searchKeys.some(function(k) {
-          return cellText(row[k]).toLowerCase().indexOf(q) !== -1;
-        });
-      });
+    // Search filter（CL603：支持 | 或 / & 与空格 并，& 优先；字段由 searchKeysList 限定）
+    var searchExpr = parseSearchExpr(q);
+    if (searchExpr.length) {
+      filtered = filtered.filter(function(row) { return searchMatchesExpr(row, searchExpr); });
     }
     // Quick filter (cell click / pill click)
     if (quickFilter) {
@@ -1512,6 +1610,7 @@ pre code { background: none; padding: 0; }
     expandedIdx = -1;
     currentPage = 1;
     render();
+    syncUrlState();
   };
 
   window.clearQuickFilter = function() {
@@ -1519,6 +1618,7 @@ pre code { background: none; padding: 0; }
     quickFilter = null;
     currentPage = 1;
     render();
+    syncUrlState();
   };
 
   /* ── Pagination ── */
@@ -1538,6 +1638,7 @@ pre code { background: none; padding: 0; }
     currentPage = Math.max(1, Math.min(n, tp));
     expandedIdx = -1;
     render();
+    syncUrlState();
   };
 
   /* ── Sort ── */
@@ -1574,7 +1675,7 @@ pre code { background: none; padding: 0; }
     if (splitActive) closeSplit();  // HG-SEC-075: sort 变化 → 关闭分栏 (split 下标仅对默认排序有效)
     if (event && event.shiftKey) { if (sortKey2 === key) sortAsc2 = !sortAsc2; else { sortKey2 = key; sortAsc2 = true; } }
     else { if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = true; sortKey2 = ''; } }
-    expandedIdx = -1; initThead(); render();
+    expandedIdx = -1; initThead(); render(); syncUrlState();
   };
 
   /* ── Row selection ── */
@@ -1790,7 +1891,68 @@ pre code { background: none; padding: 0; }
   /* ── Split View ── */
   var splitRow = null, splitIdx = -1, splitField = '';  // CL009: splitField = 触发分栏的列 key（'' = 未知）
 
-  /* ── URL 状态同步 (CL004: ?tab&q&split replaceState; HG-SEC-074 统一 URLSearchParams) ── */
+  /* ── CL603：初始视图状态解析/恢复（URL > localStorage，含排序/分页/搜索/标签/快速筛选/分栏）── */
+  function gcEffectiveInitialState() {
+    var p = _gcInitParams;
+    if (_gcHasUrlState) {
+      var qf = (p.get('qf') && p.get('qfv') !== null) ? {key: p.get('qf'), value: p.get('qfv'), mode: p.get('qfm') || 'exact'} : null;
+      return {q: p.get('q') || '', tab: p.get('tab') || '', tagGroup: p.get('tagGroup') || '', tags: p.getAll('tag'),
+        sortKey: p.get('sort') || '', sortAsc: p.get('dir') !== 'desc', sortKey2: p.get('sort2') || '', sortAsc2: p.get('dir2') !== 'desc',
+        page: parseInt(p.get('page'), 10) || 1, split: p.has('split') ? p.get('split') : null, quickFilter: qf};
+    }
+    var s = _gcSavedView;
+    if (s && typeof s === 'object') {
+      return {q: String(s.q || ''), tab: String(s.tab || ''), tagGroup: String(s.tagGroup || ''),
+        tags: Array.isArray(s.tags) ? s.tags.map(String) : [],
+        sortKey: String(s.sortKey || ''), sortAsc: s.sortAsc !== false,
+        sortKey2: String(s.sortKey2 || ''), sortAsc2: s.sortAsc2 !== false,
+        page: parseInt(s.page, 10) || 1,
+        split: (s.split === null || s.split === undefined) ? null : String(s.split),
+        quickFilter: (s.quickFilter && s.quickFilter.key) ? s.quickFilter : null};
+    }
+    return {q: '', tab: '', tagGroup: '', tags: [], sortKey: '', sortAsc: true, sortKey2: '', sortAsc2: true,
+      page: 1, split: null, quickFilter: null};
+  }
+  function gcApplyInitialViewState() {
+    var st = gcEffectiveInitialState();
+    activeTab = (st.tab && TABS.some(function(t) { return t.key === st.tab; })) ? st.tab : (TABS[0] ? TABS[0].key : '');
+    var si = document.getElementById('searchInput');
+    if (si) si.value = st.q || '';
+    function validSort(k) {
+      if (!k) return '';
+      var c = COLUMNS.find(function(x) { return x.key === k; });
+      return (c && c.sortable !== false && c.type !== 'actions') ? k : '';
+    }
+    sortKey = validSort(st.sortKey); sortAsc = st.sortAsc !== false;
+    sortKey2 = validSort(st.sortKey2); if (sortKey2 && sortKey2 === sortKey) sortKey2 = ''; sortAsc2 = st.sortAsc2 !== false;
+    if (st.quickFilter && st.quickFilter.key && COLUMNS.some(function(c) { return c.key === st.quickFilter.key; })) {
+      quickFilter = {key: st.quickFilter.key, value: String(st.quickFilter.value == null ? '' : st.quickFilter.value), mode: st.quickFilter.mode || 'exact'};
+    } else {
+      quickFilter = null;
+    }
+    currentPage = Math.max(1, parseInt(st.page, 10) || 1);
+    window.tablePendingTagState = (st.tagGroup || (st.tags && st.tags.length)) ? {group: st.tagGroup || '', tags: st.tags || []} : null;
+    if (st.split !== null && st.split !== undefined) gcPendingSplit = String(st.split);
+  }
+
+  function gcSaveViewState() {
+    var q = document.getElementById('searchInput');
+    try {
+      localStorage.setItem('git-cloner:table:view-state', JSON.stringify({
+        q: q ? q.value : '',
+        tab: activeTab || '',
+        tagGroup: tagFilter.group || '',
+        tags: tagFilter.tags.slice(),
+        sortKey: sortKey || '', sortAsc: sortAsc !== false,
+        sortKey2: sortKey2 || '', sortAsc2: sortAsc2 !== false,
+        page: currentPage || 1,
+        split: (splitActive && splitIdx >= 0) ? splitIdx : null,
+        quickFilter: quickFilter ? {key: quickFilter.key, value: quickFilter.value, mode: quickFilter.mode || 'exact'} : null
+      }));
+    } catch(e) {}
+  }
+
+  /* ── URL 状态同步 (CL004: ?tab&q&split replaceState; CL603: + sort/dir/sort2/dir2/page/qf) ── */
   function syncUrlState() {
     var p = new URLSearchParams();
     if (TABS && TABS.length && activeTab && activeTab !== TABS[0].key) p.set('tab', activeTab);
@@ -1800,10 +1962,20 @@ pre code { background: none; padding: 0; }
     // CL036 标签筛选进 URL（可分享/可刷新保持）：组用 tagGroup，多标签用重复 tag 参数
     if (tagFilter.group) p.set('tagGroup', tagFilter.group);
     tagFilter.tags.forEach(function(id) { p.append('tag', id); });
+    // CL603：排序/分页/快速筛选进 URL
+    if (sortKey) { p.set('sort', sortKey); p.set('dir', sortAsc ? 'asc' : 'desc'); }
+    if (sortKey2) { p.set('sort2', sortKey2); p.set('dir2', sortAsc2 ? 'asc' : 'desc'); }
+    if (currentPage > 1) p.set('page', String(currentPage));
+    if (quickFilter && quickFilter.key) {
+      p.set('qf', quickFilter.key);
+      p.set('qfv', String(quickFilter.value == null ? '' : quickFilter.value));
+      p.set('qfm', quickFilter.mode || 'exact');
+    }
     // CL601：不再写入 ?range=（旧 range 参数随 URL 重建被清理）
     var qs = p.toString();
     var url = location.pathname + (qs ? '?' + qs : '');
     try { history.replaceState(null, '', url); } catch(e) {}
+    gcSaveViewState();
   }
   window.syncUrlState = syncUrlState;
 
@@ -2354,38 +2526,22 @@ pre code { background: none; padding: 0; }
      ═══════════════════════════════════════════ */
   var QS_LIMIT = 20;
   function qsEscapeHtml(s) { return escapeHtml(String(s == null ? '' : s)); }
-  function qsHighlightHtml(text, q) {
+  // CL603：高亮 OR/AND 表达式里的所有词项
+  function qsHighlightHtml(text, terms) {
     text = String(text == null ? '' : text);
-    if (!q) return qsEscapeHtml(text);
-    var low = text.toLowerCase(), ql = q.toLowerCase(), out = '', i = 0;
-    while (i <= text.length) {
-      var p = low.indexOf(ql, i);
-      if (p === -1) { out += qsEscapeHtml(text.slice(i)); break; }
-      if (p > i) out += qsEscapeHtml(text.slice(i, p));
-      out += '<mark class="qs-hl">' + qsEscapeHtml(text.slice(p, p + ql.length)) + '</mark>';
-      i = p + ql.length;
-      if (i >= text.length) break;
+    terms = (terms || []).filter(Boolean);
+    if (!terms.length) return qsEscapeHtml(text);
+    var uniq = [];
+    terms.forEach(function(t) { t = t.toLowerCase(); if (uniq.indexOf(t) === -1) uniq.push(t); });
+    uniq.sort(function(a, b) { return b.length - a.length; });
+    var re = new RegExp('(' + uniq.map(function(t) {
+      return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('|') + ')', 'gi');
+    var parts = text.split(re), out = '';
+    for (var i = 0; i < parts.length; i++) {
+      out += (i % 2 === 1) ? '<mark class="qs-hl">' + qsEscapeHtml(parts[i]) + '</mark>' : qsEscapeHtml(parts[i]);
     }
     return out;
-  }
-  function qsSearchKeys() {
-    if (OPTIONS && OPTIONS.searchFields) return OPTIONS.searchFields;
-    return COLUMNS.filter(function(c) { return c.key && c.type !== 'actions' && c.type !== 'videos'; })
-                  .map(function(c) { return c.key; });
-  }
-  // CL602：tags 字段同时匹配标签 id 与中文显示名（输入「工具」可命中 dev-tool）
-  function qsFieldText(row, key) {
-    var v = row[key];
-    if (key === 'tags') {
-      var ids = normalizeTagArray(v).map(tagIdOf).filter(Boolean);
-      if (ids.length) {
-        return ids.map(function(id) {
-          var dn = (typeof tagDisplay === 'function') ? tagDisplay(id) : '';
-          return dn && dn !== id ? id + ' ' + dn : id;
-        }).join('、');
-      }
-    }
-    return cellText(v);
   }
 
   var quickSearch = {
@@ -2420,21 +2576,21 @@ pre code { background: none; padding: 0; }
     },
 
     refresh: function() {
-      var q = this.input.value.toLowerCase().trim();
+      var expr = parseSearchExpr(this.input.value);
       var listEl = document.getElementById('qsResults');
       var cntEl = document.getElementById('qsMatchCount');
-      if (!q) {
+      if (!expr.length) {
         this.results = []; this.selected = 0;
         if (listEl) { listEl.innerHTML = ''; listEl.classList.remove('active'); }
         if (cntEl) cntEl.textContent = '';
         return;
       }
-      var keys = qsSearchKeys();
+      var terms = [];
+      expr.forEach(function(g) { g.forEach(function(t) { if (terms.indexOf(t) === -1) terms.push(t); }); });
       var all = [];
       for (var i = 0; i < filtered.length; i++) {
         var row = filtered[i];
-        var hit = keys.some(function(k) { return qsFieldText(row, k).toLowerCase().indexOf(q) !== -1; });
-        if (hit) all.push({idx: i, row: row});
+        if (searchMatchesExpr(row, expr)) all.push({idx: i, row: row});
       }
       this.results = all.slice(0, QS_LIMIT);
       this.selected = 0;
@@ -2462,8 +2618,8 @@ pre code { background: none; padding: 0; }
         return '<div class="qs-result-item' + (pos === self.selected ? ' selected' : '') + '"' +
           ' onclick="quickSearch.chooseAt(' + pos + ')">' +
           '<span class="qs-result-idx">' + (pos + 1) + '</span>' +
-          '<div class="qs-result-body"><div class="qs-result-main">' + qsHighlightHtml(main, q) + '</div>' +
-          (sub ? '<div class="qs-result-sub">' + qsHighlightHtml(sub, q) + '</div>' : '') +
+          '<div class="qs-result-body"><div class="qs-result-main">' + qsHighlightHtml(main, terms) + '</div>' +
+          (sub ? '<div class="qs-result-sub">' + qsHighlightHtml(sub, terms) + '</div>' : '') +
           '</div></div>';
       }).join('');
       listEl.classList.add('active');
@@ -2751,6 +2907,177 @@ pre code { background: none; padding: 0; }
     if (!isNaN(n) && n >= 0 && n < filtered.length) window.openSplitAt(n, 'label');
   }
 
+  /* ── CL603：标签编辑弹框（主字段摘要 + 标签编辑 → HTTP 写回真实数据） ── */
+  var editTagState = null;
+  function editTagAttr(s) { return escapeHtml(String(s == null ? '' : s)).replace(/"/g, '&quot;'); }
+  function editTagCanEdit() { return window.gcChannel === 'api'; }
+  function editTagFindTag(name) {
+    var q = String(name || '').trim().toLowerCase();
+    if (!q) return null;
+    var tags = (TAG_INDEX && Array.isArray(TAG_INDEX.tags)) ? TAG_INDEX.tags : [];
+    for (var i = 0; i < tags.length; i++) {
+      var t = tags[i];
+      if (String(t.id || '').toLowerCase() === q || String(t.display_name || '').toLowerCase() === q) return t;
+    }
+    return null;
+  }
+  function editTagMetaHtml(row) {
+    var size = row.size;
+    var sizeTxt = (size === null || size === undefined || size === '') ? '—' : (isNaN(Number(size)) ? String(size) : Number(size).toLocaleString('en-US') + ' KB');
+    var artCnt = (row.articles_count !== undefined && row.articles_count !== null) ? row.articles_count : ((row.articles && row.articles.length) || 0);
+    var rows = [
+      ['项目', escapeHtml(row.label || row.owner_repo || '—'), false],
+      ['owner_repo', escapeHtml(row.owner_repo || '—'), false],
+      ['GitHub', row.github ? '<a href="' + editTagAttr(row.github) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(row.github) + '</a>' : '—', true],
+      ['语言', escapeHtml(row.language || '—'), false],
+      ['大小', escapeHtml(sizeTxt), false],
+      ['时间', escapeHtml(row.time || '—'), false],
+      ['关联文章', escapeHtml(String(artCnt) + ' 篇'), false]
+    ];
+    return rows.map(function(r) {
+      return '<div class="et-meta-row' + (r[2] ? ' full' : '') + '"><span class="et-meta-label">' + escapeHtml(r[0]) +
+        '</span><span class="et-meta-value">' + r[1] + '</span></div>';
+    }).join('');
+  }
+  function editTagRenderChips() {
+    var box = document.getElementById('editTagChips');
+    if (!box || !editTagState) return;
+    if (!editTagState.entries.length) {
+      box.innerHTML = '<span class="et-tag-empty">（暂无标签）</span>';
+      return;
+    }
+    var can = editTagCanEdit();
+    box.innerHTML = editTagState.entries.map(function(e, i) {
+      return '<span class="et-tag-chip' + (e.isNew ? ' new' : '') + '" title="' + (e.isNew ? '新标签（保存时创建）' : '已有标签') + '">' +
+        escapeHtml(e.name) + (can ? '<span class="et-tag-x" onclick="editTagRemove(' + i + ')" title="移除">×</span>' : '') + '</span>';
+    }).join('');
+  }
+  function editTagRenderSuggestions() {
+    var dl = document.getElementById('editTagSuggestions');
+    if (!dl || !editTagState) return;
+    var tags = (TAG_INDEX && Array.isArray(TAG_INDEX.tags)) ? TAG_INDEX.tags : [];
+    dl.innerHTML = tags.filter(function(t) {
+      return !editTagState.entries.some(function(e) { return !e.isNew && String(e.id) === String(t.id); });
+    }).map(function(t) {
+      return '<option value="' + editTagAttr(t.display_name || t.id) + '">' + escapeHtml(t.group_display_name || t.group_id || '') + '</option>';
+    }).join('');
+  }
+  function editTagOpen(row) {
+    var key = String(row.owner_repo || row.label || '');
+    var live = DATA.find(function(r) { return String(r.owner_repo || r.label || '') === key; }) || row;
+    var original = rowTagIds(live).map(String);
+    var entries = original.map(function(id) {
+      var t = editTagFindTag(id);
+      return {id: id, name: (t && (t.display_name || t.id)) || id, isNew: false};
+    });
+    editTagState = {key: key, row: live, originalIds: original, entries: entries, saving: false};
+    document.getElementById('editTagMeta').innerHTML = editTagMetaHtml(live);
+    editTagRenderChips();
+    editTagRenderSuggestions();
+    document.getElementById('editTagErr').textContent = '';
+    var can = editTagCanEdit();
+    var input = document.getElementById('editTagInput');
+    var addBtn = input && input.parentNode ? input.parentNode.querySelector('button') : null;
+    var saveBtn = document.getElementById('editTagSaveBtn');
+    if (input) { input.value = ''; input.disabled = !can; }
+    if (addBtn) addBtn.disabled = !can;
+    if (saveBtn) { saveBtn.disabled = !can; saveBtn.textContent = '保存'; }
+    var hint = document.getElementById('editTagHint');
+    if (hint) hint.textContent = can
+      ? '点击标签上的 × 移除；输入名称后回车或点添加（不存在则自动创建新标签）'
+      : '当前为离线/静态打开方式（无 9090 服务）：标签只读，编辑需通过本地服务。';
+    document.getElementById('editTagOverlay').classList.add('active');
+    if (can) setTimeout(function() { try { input.focus(); } catch(e) {} }, 50);
+  }
+  window.editTagClose = function() {
+    var ov = document.getElementById('editTagOverlay');
+    if (ov) ov.classList.remove('active');
+    editTagState = null;
+  };
+  window.editTagRemove = function(i) {
+    if (!editTagState || editTagState.saving || !editTagCanEdit()) return;
+    editTagState.entries.splice(i, 1);
+    editTagRenderChips();
+    editTagRenderSuggestions();
+  };
+  window.editTagAddInput = function() {
+    if (!editTagState || editTagState.saving || !editTagCanEdit()) return;
+    var input = document.getElementById('editTagInput');
+    var name = String(input ? input.value : '').trim();
+    var errEl = document.getElementById('editTagErr');
+    if (!name) return;
+    if (name.length > 40) { errEl.textContent = '标签名不能超过 40 个字符'; return; }
+    var found = editTagFindTag(name);
+    if (found) {
+      if (editTagState.entries.some(function(e) { return !e.isNew && String(e.id) === String(found.id); })) { input.value = ''; return; }
+      editTagState.entries.push({id: String(found.id), name: found.display_name || String(found.id), isNew: false});
+    } else {
+      if (editTagState.entries.some(function(e) { return e.isNew && e.name.toLowerCase() === name.toLowerCase(); })) { input.value = ''; return; }
+      editTagState.entries.push({id: null, name: name, isNew: true});
+    }
+    errEl.textContent = '';
+    if (input) input.value = '';
+    editTagRenderChips();
+    editTagRenderSuggestions();
+  };
+  window.gcEditTags = function(event, row) {
+    if (event && event.stopPropagation) event.stopPropagation();
+    editTagOpen(row || {});
+  };
+  window.editTagSave = function() {
+    if (!editTagState || editTagState.saving) return;
+    if (!editTagCanEdit()) {
+      document.getElementById('editTagErr').textContent = '当前无 9090 服务，无法写回真实数据';
+      return;
+    }
+    var st = editTagState;
+    var orig = st.originalIds.map(String);
+    var finalExisting = st.entries.filter(function(e) { return !e.isNew && e.id; }).map(function(e) { return String(e.id); });
+    var removeIds = orig.filter(function(id) { return finalExisting.indexOf(String(id)) === -1; });
+    var addList = finalExisting.filter(function(id) { return orig.indexOf(String(id)) === -1; })
+      .concat(st.entries.filter(function(e) { return e.isNew; }).map(function(e) { return e.name; }));
+    if (!removeIds.length && !addList.length) { window.editTagClose(); return; }
+    var payload = {repo: st.key};
+    if (removeIds.length) payload.remove = removeIds;
+    if (addList.length) payload.add = addList;
+    st.saving = true;
+    var btn = document.getElementById('editTagSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '保存中...'; }
+    document.getElementById('editTagErr').textContent = '';
+    fetch('/api/tool-data/git-cloner/tag', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    }).then(function(r) {
+      return r.json().then(function(d) { return {ok: r.ok, d: d}; })
+        .catch(function() { return {ok: false, d: {error: 'HTTP ' + r.status}}; });
+    }).then(function(res) {
+      if (!res.ok || !res.d || !res.d.success) throw new Error((res.d && res.d.error) || '保存失败');
+      var data = res.d.data || {};
+      if (data.taxonomy) {
+        window.GIT_CLONER_DATA = Object.assign({}, window.GIT_CLONER_DATA || {}, {taxonomy: data.taxonomy});
+        window.tableBuildTagIndex({taxonomy: data.taxonomy});
+      }
+      var newIds = (data.tags || []).map(String);
+      var live = DATA.find(function(r) { return String(r.owner_repo || r.label || '') === st.key; });
+      if (live) {
+        live.tags = newIds.map(function(id) {
+          var dn = (typeof tagDisplay === 'function') ? tagDisplay(id) : '';
+          return (dn && dn !== id) ? {id: id, display_name: dn} : id;
+        });
+        live._tagIds = newIds;
+      }
+      st.saving = false;
+      window.editTagClose();
+      if (typeof gcBuildTagTabs === 'function') gcBuildTagTabs();
+      buildTabs(); render(); syncUrlState();
+      showToast('✅ 标签已保存');
+    }).catch(function(err) {
+      st.saving = false;
+      if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+      var errEl = document.getElementById('editTagErr');
+      if (errEl) errEl.textContent = '保存失败：' + (err && err.message ? err.message : String(err));
+    });
+  };
+
   /* ── v3.3.0 数据层双通道（SCRIPT-MINER-CL023, D2 A；CL601 起恒全量） ──
      有服务: fetch /api/tool-data/git-cloner/list?range=all（兼容既有代理，恒全量）
      无服务: 回退 window.GIT_CLONER_DATA（git-cloner-data.js），恒全量展示
@@ -2803,15 +3130,21 @@ pre code { background: none; padding: 0; }
     arr.forEach(function(t) { TABS.push({key: t.key, label: t.label, field: 'tags'}); });
   }
 
-  function gcRenderItems(items) {
+  function gcRenderItems(items, taxonomy) {
     DATA.length = 0;
     items.forEach(function(it) { DATA.push(gcNormalizeRow(it)); });
     currentPage = 1;
-    // CL036: 标签库（taxonomy 优先，缺失则行内 tags 聚合）→ 再恢复 URL/localStorage 里的标签筛选
-    window.tableBuildTagIndex(window.GIT_CLONER_DATA);
+    if (taxonomy) {
+      window.GIT_CLONER_DATA = Object.assign({}, window.GIT_CLONER_DATA || {}, {taxonomy: taxonomy});
+    }
+    var taxData = taxonomy || (window.GIT_CLONER_DATA && window.GIT_CLONER_DATA.taxonomy) || null;
+    // CL036: 标签库（taxonomy 优先，缺失则行内 tags 聚合）→ CL603: 恢复 URL/localStorage 视图状态
+    window.tableBuildTagIndex(taxData ? {taxonomy: taxData} : (window.GIT_CLONER_DATA || {items: items}));
     gcBuildTagTabs();
+    gcApplyInitialViewState();
     initColToggle(); initThead(); buildTabs(); render();
     window.tableRestoreTagState();
+    try { syncUrlState(); } catch(e) {}
   }
 
   // CL601：统一页头（document.title / 对侧外链 / 刷新描述）
@@ -2887,7 +3220,6 @@ pre code { background: none; padding: 0; }
   // 暴露 gcLoadRange 供初始化/外部调用（CL601：恒全量，API 仍带 range=all 兼容既有代理）
   window.gcLoadRange = function() {
     if (window.splitActive) closeSplit();  // 重载前关闭分栏，避免下标错位
-    syncUrlState();                        // 顺带清理旧 ?range= 等未生效参数
     var tbody = document.getElementById('tbody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="99" style="text-align:center;color:#999;padding:40px;">加载中...</td></tr>';
     fetch('/api/tool-data/git-cloner/list?range=all')
@@ -2899,7 +3231,7 @@ pre code { background: none; padding: 0; }
         if (!d || !d.success) throw new Error((d && d.error) || '加载失败');
         var items = (d.data && d.data.items) || [];
         window.gcChannel = 'api';
-        gcRenderItems(items);
+        gcRenderItems(items, d.data && d.data.taxonomy);
         gcRenderStatsApi(d.data);
         gcRestoreUrlSplit();               // 数据到位 → 补做 ?split 恢复
       })
@@ -3009,6 +3341,6 @@ document.addEventListener('keydown', function(e) {
 }, false);
 
 </script>
-<!-- build: git-cloner @ script-miner f5cc8e5b 2026-12-28 21:55 -->
+<!-- build: git-cloner @ script-miner fd105e5e 2026-12-29 09:11 -->
 </body>
 </html>
