@@ -66,7 +66,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/lexmount/moli",
       "size": "9499KB",
       "time": "2026-12-25T18:48",
-      "tags": [],
+      "tags": [
+        "collector",
+        "content-pipeline",
+        "web-fetch",
+        "headless-browser",
+        "local-first"
+      ],
       "articles": [
         {
           "url": "https://mp.weixin.qq.com/s/PqGnVhwemZBUKYo04buIZQ",
@@ -166,7 +172,9 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/QingYunA/answer-me-with-html",
       "size": "443KB",
       "time": "2026-12-25T15:19",
-      "tags": [],
+      "tags": [
+        "html"
+      ],
       "articles": [
         {
           "url": "https://mp.weixin.qq.com/s/OuQtDsl4vDZ5h2-kduG60w",
@@ -272,7 +280,13 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/mizorewww/course2md",
       "size": "514KB",
       "time": "2026-12-24T17:08",
-      "tags": [],
+      "tags": [
+        "collector",
+        "content-pipeline",
+        "content-to-markdown",
+        "media-to-notes",
+        "local-first"
+      ],
       "articles": [],
       "articles_count": 0,
       "stars": 596,
@@ -1137,7 +1151,7 @@ window.GIT_CLONER_DATA = {
   ],
   "stats": {
     "total": 69,
-    "updated_at": "2026-12-28 21:47:17"
+    "updated_at": "2026-12-29 15:59:38"
   },
   "taxonomy": {
     "version": 1,
@@ -1221,6 +1235,94 @@ window.GIT_CLONER_DATA = {
         "group_id": "hot",
         "desc": "",
         "created_at": "2026-12-07T22:28:57.278579"
+      },
+      {
+        "id": "reverse-api-engineer",
+        "name": "reverse-api-engineer",
+        "display_name": "reverse-api-engineer",
+        "group_id": "",
+        "desc": "",
+        "created_at": "2026-12-29T10:40:14.437759"
+      },
+      {
+        "id": "rae",
+        "name": "rae",
+        "display_name": "rae",
+        "group_id": "",
+        "desc": "",
+        "created_at": "2026-12-29T10:40:21.389586"
+      },
+      {
+        "id": "collector",
+        "name": "collector",
+        "display_name": "collector",
+        "group_id": null,
+        "desc": "",
+        "created_at": "2026-12-29T15:36:09.550874"
+      },
+      {
+        "id": "生成式html",
+        "name": "生成式html",
+        "display_name": "生成式html",
+        "group_id": "",
+        "desc": "",
+        "created_at": "2026-12-29T15:41:07.164387"
+      },
+      {
+        "id": "html",
+        "name": "html",
+        "display_name": "生成式HTML",
+        "group_id": null,
+        "desc": "",
+        "created_at": "2026-12-29T15:43:16.416371"
+      },
+      {
+        "id": "content-pipeline",
+        "name": "content-pipeline",
+        "display_name": "内容管线",
+        "group_id": "function",
+        "desc": "",
+        "created_at": "2026-12-29T15:59:16.464139"
+      },
+      {
+        "id": "web-fetch",
+        "name": "web-fetch",
+        "display_name": "网页抓取",
+        "group_id": "function",
+        "desc": "",
+        "created_at": "2026-12-29T15:59:16.641288"
+      },
+      {
+        "id": "headless-browser",
+        "name": "headless-browser",
+        "display_name": "无头浏览器",
+        "group_id": "function",
+        "desc": "",
+        "created_at": "2026-12-29T15:59:16.809316"
+      },
+      {
+        "id": "local-first",
+        "name": "local-first",
+        "display_name": "本地优先",
+        "group_id": "function",
+        "desc": "",
+        "created_at": "2026-12-29T15:59:17.030431"
+      },
+      {
+        "id": "content-to-markdown",
+        "name": "content-to-markdown",
+        "display_name": "内容转 Markdown",
+        "group_id": "function",
+        "desc": "",
+        "created_at": "2026-12-29T15:59:20.413499"
+      },
+      {
+        "id": "media-to-notes",
+        "name": "media-to-notes",
+        "display_name": "音视频转笔记",
+        "group_id": "function",
+        "desc": "",
+        "created_at": "2026-12-29T15:59:20.616234"
       }
     ],
     "updated_at": "2026-09-26T09:45:00"

@@ -135,4 +135,191 @@
       });
     }
   };
+
+  /* ═══════════════════════════════════════════
+     CL608：公共搜索表达式 + Quick Search（三页共用）
+     口径：| = 或，& 与空格 = 并，& 优先（a & b | c = (a AND b) OR c）
+     ═══════════════════════════════════════════ */
+  function escHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  w.WCSkeleton.parseSearchExpr = function (raw) {
+    var q = String(raw || '').trim().toLowerCase();
+    if (!q) { return []; }
+    return q.split('|').map(function (part) {
+      return part.split(/[&\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+    }).filter(function (g) { return g.length; });
+  };
+
+  w.WCSkeleton.exprTerms = function (expr) {
+    var terms = [];
+    (expr || []).forEach(function (g) {
+      (g || []).forEach(function (t) { if (terms.indexOf(t) === -1) { terms.push(t); } });
+    });
+    return terms;
+  };
+
+  /* 纯文本 haystack 匹配（大小写不敏感子串；| 或组任一命中，组内 & 全部命中） */
+  w.WCSkeleton.matchText = function (hay, expr) {
+    if (!expr || !expr.length) { return true; }
+    var s = String(hay === undefined || hay === null ? '' : hay).toLowerCase();
+    return expr.some(function (terms) {
+      return terms.every(function (t) { return s.indexOf(t) !== -1; });
+    });
+  };
+
+  w.WCSkeleton.highlightHtml = function (text, terms) {
+    text = String(text === undefined || text === null ? '' : text);
+    terms = (terms || []).filter(Boolean);
+    if (!terms.length) { return escHtml(text); }
+    var uniq = [];
+    terms.forEach(function (t) { t = String(t).toLowerCase(); if (uniq.indexOf(t) === -1) { uniq.push(t); } });
+    uniq.sort(function (a, b) { return b.length - a.length; });
+    var re = new RegExp('(' + uniq.map(function (t) {
+      return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('|') + ')', 'gi');
+    var parts = text.split(re), out = '';
+    for (var i = 0; i < parts.length; i++) {
+      out += (i % 2 === 1) ? '<mark class="qs-hl">' + escHtml(parts[i]) + '</mark>' : escHtml(parts[i]);
+    }
+    return out;
+  };
+
+  /* 创建 Cmd+F / Ctrl+F Quick Search 弹层控制器
+     opts: { showSearch: bool|fn, headerInputId, limit,
+             getItems(expr) -> items[], getResult(item, terms) -> {main, sub},
+             onChoose(item), exposeGlobal(默认 true), bindGlobal(默认 true) } */
+  w.WCSkeleton.createQuickSearch = function (opts) {
+    opts = opts || {};
+    var overlay = document.getElementById(opts.overlayId || 'qsOverlay');
+    var input = document.getElementById(opts.inputId || 'qsInput');
+    var listEl = document.getElementById(opts.resultsId || 'qsResults');
+    var cntEl = document.getElementById(opts.countId || 'qsMatchCount');
+    var headerInput = document.getElementById(opts.headerInputId || 'searchInput');
+    var limit = opts.limit || 20;
+
+    function canShow() {
+      return typeof opts.showSearch === 'function' ? !!opts.showSearch() : opts.showSearch !== false;
+    }
+
+    var qs = {
+      overlay: overlay,
+      input: input,
+      active: false,
+      results: [],
+      selected: 0,
+      _headerSnapshot: '',
+
+      open: function () {
+        if (!canShow() || !overlay || !input) { return; }
+        this._headerSnapshot = headerInput ? headerInput.value : '';
+        this.input.value = this._headerSnapshot;
+        overlay.classList.add('active');
+        this.active = true;
+        this.refresh();
+        var self = this;
+        setTimeout(function () { self.input.focus(); self.input.select(); }, 80);
+      },
+
+      close: function () {
+        if (headerInput) { headerInput.value = this._headerSnapshot; }
+        if (overlay) { overlay.classList.remove('active'); }
+        this.active = false;
+        this.results = [];
+        this.selected = 0;
+        if (listEl) { listEl.innerHTML = ''; listEl.classList.remove('active'); }
+      },
+
+      refresh: function () {
+        if (!input) { return; }
+        var expr = w.WCSkeleton.parseSearchExpr(input.value);
+        if (!expr.length) {
+          this.results = [];
+          this.selected = 0;
+          if (listEl) { listEl.innerHTML = ''; listEl.classList.remove('active'); }
+          if (cntEl) { cntEl.textContent = ''; }
+          return;
+        }
+        var terms = w.WCSkeleton.exprTerms(expr);
+        var all = opts.getItems ? (opts.getItems(expr) || []) : [];
+        this.results = all.slice(0, limit);
+        this.selected = 0;
+        if (cntEl) {
+          cntEl.textContent = '匹配 ' + all.length + ' 条' + (all.length > limit ? ' · 显示前 ' + limit : '');
+        }
+        if (!listEl) { return; }
+        if (!this.results.length) {
+          listEl.innerHTML = '<div class="qs-empty">无匹配结果</div>';
+          listEl.classList.add('active');
+          return;
+        }
+        var self = this;
+        listEl.innerHTML = this.results.map(function (item, pos) {
+          var r = opts.getResult ? (opts.getResult(item, terms) || {}) : { main: String(item), sub: '' };
+          return '<div class="qs-result-item' + (pos === self.selected ? ' selected' : '') + '"' +
+            ' onclick="quickSearch.chooseAt(' + pos + ')">' +
+            '<span class="qs-result-idx">' + (pos + 1) + '</span>' +
+            '<div class="qs-result-body"><div class="qs-result-main">' + w.WCSkeleton.highlightHtml(r.main || '', terms) + '</div>' +
+            (r.sub ? '<div class="qs-result-sub">' + w.WCSkeleton.highlightHtml(r.sub, terms) + '</div>' : '') +
+            '</div></div>';
+        }).join('');
+        listEl.classList.add('active');
+        listEl.scrollTop = 0;
+      },
+
+      move: function (delta) {
+        if (!this.results.length) { return; }
+        this.selected = (this.selected + delta + this.results.length) % this.results.length;
+        if (!listEl) { return; }
+        var items = listEl.querySelectorAll('.qs-result-item');
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.toggle('selected', i === this.selected);
+        }
+        if (items[this.selected] && items[this.selected].scrollIntoView) {
+          items[this.selected].scrollIntoView({ block: 'nearest' });
+        }
+      },
+
+      chooseAt: function (pos) {
+        var r = this.results[pos];
+        if (!r) { return; }
+        this.close();
+        if (opts.onChoose) { opts.onChoose(r); }
+      },
+
+      chooseSelected: function () {
+        if (!this.results.length) { return; }
+        this.chooseAt(this.selected);
+      },
+
+      handleKey: function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
+        else if (e.key === 'Enter') { e.preventDefault(); this.chooseSelected(); }
+        else if (e.key === 'Escape') { e.preventDefault(); this.close(); }
+      }
+    };
+
+    if (opts.exposeGlobal !== false) {
+      w.quickSearch = qs;
+      w.qsOnInput = function () { qs.refresh(); };
+      w.qsHandleKey = function (e) { qs.handleKey(e); };
+    }
+    if (opts.bindGlobal !== false) {
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F')) {
+          if (!canShow()) { return; }
+          e.preventDefault();
+          qs.open();
+        }
+        if (e.key === 'Escape' && qs.active) {
+          qs.close();
+        }
+      });
+    }
+    return qs;
+  };
 })(window);

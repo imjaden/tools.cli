@@ -93,3 +93,44 @@
 .wc-page .table-desc .wc-desc-time { color: #d1d5db; }
 /* 分栏态：隐藏搜索框与右侧功能面板（.header-tools），标题/统计/描述保留 */
 .wc-page.split-mode .header-tools { display: none !important; }
+
+/* ── Quick Search Overlay (Cmd+F) — CL608 公共抽取（三页共用；仅含 qs-* 标记的页面生效） ── */
+/* ── Quick Search Overlay (Cmd+F) ── */
+.qs-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px);
+  display:none; justify-content:center; align-items:flex-start; padding-top:15vh; z-index:9999;
+}
+.qs-overlay.active { display:flex; }
+.qs-modal {
+  width:560px; max-width:90vw; background:var(--surface-900);
+  border:1px solid var(--cobalt-700); border-radius:12px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4); overflow:hidden;
+  animation:qsSlideIn 0.18s ease-out;
+}
+@keyframes qsSlideIn { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+.qs-input-row { display:flex; align-items:center; padding:14px 18px; gap:10px; }
+.qs-input-row .qs-icon { font-size:1.1rem; color:var(--cobalt-400); flex-shrink:0; }
+.qs-input-row input {
+  flex:1; border:none; outline:none; font-size:1rem; color:#e0e0e0;
+  background:transparent; font-family:inherit;
+}
+.qs-input-row input::placeholder { color:#555; }
+.qs-close-btn {
+  padding:4px 12px; border-radius:6px; border:1px solid #2a2a3e;
+  background:transparent; color:#9ca3af; cursor:pointer; font-size:0.72rem;
+  transition:all 0.15s;
+}
+.qs-close-btn:hover { background:#2a2a3e; color:#e0e0e0; }
+.qs-hint { display:flex; justify-content:space-between; padding:4px 18px 12px; font-size:0.62rem; color:#6b7280; }
+/* CL602：搜索弹窗实时结果列表 */
+.qs-results { display:none; max-height:52vh; overflow-y:auto; border-top:1px solid #1a1a2e; padding:4px 0; }
+.qs-results.active { display:block; }
+.qs-result-item { display:flex; align-items:flex-start; gap:8px; padding:7px 18px; cursor:pointer;
+  border-left:2px solid transparent; }
+.qs-result-item:hover, .qs-result-item.selected { background:rgba(79,70,229,0.12); border-left-color:var(--cobalt-500); }
+.qs-result-item .qs-result-idx { flex-shrink:0; min-width:20px; text-align:right; font-size:0.68rem; color:#4b5563; padding-top:2px; }
+.qs-result-body { min-width:0; flex:1; }
+.qs-result-main { font-size:0.82rem; color:#e0e0e0; line-height:1.45; word-break:break-word; }
+.qs-result-sub { margin-top:2px; font-size:0.68rem; color:#6b7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qs-result-item mark.qs-hl { background:rgba(250,204,21,0.25); color:#fde68a; border-radius:2px; padding:0 1px; }
+.qs-empty { padding:10px 18px; font-size:0.75rem; color:#6b7280; }
