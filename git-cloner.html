@@ -1,4 +1,6 @@
 <!--
+版本说明：v3.12.3@2026-12-29
+变更（SCRIPT-MINER-CL609 顶部标签栏 Top6）：`gcBuildTagTabs()` 按关联仓库数量降序后仅取前 6 个功能组标签（不含「全部」），与 web2md 顶部标签栏 Top6 口径一致；标签匹配/筛选/显示逻辑不变。
 版本说明：v3.12.2@2026-12-29
 变更（SCRIPT-MINER-CL608 公共骨架/搜索抽取）：① 基础 style-guide 抽到 `tools/assets/css/wc-style-guide.css`（三页 head 引用）；② Quick Search CSS 抽到 `wc-skeleton.css`，搜索表达式解析/高亮/弹层控制器抽到 `wc-skeleton.js`（`WCSkeleton.parseSearchExpr` / `createQuickSearch`），本页改为调用公共实现，行为不变；③ 版本 3.12.2。
 版本说明：v3.12.1@2026-12-29
@@ -422,7 +424,7 @@ v3.5.0 修正（SCRIPT-MINER-CL387）：静态通道默认 range 回退 all —�
 
 <div class="table-main" id="tableMain">
 <div class="table-header">
-  <h1 id="pageTitle" data-page="GitCloner" data-version="3.12.2" data-date="20261229">GitCloner · 查阅管理</h1>
+  <h1 id="pageTitle" data-page="GitCloner" data-version="3.12.3" data-date="20261229">GitCloner · 查阅管理</h1>
   <a class="wc-title-link" id="peerLinkBtn" href="#" title="打开 Web2Md" target="_blank" rel="noopener noreferrer">↗</a>
   <span class="stat-pill"><span class="num" id="statTotal">0</span> 条</span>
   <span class="stat-pill" style="display:none" id="statFilteredPill"><span class="num" id="statFiltered">0</span> 已筛选</span>
@@ -2832,6 +2834,8 @@ v3.5.0 修正（SCRIPT-MINER-CL387）：静态通道默认 range 回退 all —�
     arr.sort(function(a, b) {
       return b.count - a.count || a.key.localeCompare(b.key, 'zh');
     });
+    // CL609：顶部标签栏仅展示关联仓库数量 Top6 的标签（不含「全部」，与 web2md 顶部标签栏 Top6 口径一致）
+    arr = arr.slice(0, 6);
     TABS.length = 0;
     TABS.push({key: 'all', label: '全部'});
     arr.forEach(function(t) { TABS.push({key: t.key, label: t.label, field: 'tags'}); });
@@ -3048,6 +3052,6 @@ document.addEventListener('keydown', function(e) {
 }, false);
 
 </script>
-<!-- build: git-cloner @ script-miner 3e926983 2026-12-30 09:58 -->
+<!-- build: git-cloner @ script-miner 04de769f 2026-12-31 05:39 -->
 </body>
 </html>
