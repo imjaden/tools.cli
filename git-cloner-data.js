@@ -94,7 +94,9 @@ window.GIT_CLONER_DATA = {
       "github": "https://github.com/DeadInternetStudios/100x-engineer-skill",
       "size": "1157KB",
       "time": "2026-12-25T16:16",
-      "tags": [],
+      "tags": [
+        "efficiency"
+      ],
       "articles": [
         {
           "url": "https://mp.weixin.qq.com/s/sWIvIsso5BJfx0vKNeWv7A",
@@ -1151,7 +1153,7 @@ window.GIT_CLONER_DATA = {
   ],
   "stats": {
     "total": 69,
-    "updated_at": "2026-12-29 15:59:38"
+    "updated_at": "2027-01-02 10:15:35"
   },
   "taxonomy": {
     "version": 1,
@@ -1323,6 +1325,22 @@ window.GIT_CLONER_DATA = {
         "group_id": "function",
         "desc": "",
         "created_at": "2026-12-29T15:59:20.616234"
+      },
+      {
+        "id": "obsidian",
+        "name": "obsidian",
+        "display_name": "obsidian",
+        "group_id": "",
+        "desc": "",
+        "created_at": "2026-12-29T16:02:07.072343"
+      },
+      {
+        "id": "efficiency",
+        "name": "efficiency",
+        "display_name": "Efficiency",
+        "group_id": null,
+        "desc": "",
+        "created_at": "2026-12-29T16:02:39.384100"
       }
     ],
     "updated_at": "2026-09-26T09:45:00"
